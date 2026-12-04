@@ -1183,6 +1183,7 @@ private fun StatusCards(state: DeskUiState) {
                 fontSize = 12.sp,
                 color = if (state.sync.failed > 0) WinRed else WinInkMuted,
             )
+            SyncProblemsSection(syncTick = "${state.sync.failed}|${state.sync.pending}|${state.sync.lastSyncedAtMillis}")
             val syncTime = java.text.SimpleDateFormat("dd MMM HH:mm", java.util.Locale.getDefault()).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Dhaka") }
             Text(
                 "অডিও সার্ভারে নিশ্চিত: ${if (state.sync.lastAudioUploadedAtMillis > 0) syncTime.format(java.util.Date(state.sync.lastAudioUploadedAtMillis)) else "যাচাই হয়নি"}",
@@ -1364,8 +1365,7 @@ private fun ReportRowCard(row: ReportRow, onOpenLead: (String) -> Unit) {
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-/** Each recording queued on this phone: status, date, duration and last sync error, with status filters. */
-@Composable
+/** Each recording queued on this phone: status, date, duration and last sync error, with status filters. */@Composable
 private fun PhoneRecordingsSection() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val flow = remember { androidx.work.WorkManager.getInstance(ctx).getWorkInfosByTagFlow(com.winstone.connect.data.sync.CallSyncQueue.TAG_RECORDING) }
@@ -1411,5 +1411,58 @@ private fun PhoneRecordingsSection() {
                 }
             }
         }
+    }
+}
+
+/**
+ * What is stuck on this phone, from the same redacted log IT receives.
+ * The agent sees the kind of work, how many times it was tried, when it last
+ * failed and one bilingual action line — no phone numbers, names or tokens.
+ * A permanent problem is shown as needing a person, never as "will retry".
+ */
+@Composable
+private fun SyncProblemsSection(syncTick: String) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val rows = remember(syncTick) {
+        com.winstone.connect.data.sync.SyncProblemView.rows(
+            com.winstone.connect.data.sync.SyncFailureReporter.entries(ctx),
+        )
+    }
+    val headline = com.winstone.connect.data.sync.SyncProblemView.headline(rows) ?: return
+    val fmt = remember {
+        java.text.SimpleDateFormat("d MMM, h:mm a", java.util.Locale.ENGLISH).apply {
+            timeZone = java.util.TimeZone.getTimeZone("Asia/Dhaka")
+        }
+    }
+    fun clock(iso: String): String =
+        runCatching {
+            val p = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            fmt.format(p.parse(iso)!!)
+        }.getOrDefault("—")
+
+    Text(headline, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (rows.any { it.needsIt }) WinRed else WinAmber)
+    rows.forEach { row ->
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(row.itemLabel, fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                    color = if (row.needsIt) WinRed else WinInkMuted)
+                Text("×${row.count}", fontSize = 11.sp, color = WinInkMuted)
+            }
+            Text(row.action, fontSize = 11.sp, color = WinInkMuted)
+            Text(
+                "শেষ চেষ্টা ${clock(row.lastAt)} · ${row.attempts} বার চেষ্টা · Asia/Dhaka",
+                fontSize = 10.sp,
+                color = WinInkMuted,
+            )
+        }
+    }
+    if (rows.any { !it.needsIt }) {
+        Text(
+            "নেটওয়ার্ক বা CRM ফিরলে উপরের কাজ নিজে থেকেই আবার পাঠানো হবে।",
+            fontSize = 11.sp,
+            color = WinInkMuted,
+            modifier = Modifier.padding(top = 6.dp),
+        )
     }
 }
