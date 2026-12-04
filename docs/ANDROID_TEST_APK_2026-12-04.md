@@ -67,6 +67,8 @@ No phone numbers, names, audio or tokens are read, stored or shown by this view.
 |---|---|---|
 | [47369141271](https://github.com/zhemondev-ctrl/winstonepulsecrm/actions/runs/47369141271) | `main` | Gradle build ✓, verification step exited 127 — `aapt2`/`apksigner` were not on `PATH`. No artifact published. Fixed by resolving both from `$ANDROID_SDK_ROOT/build-tools/*`. |
 | [47370215041](https://github.com/zhemondev-ctrl/winstonepulsecrm/actions/runs/47370215041) | `arena/fbdec316-winstonepulsecrm` | **All steps ✓** — unit tests, debug build, package/version/signer check, `winstone-pulse-debug-apk-2` (19 MB, expires 2026-12-11), plus the Kotlin unit suite including `SyncProblemViewTest`. |
+| [47371581464](https://github.com/zhemondev-ctrl/winstonepulsecrm/actions/runs/47371581464) | `main` | **debug**: all steps ✓, `winstone-pulse-debug-apk-3` (19 MB, expires 2026-12-11). |
+| [47372014652](https://github.com/zhemondev-ctrl/winstonepulsecrm/actions/runs/47372014652) | `main` | **sandbox**: all steps ✓, `winstone-pulse-sandbox-apk-4` (19 MB) — offline, no network permissions, synthetic data only. |
 
 The artifact stores: `winstone-pulse-debug-2.apk`, its `.sha256`, and `build-info.md`. The job only
 publishes after `aapt2 dump badging` shows the test package id and `apksigner verify` passes, and it
