@@ -60,3 +60,17 @@ count, reusing the redacted log that `SyncFailureReporter` already sends to IT:
   bounded list.
 
 No phone numbers, names, audio or tokens are read, stored or shown by this view.
+
+## First verified builds (this change)
+
+| Run | Ref | Result |
+|---|---|---|
+| [47369141271](https://github.com/zhemondev-ctrl/winstonepulsecrm/actions/runs/47369141271) | `main` | Gradle build ✓, verification step exited 127 — `aapt2`/`apksigner` were not on `PATH`. No artifact published. Fixed by resolving both from `$ANDROID_SDK_ROOT/build-tools/*`. |
+| [47370215041](https://github.com/zhemondev-ctrl/winstonepulsecrm/actions/runs/47370215041) | `arena/fbdec316-winstonepulsecrm` | **All steps ✓** — unit tests, debug build, package/version/signer check, `winstone-pulse-debug-apk-2` (19 MB, expires 2026-12-11), plus the Kotlin unit suite including `SyncProblemViewTest`. |
+
+The artifact stores: `winstone-pulse-debug-2.apk`, its `.sha256`, and `build-info.md`. The job only
+publishes after `aapt2 dump badging` shows the test package id and `apksigner verify` passes, and it
+fails outright if the release package `com.winstone.connect` is ever found.
+
+Still **not** done: installing on a real handset, sign-in, call-log matching, recording pickup and
+offline replay — those rows in `docs/ANDROID_DEVICE_ACCEPTANCE.md` remain empty on purpose.
