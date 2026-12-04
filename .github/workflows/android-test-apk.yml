@@ -1,0 +1,144 @@
+# Installable debug-style APK for trying the agent app on a real handset.
+#
+# This is NOT the official release. It is signed with the throwaway Android debug
+# key, so it installs side by side with the agent release (own package id and
+# name), and it is the exact same source as `android/`. Official APKs still come
+# only from scripts/build-signed-apk.sh or the approver-gated android-release.yml.
+#
+# Why it exists: android-tests.yml proves the app compiles but deliberately keeps
+# APKs off its upload path, so there was no way to hand an agent a build to try.
+name: Android test APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Which variant to package"
+        required: true
+        type: choice
+        default: "debug"
+        options: ["debug", "sandbox"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    # Pull requests and forks never get an APK artifact; only this repository.
+    if: github.repository_owner == 'zhemondev-ctrl'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
+      # Dependencies only — read-only, and this job has no signing secrets anyway.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Resolve variant
+        id: variant
+        run: |
+          set -euo pipefail
+          type="${{ inputs.build_type }}"
+          case "$type" in
+            debug)   task=":app:assembleDebug";   out="app/build/outputs/apk/debug/app-debug.apk";   pkg="com.winstone.connect.test"; label="Winstone Pulse TEST" ;;
+            sandbox) task=":app:assembleSandbox"; out="app/build/outputs/apk/sandbox/app-sandbox.apk"; pkg="com.winstone.connect.sandbox"; label="Winstone Sandbox" ;;
+            *) echo "unknown build_type: $type" >&2; exit 1 ;;
+          esac
+          echo "task=$task" >> "$GITHUB_OUTPUT"
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+          echo "pkg=$pkg" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        working-directory: android
+        run: |
+          set -o pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Build ${{ inputs.build_type }} APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace "${{ steps.variant.outputs.task }}"
+
+      # Fails the job if this ever produced the release package id or a signed
+      # release build — the artifact must stay a clearly labelled test build.
+      - name: Verify it is a test APK, not the official release
+        id: verify
+        working-directory: android
+        run: |
+          set -euo pipefail
+          apk="${{ steps.variant.outputs.out }}"
+          test -f "$apk" || { echo "APK missing: $apk" >&2; exit 1; }
+          badging="$(aapt2 dump badging "$apk" | head -1)"
+          echo "badging: $badging"
+          want_pkg="${{ steps.variant.outputs.pkg }}"
+          case "$badging" in
+            *"package: name='$want_pkg'"*) ;;
+            *) echo "unexpected package (wanted $want_pkg)" >&2; exit 1 ;;
+          esac
+          case "$badging" in
+            *"name='com.winstone.connect'"*) echo "refusing to publish a release-package APK" >&2; exit 1 ;;
+          esac
+          apksigner verify --verbose "$apk" > /dev/null
+          # Only the public certificate digest is recorded; never a keystore or password.
+          digest="$(apksigner verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
+          version="$(printf '%s\n' "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+          code="$(printf '%s\n' "$badging" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
+          {
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Workflow run | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |"
+            echo "| Commit | \\`${GITHUB_SHA}\\` |"
+            echo "| Variant | ${{ inputs.build_type }} |"
+            echo "| App name | ${{ steps.variant.outputs.label }} |"
+            echo "| Package | \\`$want_pkg\\` |"
+            echo "| Version | \\`$version\\` (code \\`$code\\`) |"
+            echo "| Signer (SHA-256) | \\`$digest\\` — Android **debug** key |"
+            echo "| Purpose | Handset trial only. NOT the company-signed official release. |"
+          } > build-info.md
+          cat build-info.md >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Stage artifact
+        working-directory: android
+        run: |
+          set -euo pipefail
+          mkdir -p build/test-apk
+          name="winstone-pulse-${{ inputs.build_type }}-${{ github.run_number }}.apk"
+          cp "${{ steps.variant.outputs.out }}" "build/test-apk/$name"
+          cd build/test-apk
+          sha256sum "$name" > "$name.sha256"
+          mv ../../build-info.md .
+          cat "$name.sha256"
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: winstone-pulse-${{ inputs.build_type }}-apk-${{ github.run_number }}
+          path: android/build/test-apk/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload failure log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-apk-failure-log-${{ github.run_number }}
+          path: android/app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
