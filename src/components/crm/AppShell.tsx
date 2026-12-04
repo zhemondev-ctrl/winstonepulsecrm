@@ -250,7 +250,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="mx-auto flex w-full max-w-[1600px]">
         {path !== "/desk" && <NavSidebar items={nav} />}
-        <main className="min-w-0 flex-1 animate-rise px-3 py-5 sm:px-6 sm:py-6">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 animate-rise px-3 py-5 sm:px-6 sm:py-6 focus:outline-none">
           <OfflineSyncBar />
           {children}
         </main>

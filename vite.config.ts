@@ -77,6 +77,15 @@ export default defineConfig({
     define: {
       __BUILD_STAMP__: JSON.stringify(new Date().toISOString()),
     },
+    // Dev-server host allowlist. Vite refuses unknown Host headers, which breaks
+    // remote previews (e.g. a proxied sandbox URL). Ignored by `vite build`, and
+    // empty unless the operator opts in, so Lovable/live behaviour is unchanged.
+    server: {
+      allowedHosts: (process.env.DEV_ALLOWED_HOSTS ?? "")
+        .split(",")
+        .map((h) => h.trim())
+        .filter(Boolean),
+    },
     // Root cause of "Failed to fetch dynamically imported module" / "Invalid server
     // function ID" after a restart: Vite discovered these deps late on every cold
     // start, re-optimized and force-reloaded, invalidating chunk hashes that open
