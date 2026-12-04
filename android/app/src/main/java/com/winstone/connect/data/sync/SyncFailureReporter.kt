@@ -35,6 +35,13 @@ object SyncFailureReporter {
         }
     }
 
+    /**
+     * The same redacted entries IT receives, for the agent's own sync screen.
+     * Read-only: callers get the current map and cannot change what is stored.
+     */
+    @Synchronized
+    fun entries(context: Context): Map<String, SyncFailureEntry> = load(context)
+
     /** Sends pending entries; safe to call after any successful sync. */
     suspend fun flush(context: Context) {
         val snapshot = synchronized(this) { load(context) }
