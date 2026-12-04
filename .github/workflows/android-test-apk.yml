@@ -84,7 +84,14 @@ jobs:
           set -euo pipefail
           apk="${{ steps.variant.outputs.out }}"
           test -f "$apk" || { echo "APK missing: $apk" >&2; exit 1; }
-          badging="$(aapt2 dump badging "$apk" | head -1)"
+          # build-tools are installed but not on PATH; resolve the newest one.
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
+          bt="$(ls -d "$sdk"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+          aapt2="$bt/aapt2"
+          apksigner="$bt/apksigner"
+          [ -x "$aapt2" ] || { echo "aapt2 not found under $bt" >&2; exit 1; }
+          [ -x "$apksigner" ] || { echo "apksigner not found under $bt" >&2; exit 1; }
+          badging="$("$aapt2" dump badging "$apk" | head -1)"
           echo "badging: $badging"
           want_pkg="${{ steps.variant.outputs.pkg }}"
           case "$badging" in
@@ -94,9 +101,9 @@ jobs:
           case "$badging" in
             *"name='com.winstone.connect'"*) echo "refusing to publish a release-package APK" >&2; exit 1 ;;
           esac
-          apksigner verify --verbose "$apk" > /dev/null
+          "$apksigner" verify --verbose "$apk" > /dev/null
           # Only the public certificate digest is recorded; never a keystore or password.
-          digest="$(apksigner verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
+          digest="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
           version="$(printf '%s\n' "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
           code="$(printf '%s\n' "$badging" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
           {
