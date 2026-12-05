@@ -136,16 +136,13 @@ function EntryHall() {
               <span className="mt-1 block text-[8px] leading-tight text-muted-foreground min-[400px]:text-[9px] sm:text-base">THE PREMIUM REAL ESTATE CRM</span>
             </span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] text-muted-foreground min-[400px]:text-xs sm:gap-3 sm:text-xl">
-            <span aria-hidden className="size-2 shrink-0 rounded-full bg-live sm:size-3" />
-            <span className="leading-tight"><span lang="en" className="block">Server online</span></span>
-          </span>
+          <ServerStatusPill />
         </div>
       </div>
-      <main className="mx-auto flex min-h-screen w-full max-w-6xl animate-rise flex-col px-4 py-10 sm:px-6 sm:py-14">
+      <main id="main-content" tabIndex={-1} className="mx-auto flex min-h-screen w-full max-w-6xl animate-rise flex-col px-4 py-10 sm:px-6 sm:py-14 focus:outline-none">
         <header className="border-b border-border pb-8 sm:pb-10">
           <div className="text-left">
-            <p className="text-xs font-semibold uppercase text-gold sm:text-base">
+            <p className="text-xs font-semibold uppercase text-gold-ink sm:text-base">
               Winstone Properties Ltd. · Find. Build. Invest.
             </p>
             <h1 className="font-hand mt-6 text-6xl font-semibold leading-[1.15] text-foreground sm:mt-8 sm:text-8xl">
@@ -260,18 +257,20 @@ function EntryHall() {
           <p className="mt-3 text-sm text-muted-foreground">
             <span lang="en" className="block">Already have an account? Sign in with your assigned credentials on the authorized device.</span>
           </p>
-          <p className="mt-4 border-t border-border pt-4 text-xs font-semibold text-gold">
+          <p className="mt-4 border-t border-border pt-4 text-xs font-semibold text-gold-ink">
             <span lang="en" className="block">New agent accounts are created and managed by the IT Console.</span>
           </p>
         </section>
 
         {scope !== "none" && (
-          <p className="mt-8 text-center text-sm text-muted-foreground">
+          // A <div>, not a <p>: a block-level <span> and a link inside <p> force the
+          // browser to close the paragraph early and silently break the tree.
+          <div className="mt-8 text-center text-sm text-muted-foreground">
             <span lang="en" className="block">Already signed in</span>
-            <Link to="/desk" className="font-semibold text-gold hover:underline">
-              <span lang="en" className="mt-2 block">Go to my desk</span>
+            <Link to="/desk" className="mt-2 inline-block font-semibold text-gold-ink hover:underline">
+              <span lang="en" className="block">Go to my desk</span>
             </Link>
-          </p>
+          </div>
         )}
 
         <section className="glass-hairline mt-8 overflow-hidden rounded-xl bg-card text-foreground shadow-soft sm:mt-10">
@@ -317,7 +316,7 @@ function EntryHall() {
           <div className="flex flex-wrap items-start justify-center gap-x-2 gap-y-2">
             <LifeBuoy aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             <p><span lang="en" className="block">Need help?</span></p>
-            <Link to="/support" className="font-semibold text-gold hover:underline">
+            <Link to="/support" className="font-semibold text-gold-ink hover:underline">
               <span lang="en" className="block">Contact IT Console</span>
             </Link>
           </div>
@@ -412,3 +411,80 @@ function DesktopIllustration() {
 }
 
 
+
+/**
+ * Real availability of the CRM API behind the gateway.
+ *
+ * It used to say "Server online" with a green dot no matter what, while
+ * /api/public/smoke reported 8/10. The pill now shows the positive claim only
+ * when the public check actually passed: a soft publish or an unreachable probe
+ * must never be announced as downtime, and a false "online" is worse than none.
+ * Read-only, no data returned, and it silently falls back to no claim.
+ */
+type Probe = { state: "checking" | "online" | "unproven" };
+
+function ServerStatusPill() {
+  const [probe, setProbe] = useState<Probe>({ state: "checking" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    (async () => {
+      try {
+        const res = await fetch("/api/public/smoke", {
+          headers: { accept: "application/json" },
+          signal: controller.signal,
+        });
+        const body = (await res.json().catch(() => null)) as
+          | { checks?: Array<{ ok?: boolean }> }
+          | null;
+        const checks = body?.checks;
+        if (!Array.isArray(checks) || checks.length === 0) {
+          setProbe({ state: "unproven" });
+          return;
+        }
+        const ok = checks.every((c) => c.ok === true);
+        setProbe({ state: ok ? "online" : "unproven" });
+      } catch {
+        setProbe({ state: "unproven" });
+      } finally {
+        window.clearTimeout(timer);
+      }
+    })();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const label =
+    probe.state === "online"
+      ? "Server online"
+      : probe.state === "unproven"
+        ? "Status unverified"
+        : "Checking server…";
+
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1.5 text-[10px] text-muted-foreground min-[400px]:text-xs sm:gap-3 sm:text-xl"
+      role="status"
+      aria-live="polite"
+    >
+      <span
+        aria-hidden
+        className={`size-2 shrink-0 rounded-full sm:size-3 ${
+          probe.state === "online"
+            ? "bg-live"
+            : probe.state === "unproven"
+              ? "bg-warning"
+              : "bg-offline"
+        }`}
+      />
+      <span className="leading-tight">
+        <span lang="en" className="block">
+          {label}
+        </span>
+      </span>
+    </span>
+  );
+}

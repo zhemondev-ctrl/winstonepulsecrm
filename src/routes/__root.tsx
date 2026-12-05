@@ -23,7 +23,10 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isModuleLoadError, MODULE_LOAD_ERROR_PATTERN } from "../lib/module-load-error";
 import { buildDeployRecoveryScript } from "../lib/deploy-recovery-script";
 
-const DEPLOY_RECOVERY_SCRIPT = buildDeployRecoveryScript({ dev: import.meta.env.DEV, pattern: MODULE_LOAD_ERROR_PATTERN });
+const DEPLOY_RECOVERY_SCRIPT = buildDeployRecoveryScript({
+  dev: import.meta.env.DEV,
+  pattern: MODULE_LOAD_ERROR_PATTERN,
+});
 
 function NotFoundComponent() {
   return (
@@ -35,7 +38,9 @@ function NotFoundComponent() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
-          <Button asChild><Link to="/">Go home</Link></Button>
+          <Button asChild>
+            <Link to="/">Go home</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -50,7 +55,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     // Router-caught lazy-import errors do not necessarily reach window.onerror
     // or Vite's preload event. Feed them into the same bounded recovery path.
     if (moduleFailure) {
-      window.dispatchEvent(new CustomEvent("winstone:module-load-error", { detail: appError.message }));
+      window.dispatchEvent(
+        new CustomEvent("winstone:module-load-error", { detail: appError.message }),
+      );
       return;
     }
     console.error(appError);
@@ -64,7 +71,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           {moduleFailure ? "Loading the latest version" : "This page didn't load"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {moduleFailure ? "Your saved work is unchanged. Please wait, or refresh this page." : "Something went wrong on our end. You can try refreshing or head back home."}
+          {moduleFailure
+            ? "Your saved work is unchanged. Please wait, or refresh this page."
+            : "Something went wrong on our end. You can try refreshing or head back home."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button
@@ -98,8 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "google-site-verification", content: "pUD5ufdP9fb3xS36_ge0Nh6wa0gj1bYVww3jofy2f10" },
       {
         name: "viewport",
-        content:
-          "width=device-width, initial-scale=1, viewport-fit=cover",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       { title: "Winstone Pulse — The Premium Real Estate CRM" },
       {
@@ -125,8 +133,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // Self-hosted fonts (see @font-face in styles.css): preloading the two
       // first-paint faces removes the external Google Fonts round-trip that
       // used to block rendering.
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-400-latin.woff2", crossOrigin: "anonymous" },
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/hind-siliguri-400-bengali.woff2", crossOrigin: "anonymous" },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/inter-400-latin.woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/hind-siliguri-400-bengali.woff2",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -165,7 +185,10 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {/* Keep both account tags: router metadata deduplicates matching names. */}
-        <meta name="google-site-verification" content="tU1YnZ0DLOJD9UE-0F2T0SsLpryTRQddNltnpVWANvQ" />
+        <meta
+          name="google-site-verification"
+          content="tU1YnZ0DLOJD9UE-0F2T0SsLpryTRQddNltnpVWANvQ"
+        />
         {/* Recover from stale/failed script downloads (see deploy-recovery-script.ts):
             probe page + assets before reloading, at most three backed-off reloads,
             then a fallback screen with Try again. The flag clears once the app boots. */}
@@ -179,6 +202,11 @@ function RootShell({ children }: { children: ReactNode }) {
         {developmentCacheReset ? (
           <script dangerouslySetInnerHTML={{ __html: developmentCacheReset }} />
         ) : null}
+        {/* Keyboard users land on the first nav control on every page and had no
+            way past it; hidden until focused, then the first thing tab reaches. */}
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         {children}
         <Scripts />
       </body>
@@ -186,10 +214,40 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Give the page's own `<main>` the id the skip link targets.
+ *
+ * Pages are written independently (18 page-level <main> elements today), so a
+ * per-file attribute would be forgotten by the next page. This runs once after
+ * mount and only tags the first visible <main>; it does not touch markup,
+ * classes or routing.
+ */
+function useMainContentAnchor() {
+  useEffect(() => {
+    const tag = () => {
+      if (document.getElementById("main-content")) return;
+      const main = document.querySelector("main");
+      if (!main) return;
+      main.id = "main-content";
+      if (!main.hasAttribute("data-skip-anchor")) {
+        main.setAttribute("tabindex", "-1");
+        main.setAttribute("data-skip-anchor", "");
+      }
+    };
+    tag();
+    const observer = new MutationObserver(tag);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const sandboxOnly = useRouterState({ select: state => state.location.pathname === "/call-sandbox" });
+  const sandboxOnly = useRouterState({
+    select: (state) => state.location.pathname === "/call-sandbox",
+  });
+  useMainContentAnchor();
 
   // The app booted — clear the one-time deployment reload flag so the next
   // deployment can recover normally again.
@@ -227,13 +285,21 @@ function RootComponent() {
     // A service worker must never cache Vite's development module graph. Mixing
     // modules from two HMR revisions can load two incompatible React runtimes.
     if (import.meta.env.DEV) {
-      void navigator.serviceWorker.getRegistrations().then((registrations) =>
-        Promise.all(registrations.map((registration) => registration.unregister())),
-      );
-      if (typeof caches !== "undefined") {
-        void caches.keys().then((keys) =>
-          Promise.all(keys.filter((key) => key.startsWith("winstone-shell-")).map((key) => caches.delete(key))),
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) =>
+          Promise.all(registrations.map((registration) => registration.unregister())),
         );
+      if (typeof caches !== "undefined") {
+        void caches
+          .keys()
+          .then((keys) =>
+            Promise.all(
+              keys
+                .filter((key) => key.startsWith("winstone-shell-"))
+                .map((key) => caches.delete(key)),
+            ),
+          );
       }
       return;
     }
@@ -242,7 +308,6 @@ function RootComponent() {
       /* offline shell unavailable — the app still works online */
     });
   }, []);
-
 
   return (
     <QueryClientProvider client={queryClient}>

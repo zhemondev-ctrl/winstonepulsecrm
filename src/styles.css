@@ -268,6 +268,12 @@
   --google-button-background: #FFFFFF;
   --google-button-border: #747775;
   --google-button-foreground: #1F1F1F;
+  /* Google's sign-in mark keeps its own brand colours; these are identity, not
+     theme colours, so they live in the token block instead of inside JSX. */
+  --google-brand-blue: #4285F4;
+  --google-brand-green: #34A853;
+  --google-brand-yellow: #FBBC05;
+  --google-brand-red: #EA4335;
   --radius: 0.5rem;
   --background: oklch(from #F5F2EA l c h);
   --foreground: oklch(from #171717 l c h);
@@ -290,7 +296,10 @@
   --secondary: var(--background);
   --secondary-foreground: var(--foreground);
   --muted: var(--background);
-  --muted-foreground: oklch(from #77736C l c h);
+  /* Same warm grey, darkened one step: #77736C measured 4.22:1 on the ivory
+     background (below the 4.5:1 minimum for the small support text that uses
+     it); #6F6B64 gives 4.74:1 on ivory and 5.30:1 on white cards. */
+  --muted-foreground: oklch(from #6F6B64 l c h);
   --accent: color-mix(in oklab, var(--gold) 14%, var(--card));
   --accent-foreground: var(--foreground);
   --border: oklch(from #DED8CC l c h);
@@ -331,7 +340,8 @@
   --exec-red: var(--destructive);
   --exec-gold: var(--gold);
   --shadow-card: 0 1px 2px oklch(0.2 0 0 / 4%);
-  --shadow-card-hover: var(--shadow-card);
+  /* Must differ from --shadow-card, or every hover lift in the app is invisible. */
+  --shadow-card-hover: 0 2px 6px oklch(0.2 0 0 / 7%), 0 8px 20px -14px oklch(0.2 0 0 / 18%);
   --shadow-glass: none;
   --shadow-soft: 0 12px 32px -18px oklch(0.2 0 0 / 16%), 0 2px 8px -4px oklch(0.2 0 0 / 8%);
   --enter: var(--charcoal);
@@ -573,6 +583,16 @@
 .google-sign-in:hover {
   background: var(--google-button-background);
   color: var(--google-button-foreground);
+  border-color: var(--google-button-foreground);
+}
+/* The brand button carries its own border, so the shared ring looked absent
+   against the white surface; give keyboard users an explicit focus state. */
+.google-sign-in:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.google-sign-in:active {
+  transform: translateY(1px);
 }
 
 :where(.theme-light, .hq-luxe, .theme-exec) {
@@ -652,7 +672,21 @@
    loading/animation lifecycles. Applies to existing Tailwind gradient wrappers. */
 [class*="bg-gradient-"], [class*="bg-linear-"] { background-image: none; }
 [class*="shadow-xl"], [class*="shadow-2xl"], [class*="shadow-lg"] { box-shadow: var(--shadow-card); }
-[class*="tracking-"] { letter-spacing: 0; }
+/* Card lift was flattened with the heavy shadows, but the hover *response* stays:
+   a card that does nothing on hover reads as broken, and only touch devices would
+   notice nothing. The lift is an elevation token, never a colour or a glow. */
+@media (hover: hover) {
+  .kpi-tile,
+  .glass-panel,
+  .section-shell {
+    transition: box-shadow 220ms ease, border-color 220ms ease;
+  }
+  .kpi-tile:hover,
+  .glass-panel:hover,
+  .section-shell:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto !important; }
@@ -691,4 +725,29 @@ html[lang="bn"] h3 {
   outline-offset: -3px;
   background: var(--accent);
   color: var(--foreground);
+}
+
+/* Skip link: invisible until it receives keyboard focus, then a solid target
+   above any sticky header. One shared component style, so every page inherits it. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold);
+  background: var(--card);
+  color: var(--gold-ink);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
+  transition: transform 140ms ease;
+}
+.skip-link:focus-visible,
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
 }
