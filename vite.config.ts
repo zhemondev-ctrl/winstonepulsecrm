@@ -81,7 +81,7 @@ export default defineConfig({
     // remote previews (e.g. a proxied sandbox URL). Ignored by `vite build`, and
     // empty unless the operator opts in, so Lovable/live behaviour is unchanged.
     server: {
-      allowedHosts: (process.env.DEV_ALLOWED_HOSTS ?? "")
+      allowedHosts: (process.env["DEV_ALLOWED_HOSTS"] ?? "")
         .split(",")
         .map((h) => h.trim())
         .filter(Boolean),
