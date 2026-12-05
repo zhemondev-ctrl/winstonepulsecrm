@@ -32,8 +32,23 @@ jobs:
           cache: true
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      # A failing type check used to be an opaque "exit 127"/"exit 1" with no
+      # diagnostics. Run the same script, but capture the first 30 errors into the
+      # run summary so the failure is actionable without the (often unavailable)
+      # raw job log.
       - name: Type check
-        run: bun run typecheck
+        run: |
+          set -o pipefail
+          if bun run typecheck 2>&1 | tee /tmp/typecheck.log; then
+            exit 0
+          fi
+          {
+            echo "### Type check failed"
+            echo '```'
+            grep -m 30 "error TS" /tmp/typecheck.log || tail -30 /tmp/typecheck.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Unit tests with coverage
         run: bunx vitest run --coverage
       - name: Coverage summary
