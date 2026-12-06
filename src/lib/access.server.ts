@@ -131,6 +131,14 @@ async function resolveCallerInner(adminToken?: string | null): Promise<Caller> {
 }
 
 /** Authority or coordinator may dispatch leads. */
+/**
+ * Dispatch = assigning leads to agents.
+ *
+ * Today this is IT/admin authority only, because no account-based coordinator
+ * scope is ever produced (deckAccess returns "none"). The `"coordinator"` member
+ * of Scope is therefore never true at runtime — kept in the type until the
+ * coordinator account path is trusted, so no caller has to be rewritten later.
+ */
 export function canDispatch(caller: Caller) {
   return caller.scope === "authority" && !caller.readOnly;
 }
@@ -147,6 +155,12 @@ export function isSellTeamAdmin(caller: Pick<Caller, "scope" | "profile" | "read
  * Coordinator Deck access level. "full" = dispatch powers, "intake" = Sell Team
  * Admin: may read pool readiness and add leads to the head database — never
  * distribute, change quotas, or touch IT/account/device settings.
+ *
+ * CURRENTLY DISABLED. This returns "none" for everyone until account sign-in is
+ * trusted again (see isCallLogConfirmed for the same reasoning). The practical
+ * effect is that the Coordinator Deck is reachable only with the master/IT PIN,
+ * which arrives as scope "authority". The `"full" | "intake"` branches below and
+ * the `coordinator` scope they imply are therefore unreachable.
  */
 export function deckAccess(caller: Caller): "full" | "intake" | "none" {
   return "none";
@@ -157,7 +171,10 @@ export function requireDeck(caller: Caller) {
 }
 
 export function requireDispatch(caller: Caller) {
-  if (!canDispatch(caller)) throw new Error("Coordinator access required");
+  // The old message said "Coordinator access required", but no coordinator
+  // account can ever satisfy this — only a writable IT/admin session can. Telling
+  // an IT reader to find a coordinator sent them looking for the wrong person.
+  if (!canDispatch(caller)) throw new Error("IT Console (writable) access required to dispatch leads");
 }
 
 export function requireAuthority(caller: Caller) {
