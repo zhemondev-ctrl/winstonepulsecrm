@@ -2,13 +2,30 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ granted: true, role: 'agent', active: true, signedIn: true, approval: 'approved', locked: false, feedback: false, pinScope: null as 'hq' | 'full' | null }));
 vi.mock('@tanstack/react-start/server', () => ({ getRequest: () => new Request('http://localhost', { headers: mocks.signedIn ? { authorization: 'Bearer x.y.z' } : {} }) }));
 vi.mock('@/lib/admin-gate.server', () => ({ adminTokenScope: (token: string | null) => token ? mocks.pinScope : null }));
+// Filter-aware query stub. A canned row for every table (the previous behaviour)
+// made the user_roles admin probe match for ordinary agents, so HQ oversight looked
+// like IT admin authority. Each table now answers only when its filters match.
+type Filters = Record<string, unknown>;
+const rowFor = (table: string, f: Filters): Record<string, unknown> | null => {
+  if (table === 'workspace_role_grants') return mocks.granted ? { role: 'executive_hq' } : null;
+  if (table === 'user_roles') return mocks.role === 'admin' ? { role: f.role ?? 'agent' } : null;
+  if (table === 'profiles') return { id: 'profile-1', user_id: 'user-1', role: mocks.role, approval_status: mocks.approval, is_active: mocks.active };
+  return null;
+};
+const query = (table: string) => {
+  const filters: Filters = {};
+  const q = {
+    select: () => q,
+    eq: (column: string, value: unknown) => { filters[column] = value; return q; },
+    maybeSingle: async () => ({ data: rowFor(table, filters), error: null }),
+  };
+  return q;
+};
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({
-  auth: { getClaims: async () => ({ data: { claims: { sub: 'user-1' } } }) },
-  from: () => { const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: mocks.granted ? { role: 'executive_hq' } : null }) }; return q; },
+  auth: { getClaims: async () => ({ data: { claims: { sub: 'user-1' } }, error: null }) },
+  from: query,
 }) }));
-vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { from: () => {
-  const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { id: 'profile-1', user_id: 'user-1', role: mocks.role, approval_status: mocks.approval, is_active: mocks.active } }) }; return q;
-} } }));
+vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { from: query } }));
 vi.mock('@/lib/maintenance.server', () => ({ isLockedForOrdinaryUsers: async () => mocks.locked, LOCKED_MESSAGE: 'maintenance locked' }));
 vi.mock('@/lib/agent-feedback.server', () => ({ feedbackRequired: async () => mocks.feedback }));
 vi.mock('@tanstack/react-start', () => ({ createServerFn: () => {

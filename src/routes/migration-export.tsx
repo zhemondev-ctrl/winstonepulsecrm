@@ -13,6 +13,7 @@ import {
   EXPORT_TABLES,
   SOURCE_PROJECT_ID,
   TARGET_PROJECT_ID,
+  type TableChunk,
   exportTableChunk,
   getExportCounts,
 } from "@/lib/migration-export.functions";
@@ -90,8 +91,10 @@ function ExportCenter() {
         let total = 0;
         const chunks: Array<Record<string, unknown>> = [];
         do {
-          const raw = await exportTableChunk({ data: { adminToken, table, afterCursor } });
-          const res = {
+          const raw: TableChunk = await exportTableChunk({
+            data: { adminToken, table, afterCursor },
+          });
+          const res: { rows: Array<Record<string, unknown>>; nextAfterCursor: string | null } = {
             rows: JSON.parse(raw.rowsJson) as Array<Record<string, unknown>>,
             nextAfterCursor: raw.nextAfterCursor,
           };

@@ -75,6 +75,9 @@ async function gate(adminToken: string | null | undefined) {
   return caller;
 }
 
+/** One page of an export table. Exported so callers can annotate without inferring. */
+export type TableChunk = { rowsJson: string; nextAfterCursor: string | null };
+
 export const getExportCounts = createServerFn({ method: "POST" })
   .inputValidator((input: { adminToken?: string | null }) => input)
   .handler(async ({ data }) => {
@@ -107,7 +110,9 @@ export const exportTableChunk = createServerFn({ method: "POST" })
       return input as { adminToken?: string | null; table: ExportTable; afterCursor?: string | null };
     },
   )
-  .handler(async ({ data }) => {
+  // Explicit return type: the chunk shape is otherwise inferred through the caller
+  // in migration-export.tsx, where both local values degrade to `any` (TS7022).
+  .handler(async ({ data }): Promise<TableChunk> => {
     await gate(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const cursorColumn = exportCursorColumn(data.table);

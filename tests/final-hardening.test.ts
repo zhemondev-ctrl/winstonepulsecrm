@@ -47,6 +47,12 @@ d2("audit 2026-09-30 fixes", () => {
     e2(s).not.toMatch(/distributeDailyLeads/);
   });
   i2("ingest diagnostics page through every lead", () => {
-    e2(rf2("src/lib/ingest.functions.ts", "utf8")).toMatch(/range\(from, from \+ 999\)/);
+    const s = rf2("src/lib/ingest.functions.ts", "utf8");
+    // Paging moved from a hand-rolled `range(from, from + 999)` to the shared
+    // bounded-parallel helper, so assert the property (every lead is paged with a
+    // range call, and no cap remains) rather than one spelling of it.
+    e2(s).toMatch(/pageAllParallel\(\(from, to\)/);
+    e2(s).toMatch(/\.range\(from, to\)/);
+    e2(s).not.toMatch(/\.limit\(\d+\)/);
   });
 });
