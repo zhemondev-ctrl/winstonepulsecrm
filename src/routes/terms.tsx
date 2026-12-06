@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/terms")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Terms of service"
+      whatBn="সেবার শর্তাবলী"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Terms of Service — Winstone Pulse" },
@@ -44,8 +52,8 @@ function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold">2. Description of service</h2>
             <p className="mt-2 text-muted-foreground">
-              Winstone Pulse is a tele-sales operations system that provides lead management,
-              agent assignment, call/WhatsApp logging, audio transcription, AI coaching insights and
+              Winstone Pulse is a tele-sales operations system that provides lead management, agent
+              assignment, call/WhatsApp logging, audio transcription, AI coaching insights and
               billing summaries. The Service is provided on an "as is" and "as available" basis.
             </p>
           </section>

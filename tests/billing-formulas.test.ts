@@ -31,13 +31,23 @@ describe("deadline = first instant of the 15th, Asia/Dhaka", () => {
   });
   const base = { lockAt, unlockStatus: "none" as const, unlockExpiresAt: null };
   it("14th 23:59:59 Dhaka unpaid → ACTIVE; 15th 00:00 → LOCKED", () => {
-    expect(R.accessState({ ...base, now: dhaka(2026, 11, 14, 23, 59, 59), paymentStatus: "unpaid" })).toBe("ACTIVE");
-    expect(R.accessState({ ...base, now: dhaka(2026, 11, 15), paymentStatus: "unpaid" })).toBe("LOCKED");
-    expect(R.accessState({ ...base, now: dhaka(2026, 11, 15), paymentStatus: "pending" })).toBe("LOCKED");
+    expect(
+      R.accessState({ ...base, now: dhaka(2026, 11, 14, 23, 59, 59), paymentStatus: "unpaid" }),
+    ).toBe("ACTIVE");
+    expect(R.accessState({ ...base, now: dhaka(2026, 11, 15), paymentStatus: "unpaid" })).toBe(
+      "LOCKED",
+    );
+    expect(R.accessState({ ...base, now: dhaka(2026, 11, 15), paymentStatus: "pending" })).toBe(
+      "LOCKED",
+    );
   });
   it("verified payment is ACTIVE at and after the deadline (late verification restores)", () => {
-    expect(R.accessState({ ...base, now: dhaka(2026, 11, 15), paymentStatus: "verified" })).toBe("ACTIVE");
-    expect(R.accessState({ ...base, now: dhaka(2026, 11, 20), paymentStatus: "verified" })).toBe("ACTIVE");
+    expect(R.accessState({ ...base, now: dhaka(2026, 11, 15), paymentStatus: "verified" })).toBe(
+      "ACTIVE",
+    );
+    expect(R.accessState({ ...base, now: dhaka(2026, 11, 20), paymentStatus: "verified" })).toBe(
+      "ACTIVE",
+    );
   });
 });
 
@@ -46,13 +56,31 @@ describe("invoice lifecycle ISSUED → APPROVED → PAID / LOCKED", () => {
   const before = dhaka(2026, 11, 14, 23, 59, 59);
   const after = dhaka(2026, 11, 15);
   it("issued, then approved before the deadline", () => {
-    expect(R.invoiceStatus({ now: before, lockAt, paymentStatus: "unpaid", approvedAt: null })).toBe("ISSUED");
-    expect(R.invoiceStatus({ now: before, lockAt, paymentStatus: "unpaid", approvedAt: before.toISOString() })).toBe("APPROVED");
+    expect(
+      R.invoiceStatus({ now: before, lockAt, paymentStatus: "unpaid", approvedAt: null }),
+    ).toBe("ISSUED");
+    expect(
+      R.invoiceStatus({
+        now: before,
+        lockAt,
+        paymentStatus: "unpaid",
+        approvedAt: before.toISOString(),
+      }),
+    ).toBe("APPROVED");
   });
   it("approval is not payment: approved + unverified locks at the deadline", () => {
-    expect(R.invoiceStatus({ now: after, lockAt, paymentStatus: "pending", approvedAt: before.toISOString() })).toBe("LOCKED");
+    expect(
+      R.invoiceStatus({
+        now: after,
+        lockAt,
+        paymentStatus: "pending",
+        approvedAt: before.toISOString(),
+      }),
+    ).toBe("LOCKED");
   });
   it("PAID only from verified payment, even late", () => {
-    expect(R.invoiceStatus({ now: after, lockAt, paymentStatus: "verified", approvedAt: null })).toBe("PAID");
+    expect(
+      R.invoiceStatus({ now: after, lockAt, paymentStatus: "verified", approvedAt: null }),
+    ).toBe("PAID");
   });
 });

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isParked, nextOpenSlot, planNoAnswer, RetryPlanError, dhakaSlotIso } from "@/lib/no-answer-cadence";
+import {
+  isParked,
+  nextOpenSlot,
+  planNoAnswer,
+  RetryPlanError,
+  dhakaSlotIso,
+} from "@/lib/no-answer-cadence";
 
 // Mon 2026-10-12 12:00 Dhaka
 const NOW = Date.parse("2026-10-12T06:00:00Z");
@@ -24,20 +30,34 @@ describe("did-not-receive cadence", () => {
     expect(p.retryAt).toBe(dhakaSlotIso("2026-10-14", "10:30"));
   });
   it("attempt 2 +1 day uses the chosen slot", () => {
-    expect(planNoAnswer(2, { mode: "plus1", slot: "evening" }, NOW).retryAt).toBe(dhakaSlotIso("2026-10-13", "18:00"));
+    expect(planNoAnswer(2, { mode: "plus1", slot: "evening" }, NOW).retryAt).toBe(
+      dhakaSlotIso("2026-10-13", "18:00"),
+    );
   });
   it("older apps sending +3 days are capped inside 48 hours", () => {
-    expect(planNoAnswer(2, { mode: "plus3", slot: "morning" }, NOW).retryAt).toBe(dhakaSlotIso("2026-10-14", "10:30"));
+    expect(planNoAnswer(2, { mode: "plus3", slot: "morning" }, NOW).retryAt).toBe(
+      dhakaSlotIso("2026-10-14", "10:30"),
+    );
   });
   it("attempt 2 never goes past 48 hours when Friday is in between (Wed → Thu)", () => {
     const wed = Date.parse("2026-10-14T06:00:00Z");
-    expect(planNoAnswer(2, { mode: "plus2", slot: "afternoon" }, wed).retryAt).toBe(dhakaSlotIso("2026-10-15", "15:00"));
+    expect(planNoAnswer(2, { mode: "plus2", slot: "afternoon" }, wed).retryAt).toBe(
+      dhakaSlotIso("2026-10-15", "15:00"),
+    );
   });
   it("attempt 2 evening pick past 48 hours falls back to the day before", () => {
-    expect(planNoAnswer(2, { mode: "plus2", slot: "evening" }, NOW).retryAt).toBe(dhakaSlotIso("2026-10-13", "18:00"));
+    expect(planNoAnswer(2, { mode: "plus2", slot: "evening" }, NOW).retryAt).toBe(
+      dhakaSlotIso("2026-10-13", "18:00"),
+    );
   });
   it("attempt 2 refuses a custom time beyond 48 hours", () => {
-    expect(() => planNoAnswer(2, { mode: "custom", slot: "custom", customAt: dhakaSlotIso("2026-10-14", "12:01") }, NOW)).toThrow("within 48 hours");
+    expect(() =>
+      planNoAnswer(
+        2,
+        { mode: "custom", slot: "custom", customAt: dhakaSlotIso("2026-10-14", "12:01") },
+        NOW,
+      ),
+    ).toThrow("within 48 hours");
   });
   it("attempt 3 goes to unresponsive, 7 days later, ignoring the pick", () => {
     const p = planNoAnswer(3, { mode: "plus2", slot: "evening" }, NOW);
@@ -49,11 +69,19 @@ describe("did-not-receive cadence", () => {
     expect(r.at).toBe(dhakaSlotIso("2026-10-18", "10:30"));
   });
   it("refuses a past custom time", () => {
-    expect(() => planNoAnswer(2, { mode: "custom", slot: "custom", customAt: "2026-10-11T06:00:00Z" }, NOW)).toThrow(RetryPlanError);
+    expect(() =>
+      planNoAnswer(2, { mode: "custom", slot: "custom", customAt: "2026-10-11T06:00:00Z" }, NOW),
+    ).toThrow(RetryPlanError);
   });
   it("parked leads stay off the dial list until due", () => {
-    expect(isParked({ work_state: "snoozed", retry_after: "2026-10-14T00:00:00Z" }, NOW)).toBe(true);
-    expect(isParked({ work_state: "snoozed", retry_after: "2026-10-11T00:00:00Z" }, NOW)).toBe(false);
-    expect(isParked({ work_state: "pending", retry_after: "2026-10-14T00:00:00Z" }, NOW)).toBe(false);
+    expect(isParked({ work_state: "snoozed", retry_after: "2026-10-14T00:00:00Z" }, NOW)).toBe(
+      true,
+    );
+    expect(isParked({ work_state: "snoozed", retry_after: "2026-10-11T00:00:00Z" }, NOW)).toBe(
+      false,
+    );
+    expect(isParked({ work_state: "pending", retry_after: "2026-10-14T00:00:00Z" }, NOW)).toBe(
+      false,
+    );
   });
 });

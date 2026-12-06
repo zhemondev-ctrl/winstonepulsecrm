@@ -24,31 +24,46 @@ import { scrollToTopAdaptive } from "@/lib/motion";
 import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
 import { Button } from "@/components/ui/button";
 import { useMyAccount } from "@/lib/session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure what="Home" whatBn="হোম" detail={String((error as Error)?.message ?? error)} />
+  ),
   head: () => ({
     meta: [
       { title: "Winstone Pulse — The Premium Real Estate CRM" },
       {
         name: "description",
-        content:
-          "Leads, calls, follow-ups and team performance in one premium real estate CRM.",
+        content: "Leads, calls, follow-ups and team performance in one premium real estate CRM.",
       },
       { property: "og:title", content: "Winstone Pulse — The Premium Real Estate CRM" },
       {
         property: "og:description",
-        content: "Real estate CRM for Bangladesh sales teams: manage leads, agent calls, follow-ups and daily team performance in one workspace.",
+        content:
+          "Real estate CRM for Bangladesh sales teams: manage leads, agent calls, follow-ups and daily team performance in one workspace.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://crm.winstonebd.com/social/winstone-pulse.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Winstone Pulse — The Premium Real Estate CRM; leads, calls, follow-ups and team performance." },
+      {
+        property: "og:image:alt",
+        content:
+          "Winstone Pulse — The Premium Real Estate CRM; leads, calls, follow-ups and team performance.",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Winstone Pulse — The Premium Real Estate CRM" },
-      { name: "twitter:description", content: "Leads, calls, follow-ups and team performance — one connected sales workspace." },
+      {
+        name: "twitter:description",
+        content: "Leads, calls, follow-ups and team performance — one connected sales workspace.",
+      },
       { name: "twitter:image", content: "https://crm.winstonebd.com/social/winstone-pulse.jpg" },
-      { name: "twitter:image:alt", content: "Winstone Pulse — The Premium Real Estate CRM; leads, calls, follow-ups and team performance." },
+      {
+        name: "twitter:image:alt",
+        content:
+          "Winstone Pulse — The Premium Real Estate CRM; leads, calls, follow-ups and team performance.",
+      },
       { property: "og:url", content: "https://crm.winstonebd.com/" },
       { property: "og:site_name", content: "Winstone Pulse" },
     ],
@@ -78,7 +93,8 @@ export const Route = createFileRoute("/")({
             {
               "@type": "SoftwareApplication",
               name: "Winstone Pulse",
-              description: "The Premium Real Estate CRM — leads, calls, follow-ups and team performance in one workspace.",
+              description:
+                "The Premium Real Estate CRM — leads, calls, follow-ups and team performance in one workspace.",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web, Android",
               url: "https://crm.winstonebd.com/",
@@ -92,7 +108,6 @@ export const Route = createFileRoute("/")({
   }),
   component: EntryHall,
 });
-
 
 function EntryHall() {
   const navigate = useNavigate();
@@ -132,14 +147,22 @@ function EntryHall() {
               className="size-9 shrink-0 rounded-full object-cover sm:size-16"
             />
             <span className="min-w-0">
-              <span className="block whitespace-nowrap text-base font-bold leading-tight text-foreground sm:text-3xl">WINSTONE <span className="text-gold">PULSE</span></span>
-              <span className="mt-1 block text-[8px] leading-tight text-muted-foreground min-[400px]:text-[9px] sm:text-base">THE PREMIUM REAL ESTATE CRM</span>
+              <span className="block whitespace-nowrap text-base font-bold leading-tight text-foreground sm:text-3xl">
+                WINSTONE <span className="text-gold">PULSE</span>
+              </span>
+              <span className="mt-1 block text-[8px] leading-tight text-muted-foreground min-[400px]:text-[9px] sm:text-base">
+                THE PREMIUM REAL ESTATE CRM
+              </span>
             </span>
           </span>
           <ServerStatusPill />
         </div>
       </div>
-      <main id="main-content" tabIndex={-1} className="mx-auto flex min-h-screen w-full max-w-6xl animate-rise flex-col px-4 py-10 sm:px-6 sm:py-14 focus:outline-none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex min-h-screen w-full max-w-6xl animate-rise flex-col px-4 py-10 sm:px-6 sm:py-14 focus:outline-none"
+      >
         <header className="border-b border-border pb-8 sm:pb-10">
           <div className="text-left">
             <p className="text-xs font-semibold uppercase text-gold-ink sm:text-base">
@@ -149,16 +172,27 @@ function EntryHall() {
               Winstone <span className="text-gold">Pulse</span>
             </h1>
             <p className="mt-4 text-[1.65rem] font-medium leading-tight text-balance text-foreground sm:mt-6 sm:text-4xl">
-              <span lang="en" className="block">The Premium Real Estate CRM.</span>
+              <span lang="en" className="block">
+                The Premium Real Estate CRM.
+              </span>
             </p>
             <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-muted-foreground text-pretty sm:mt-6 sm:text-xl">
-              <span lang="en" className="block">Leads, calls, follow-ups and team performance. One connected workspace for your sales floor.</span>
+              <span lang="en" className="block">
+                Leads, calls, follow-ups and team performance. One connected workspace for your
+                sales floor.
+              </span>
             </p>
-            <Button asChild variant="outline" className="mt-5 h-auto max-w-full gap-3 whitespace-normal border-gold/50 bg-background px-4 py-3 text-left text-base font-medium active:border-gold-hover active:bg-accent focus-visible:ring-charcoal sm:mt-8 sm:px-6 sm:py-4 sm:text-lg md:h-auto">
+            <Button
+              asChild
+              variant="outline"
+              className="mt-5 h-auto max-w-full gap-3 whitespace-normal border-gold/50 bg-background px-4 py-3 text-left text-base font-medium active:border-gold-hover active:bg-accent focus-visible:ring-charcoal sm:mt-8 sm:px-6 sm:py-4 sm:text-lg md:h-auto"
+            >
               <Link to="/walkthrough">
                 <BookOpen aria-hidden className="size-5 sm:size-6" />
                 <span>
-                  <span lang="en" className="block">Explore the CRM walkthrough</span>
+                  <span lang="en" className="block">
+                    Explore the CRM walkthrough
+                  </span>
                 </span>
               </Link>
             </Button>
@@ -175,30 +209,52 @@ function EntryHall() {
             <div className="mt-8 grid overflow-hidden rounded-xl border border-border bg-card sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 { icon: Headphones, label: "Manage your team", sub: "Agents, roles & performance" },
-                { icon: BarChart3, label: "Track your pipeline", sub: "Leads, follow-ups & bookings" },
-                { icon: Smartphone, label: "Review call activity", sub: "Call reports & customer history" },
+                {
+                  icon: BarChart3,
+                  label: "Track your pipeline",
+                  sub: "Leads, follow-ups & bookings",
+                },
+                {
+                  icon: Smartphone,
+                  label: "Review call activity",
+                  sub: "Call reports & customer history",
+                },
               ].map(({ icon: Icon, label, sub }) => (
-                <span key={label} className="flex items-center gap-3 border-border p-4 text-left text-sm font-semibold text-foreground [&:not(:first-child)]:border-t sm:p-5 sm:[&:nth-child(2)]:border-l sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(3)]:col-span-2 lg:[&:nth-child(3)]:col-span-1 lg:[&:nth-child(3)]:border-l lg:[&:nth-child(3)]:border-t-0">
+                <span
+                  key={label}
+                  className="flex items-center gap-3 border-border p-4 text-left text-sm font-semibold text-foreground [&:not(:first-child)]:border-t sm:p-5 sm:[&:nth-child(2)]:border-l sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(3)]:col-span-2 lg:[&:nth-child(3)]:col-span-1 lg:[&:nth-child(3)]:border-l lg:[&:nth-child(3)]:border-t-0"
+                >
                   <span className="grid size-10 shrink-0 place-items-center rounded-full text-gold ring-1 ring-gold/40">
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0 leading-tight">
-                    <span lang="en" className="block">{label}</span>
-                    <span lang="en" className="mt-1.5 block text-xs font-normal text-muted-foreground">{sub}</span>
+                    <span lang="en" className="block">
+                      {label}
+                    </span>
+                    <span
+                      lang="en"
+                      className="mt-1.5 block text-xs font-normal text-muted-foreground"
+                    >
+                      {sub}
+                    </span>
                   </span>
                 </span>
               ))}
             </div>
           </div>
-
         </header>
 
         <h2 className="mt-10 text-center text-xl font-bold tracking-tight sm:text-3xl">
-          <span lang="en" className="block">Choose Your Workspace</span>
+          <span lang="en" className="block">
+            Choose Your Workspace
+          </span>
           <span aria-hidden className="mx-auto mt-2 block h-0.5 w-12 bg-gold" />
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground text-pretty">
-          <span lang="en" className="block">Select the mode you are using — the Winstone Pulse Gateway opens the same CRM on every device.</span>
+          <span lang="en" className="block">
+            Select the mode you are using — the Winstone Pulse Gateway opens the same CRM on every
+            device.
+          </span>
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-4 lg:grid-cols-4">
@@ -225,7 +281,11 @@ function EntryHall() {
           />
           <ModeCard
             icon={<ShieldCheck />}
-            illustration={<span className="grid h-16 w-full shrink-0 place-items-center rounded-md bg-secondary text-gold sm:h-24 sm:w-24 lg:w-28"><ShieldCheck className="size-10" /></span>}
+            illustration={
+              <span className="grid h-16 w-full shrink-0 place-items-center rounded-md bg-secondary text-gold sm:h-24 sm:w-24 lg:w-28">
+                <ShieldCheck className="size-10" />
+              </span>
+            }
             title="IT Console"
             subtitle="Secure administration"
             onClick={() => void navigate({ to: "/it-access" })}
@@ -233,32 +293,58 @@ function EntryHall() {
         </div>
 
         <p className="mt-5 text-center text-[10px] font-medium uppercase sm:mt-8 sm:text-xs tracking-[0.2em] text-muted-foreground">
-          <span lang="en" className="block">One CRM. One data layer. Every device.</span>
+          <span lang="en" className="block">
+            One CRM. One data layer. Every device.
+          </span>
         </p>
 
         <div className="mx-auto mt-8 w-full max-w-md rounded-xl border border-border bg-card p-4 sm:p-6">
-          <Button asChild variant="plate" size="lg" className="h-auto w-full rounded-md py-2.5 text-base font-bold md:h-auto">
-            <Link to="/signin"><span className="leading-tight"><span lang="en" className="block">Get started</span></span> <ChevronRight className="size-5" /></Link>
+          <Button
+            asChild
+            variant="plate"
+            size="lg"
+            className="h-auto w-full rounded-md py-2.5 text-base font-bold md:h-auto"
+          >
+            <Link to="/signin">
+              <span className="leading-tight">
+                <span lang="en" className="block">
+                  Get started
+                </span>
+              </span>{" "}
+              <ChevronRight className="size-5" />
+            </Link>
           </Button>
           <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-            <span lang="en" className="block">Optional — pick a device above so we remember your preferred view.</span>
+            <span lang="en" className="block">
+              Optional — pick a device above so we remember your preferred view.
+            </span>
           </p>
         </div>
 
-
         <section className="mt-10 rounded-xl border border-border bg-card p-5 sm:p-6">
-          <Button asChild variant="ghost" className="mb-4"><Link to="/call-sandbox">Offline call sandbox</Link></Button>
+          <Button asChild variant="ghost" className="mb-4">
+            <Link to="/call-sandbox">Offline call sandbox</Link>
+          </Button>
           <h2 className="text-lg font-bold tracking-tight">
-            <span lang="en" className="block">Are you a Winstone sales agent?</span>
+            <span lang="en" className="block">
+              Are you a Winstone sales agent?
+            </span>
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            <span lang="en" className="block">The IT Console sets up your account and company device before you can start working.</span>
+            <span lang="en" className="block">
+              The IT Console sets up your account and company device before you can start working.
+            </span>
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
-            <span lang="en" className="block">Already have an account? Sign in with your assigned credentials on the authorized device.</span>
+            <span lang="en" className="block">
+              Already have an account? Sign in with your assigned credentials on the authorized
+              device.
+            </span>
           </p>
           <p className="mt-4 border-t border-border pt-4 text-xs font-semibold text-gold-ink">
-            <span lang="en" className="block">New agent accounts are created and managed by the IT Console.</span>
+            <span lang="en" className="block">
+              New agent accounts are created and managed by the IT Console.
+            </span>
           </p>
         </section>
 
@@ -266,9 +352,16 @@ function EntryHall() {
           // A <div>, not a <p>: a block-level <span> and a link inside <p> force the
           // browser to close the paragraph early and silently break the tree.
           <div className="mt-8 text-center text-sm text-muted-foreground">
-            <span lang="en" className="block">Already signed in</span>
-            <Link to="/desk" className="mt-2 inline-block font-semibold text-gold-ink hover:underline">
-              <span lang="en" className="block">Go to my desk</span>
+            <span lang="en" className="block">
+              Already signed in
+            </span>
+            <Link
+              to="/desk"
+              className="mt-2 inline-block font-semibold text-gold-ink hover:underline"
+            >
+              <span lang="en" className="block">
+                Go to my desk
+              </span>
             </Link>
           </div>
         )}
@@ -290,22 +383,40 @@ function EntryHall() {
               </p>
             </div>
             <p className="col-span-2 text-xs leading-snug text-muted-foreground sm:col-start-2 sm:row-start-2 sm:mt-1 sm:text-base">
-              <span lang="en" className="block">AI Systems Architect · Product Builder · Brand Architect</span>
+              <span lang="en" className="block">
+                AI Systems Architect · Product Builder · Brand Architect
+              </span>
             </p>
             <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
               <h2 className="border-t border-border pt-2.5 text-base font-semibold leading-snug tracking-tight sm:border-0 sm:pt-0 sm:text-xl sm:font-bold">
-                <span lang="en" className="block">Building the Intelligence Behind Winstone.</span>
+                <span lang="en" className="block">
+                  Building the Intelligence Behind Winstone.
+                </span>
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                <span lang="en" className="block">A unified operating ecosystem connecting property sales, customer relationships, communication intelligence, and business operations.</span>
+                <span lang="en" className="block">
+                  A unified operating ecosystem connecting property sales, customer relationships,
+                  communication intelligence, and business operations.
+                </span>
               </p>
               <Button
                 asChild
                 className="mt-3 h-auto w-full whitespace-normal py-2 md:h-auto border border-gold/70 bg-charcoal text-[15px] font-bold text-card transition-[background-color,border-color,transform] duration-100 ease-out hover:border-gold hover:bg-plate-ink active:translate-y-[1px] active:scale-[0.99] active:border-gold-hover active:bg-plate-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:mt-3 sm:w-auto"
               >
-                <a href="https://trendflux.digital/founder" target="_blank" rel="noopener noreferrer">
-                  <span className="leading-tight"><span lang="en" className="block">Meet the Brand Architect</span></span> <ArrowUpRight className="size-4" />
-                  <span className="sr-only">— opens the founder page on trendflux.digital in a new tab</span>
+                <a
+                  href="https://trendflux.digital/founder"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="leading-tight">
+                    <span lang="en" className="block">
+                      Meet the Brand Architect
+                    </span>
+                  </span>{" "}
+                  <ArrowUpRight className="size-4" />
+                  <span className="sr-only">
+                    — opens the founder page on trendflux.digital in a new tab
+                  </span>
                 </a>
               </Button>
             </div>
@@ -315,20 +426,38 @@ function EntryHall() {
         <footer className="mt-auto pt-14 text-center text-xs text-muted-foreground">
           <div className="flex flex-wrap items-start justify-center gap-x-2 gap-y-2">
             <LifeBuoy aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            <p><span lang="en" className="block">Need help?</span></p>
+            <p>
+              <span lang="en" className="block">
+                Need help?
+              </span>
+            </p>
             <Link to="/support" className="font-semibold text-gold-ink hover:underline">
-              <span lang="en" className="block">Contact IT Console</span>
+              <span lang="en" className="block">
+                Contact IT Console
+              </span>
             </Link>
           </div>
-          <p className="mt-3"><span lang="en" className="block">© 2026 TrendFlux Digital. All Rights Reserved.</span></p>
-          <p className="mt-3"><span lang="en" className="block">Developed &amp; Powered by <span className="font-bold">Zahid Hasan Emon</span>.</span></p>
+          <p className="mt-3">
+            <span lang="en" className="block">
+              © 2026 TrendFlux Digital. All Rights Reserved.
+            </span>
+          </p>
+          <p className="mt-3">
+            <span lang="en" className="block">
+              Developed &amp; Powered by <span className="font-bold">Zahid Hasan Emon</span>.
+            </span>
+          </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <Link to="/privacy" className="hover:text-foreground">
-              <span lang="en" className="block">Privacy Policy</span>
+              <span lang="en" className="block">
+                Privacy Policy
+              </span>
             </Link>
             <span className="hidden sm:inline">·</span>
             <Link to="/terms" className="hover:text-foreground">
-              <span lang="en" className="block">Terms of Service</span>
+              <span lang="en" className="block">
+                Terms of Service
+              </span>
             </Link>
             <span className="hidden sm:inline">·</span>
             <Link
@@ -336,7 +465,11 @@ function EntryHall() {
               className="inline-flex items-start gap-1 hover:text-foreground"
             >
               <Mic aria-hidden className="mt-0.5 size-3 shrink-0" />
-              <span><span lang="en" className="block">Voice Transcription</span></span>
+              <span>
+                <span lang="en" className="block">
+                  Voice Transcription
+                </span>
+              </span>
             </Link>
           </div>
         </footer>
@@ -351,7 +484,6 @@ function EntryHall() {
     </div>
   );
 }
-
 
 function ModeCard({
   icon,
@@ -378,12 +510,21 @@ function ModeCard({
             {icon}
           </span>
           <span className="block text-sm font-bold tracking-tight sm:mt-4 sm:text-lg">{title}</span>
-          <span lang="en" className="mt-0.5 block text-[11px] leading-tight text-muted-foreground sm:text-xs">{subtitle}</span>
+          <span
+            lang="en"
+            className="mt-0.5 block text-[11px] leading-tight text-muted-foreground sm:text-xs"
+          >
+            {subtitle}
+          </span>
         </span>
         {illustration}
       </span>
       <span className="mt-auto flex items-center justify-between rounded-md border border-border bg-secondary px-2 py-2 text-[11px] font-semibold sm:px-3 sm:text-sm">
-        <span className="min-w-0 leading-tight"><span lang="en" className="block truncate">Select workspace</span></span>
+        <span className="min-w-0 leading-tight">
+          <span lang="en" className="block truncate">
+            Select workspace
+          </span>
+        </span>
         <ArrowUpRight className="size-4 shrink-0" />
       </span>
     </button>
@@ -410,8 +551,6 @@ function DesktopIllustration() {
   return <DevicePhoto src={desktopAsset.url} alt="Desktop computer" />;
 }
 
-
-
 /**
  * Real availability of the CRM API behind the gateway.
  *
@@ -435,9 +574,9 @@ function ServerStatusPill() {
           headers: { accept: "application/json" },
           signal: controller.signal,
         });
-        const body = (await res.json().catch(() => null)) as
-          | { checks?: Array<{ ok?: boolean }> }
-          | null;
+        const body = (await res.json().catch(() => null)) as {
+          checks?: Array<{ ok?: boolean }>;
+        } | null;
         const checks = body?.checks;
         if (!Array.isArray(checks) || checks.length === 0) {
           setProbe({ state: "unproven" });

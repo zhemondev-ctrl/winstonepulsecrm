@@ -64,14 +64,18 @@ describe("gateway page honesty and structure", () => {
   it("never hardcodes a green 'online' claim", () => {
     // It used to say "Server online" unconditionally while /api/public/smoke
     // reported 8/10 for the same deployment.
-    expect(page).not.toMatch(/className="[^"]*bg-live[^"]*"[^>]*\/>\s*<span[^>]*>\s*<span lang="en" className="block">Server online/);
+    expect(page).not.toMatch(
+      /className="[^"]*bg-live[^"]*"[^>]*\/>\s*<span[^>]*>\s*<span lang="en" className="block">Server online/,
+    );
     expect(page).toContain("/api/public/smoke");
     expect(page).toContain("Status unverified");
   });
 
   it("does not put block content inside a paragraph", () => {
     // A <p> holding a block <span> or a link is auto-closed by the HTML parser.
-    expect(page).not.toMatch(/<p[^>]*>\s*<span lang="en" className="block">Already signed in<\/span>\s*<Link/);
+    expect(page).not.toMatch(
+      /<p[^>]*>\s*<span lang="en" className="block">Already signed in<\/span>\s*<Link/,
+    );
   });
 
   it("uses gold-ink, not decorative gold, for small text", () => {

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { jsonSafe } from "@/lib/device-auth.server";
+
 /**
  * Serves the latest Winstone Connect agent APK.
  *
@@ -10,22 +12,26 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/download/apk")({
   server: {
     handlers: {
-      GET: async () => {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin.storage
-          .from("app-downloads")
-          .download("winstone-pulse.apk");
-        if (error || !data) {
-          return new Response("App file is not available right now", { status: 404 });
-        }
-        return new Response(data, {
-          headers: {
-            "Content-Type": "application/vnd.android.package-archive",
-            "Content-Disposition": 'attachment; filename="winstone-pulse.apk"',
-            "Cache-Control": "public, max-age=300",
-          },
-        });
-      },
+      GET: () =>
+        jsonSafe(async () => {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data, error } = await supabaseAdmin.storage
+            .from("app-downloads")
+            .download("winstone-pulse.apk");
+          if (error || !data) {
+            return new Response("App file is not available right now", {
+              status: 404,
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            });
+          }
+          return new Response(data, {
+            headers: {
+              "Content-Type": "application/vnd.android.package-archive",
+              "Content-Disposition": 'attachment; filename="winstone-pulse.apk"',
+              "Cache-Control": "public, max-age=300",
+            },
+          });
+        }, "download/apk"),
     },
   },
 });

@@ -18,13 +18,19 @@ describe("firebase grpc-js watch", () => {
   });
 
   it("current Firebase 13.1.0 manifest is not fixed and raises no alert", () => {
-    const v = evaluateFirebase({ version: "13.1.0" }, { version: "4.17.2", dependencies: { "@grpc/grpc-js": "~1.9.0" } });
+    const v = evaluateFirebase(
+      { version: "13.1.0" },
+      { version: "4.17.2", dependencies: { "@grpc/grpc-js": "~1.9.0" } },
+    );
     expect(v.fixed).toBe(false);
     expect(shouldAlert(v, null)).toBe(false);
   });
 
   it("alerts once when a release allows the fix, not again on later days", () => {
-    const v = evaluateFirebase({ version: "13.2.0" }, { version: "4.18.0", dependencies: { "@grpc/grpc-js": "~1.14.0" } });
+    const v = evaluateFirebase(
+      { version: "13.2.0" },
+      { version: "4.18.0", dependencies: { "@grpc/grpc-js": "~1.14.0" } },
+    );
     expect(v.fixed).toBe(true);
     expect(shouldAlert(v, null)).toBe(true);
     expect(shouldAlert(v, { alertedFor: "13.2.0" })).toBe(false);

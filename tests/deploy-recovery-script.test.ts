@@ -22,11 +22,21 @@ function memoryStorage(seed: Record<string, string> = {}) {
 }
 
 function response(status: number, body = "") {
-  const r = { ok: status >= 200 && status < 300, status, text: () => Promise.resolve(body), clone: () => r };
+  const r = {
+    ok: status >= 200 && status < 300,
+    status,
+    text: () => Promise.resolve(body),
+    clone: () => r,
+  };
   return r;
 }
 
-function boot(opts: { server: Server; session: ReturnType<typeof memoryStorage>; local: ReturnType<typeof memoryStorage>; dev?: boolean }) {
+function boot(opts: {
+  server: Server;
+  session: ReturnType<typeof memoryStorage>;
+  local: ReturnType<typeof memoryStorage>;
+  dev?: boolean;
+}) {
   const listeners: Record<string, Array<(e: unknown) => void>> = {};
   const nodes: Record<string, { id: string; remove: () => void }> = {};
   const makeEl = () => {
@@ -51,13 +61,20 @@ function boot(opts: { server: Server; session: ReturnType<typeof memoryStorage>;
     body,
     documentElement: body,
   };
-  const location = { pathname: "/", search: "", href: "https://crm.example/", reload: vi.fn(), replace: vi.fn() };
+  const location = {
+    pathname: "/",
+    search: "",
+    href: "https://crm.example/",
+    reload: vi.fn(),
+    replace: vi.fn(),
+  };
   const lovableReports: string[] = [];
   const fetch = (url: string, init?: { method?: string }) => {
     const method = init?.method ?? "GET";
     opts.server.requests.push(`${method} ${url}`);
     if (!opts.server.up) return Promise.reject(new TypeError("Load failed"));
-    if (url.startsWith("/assets/")) return Promise.resolve(response(opts.server.assets.has(url) ? 200 : 404));
+    if (url.startsWith("/assets/"))
+      return Promise.resolve(response(opts.server.assets.has(url) ? 200 : 404));
     return Promise.resolve(response(200, opts.server.html));
   };
   const window: Record<string, unknown> = {
@@ -71,25 +88,46 @@ function boot(opts: { server: Server; session: ReturnType<typeof memoryStorage>;
   };
   const navigator = { sendBeacon: vi.fn(() => true) };
   const quiet = { info: () => {}, error: () => {} };
-  const src = buildDeployRecoveryScript({ dev: opts.dev ?? false, pattern: MODULE_LOAD_ERROR_PATTERN });
-  new Function("window", "document", "location", "navigator", "console", src)(window, document, location, navigator, quiet);
+  const src = buildDeployRecoveryScript({
+    dev: opts.dev ?? false,
+    pattern: MODULE_LOAD_ERROR_PATTERN,
+  });
+  new Function("window", "document", "location", "navigator", "console", src)(
+    window,
+    document,
+    location,
+    navigator,
+    quiet,
+  );
   const emit = (type: string, event: unknown) => (listeners[type] ?? []).forEach((fn) => fn(event));
   return {
     location,
     lovableReports,
     fallbackShown: () => Boolean(nodes["deploy-recovery"]),
     noticeShown: () => Boolean(nodes["deploy-notice"]),
-    safariPreloadError: () => emit("vite:preloadError", { payload: { message: SAFARI }, preventDefault: () => {} }),
-    scriptLoadFailed: (src: string) => emit("error", { target: { tagName: "SCRIPT", type: "module", src } }),
-    missingFactory: () => emit("error", { message: "No factory registered for module src/components/crm/PostCallReportGate.tsx" }),
+    safariPreloadError: () =>
+      emit("vite:preloadError", { payload: { message: SAFARI }, preventDefault: () => {} }),
+    scriptLoadFailed: (src: string) =>
+      emit("error", { target: { tagName: "SCRIPT", type: "module", src } }),
+    missingFactory: () =>
+      emit("error", {
+        message: "No factory registered for module src/components/crm/PostCallReportGate.tsx",
+      }),
     booted: () => (window.__clearDeployReloadFlag as () => void)(),
   };
 }
 
-const NEW_HTML = '<link rel="modulepreload" href="/assets/index-NEW.js"><script type="module" src="/assets/routes-NEW.js"></script>';
+const NEW_HTML =
+  '<link rel="modulepreload" href="/assets/index-NEW.js"><script type="module" src="/assets/routes-NEW.js"></script>';
 
 function server(over: Partial<Server> = {}): Server {
-  return { up: true, html: NEW_HTML, assets: new Set(["/assets/index-NEW.js", "/assets/routes-NEW.js"]), requests: [], ...over };
+  return {
+    up: true,
+    html: NEW_HTML,
+    assets: new Set(["/assets/index-NEW.js", "/assets/routes-NEW.js"]),
+    requests: [],
+    ...over,
+  };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -97,7 +135,12 @@ afterEach(() => vi.useRealTimers());
 
 describe("deploy recovery: Safari 'Importing a module script failed.'", () => {
   it("recovers a missing hot-update module factory with one coalesced reload", async () => {
-    const tab = boot({ server: server(), session: memoryStorage(), local: memoryStorage(), dev: true });
+    const tab = boot({
+      server: server(),
+      session: memoryStorage(),
+      local: memoryStorage(),
+      dev: true,
+    });
     tab.missingFactory();
     tab.missingFactory();
     await vi.advanceTimersByTimeAsync(1_000);
@@ -154,7 +197,10 @@ describe("deploy recovery: bounded reloads (production)", () => {
 
   it("reloads the second and third attempts only after the backoff delay", async () => {
     const s = server();
-    const session = memoryStorage({ [DEPLOY_RECOVERY_KEY]: "1", [`${DEPLOY_RECOVERY_KEY}:n`]: "2" });
+    const session = memoryStorage({
+      [DEPLOY_RECOVERY_KEY]: "1",
+      [`${DEPLOY_RECOVERY_KEY}:n`]: "2",
+    });
     const tab = boot({ server: s, session, local: memoryStorage() });
     tab.safariPreloadError();
     await vi.advanceTimersByTimeAsync(4_900);
@@ -165,7 +211,10 @@ describe("deploy recovery: bounded reloads (production)", () => {
 
   it("after the fallback, reloads exactly once when a failing server recovers, never again", async () => {
     const s = server({ up: false });
-    const session = memoryStorage({ [DEPLOY_RECOVERY_KEY]: "1", [`${DEPLOY_RECOVERY_KEY}:n`]: "3" });
+    const session = memoryStorage({
+      [DEPLOY_RECOVERY_KEY]: "1",
+      [`${DEPLOY_RECOVERY_KEY}:n`]: "3",
+    });
     const local = memoryStorage();
     const tab = boot({ server: s, session, local });
     tab.safariPreloadError();
@@ -194,7 +243,10 @@ describe("deploy recovery: bounded reloads (production)", () => {
 
   it("never auto-reloads from the fallback when the server was healthy all along", async () => {
     const s = server();
-    const session = memoryStorage({ [DEPLOY_RECOVERY_KEY]: "1", [`${DEPLOY_RECOVERY_KEY}:n`]: "3" });
+    const session = memoryStorage({
+      [DEPLOY_RECOVERY_KEY]: "1",
+      [`${DEPLOY_RECOVERY_KEY}:n`]: "3",
+    });
     const tab = boot({ server: s, session, local: memoryStorage() });
     tab.safariPreloadError();
     await vi.advanceTimersByTimeAsync(15 * 60_000);
@@ -223,7 +275,10 @@ describe("deploy recovery: user data", () => {
       [`${DEPLOY_RECOVERY_KEY}:late`]: "1",
       "draft-report": "keep",
     });
-    const local = memoryStorage({ "sb-project-auth-token": "{session}", "winstone-offline-queue": "[1]" });
+    const local = memoryStorage({
+      "sb-project-auth-token": "{session}",
+      "winstone-offline-queue": "[1]",
+    });
     const tab = boot({ server: server(), session, local });
     tab.booted();
     expect(session.dump()).toEqual({ "draft-report": "keep" });
@@ -235,13 +290,33 @@ describe("deploy recovery: user data", () => {
 describe("offline shell service worker", () => {
   function loadWorker() {
     const handlers: Record<string, (e: unknown) => void> = {};
-    const self = { addEventListener: (t: string, fn: (e: unknown) => void) => (handlers[t] = fn), location: { origin: "https://crm.example" } };
-    const caches = { match: () => Promise.resolve(undefined), open: () => Promise.resolve({ put: () => {}, keys: () => Promise.resolve([]) }) };
-    const fetch = () => Promise.resolve({ ok: true, status: 200, clone() { return this; } });
-    new Function("self", "caches", "fetch", readFileSync("public/sw.js", "utf8"))(self, caches, fetch);
+    const self = {
+      addEventListener: (t: string, fn: (e: unknown) => void) => (handlers[t] = fn),
+      location: { origin: "https://crm.example" },
+    };
+    const caches = {
+      match: () => Promise.resolve(undefined),
+      open: () => Promise.resolve({ put: () => {}, keys: () => Promise.resolve([]) }),
+    };
+    const fetch = () =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        clone() {
+          return this;
+        },
+      });
+    new Function("self", "caches", "fetch", readFileSync("public/sw.js", "utf8"))(
+      self,
+      caches,
+      fetch,
+    );
     return (path: string) => {
       const respondWith = vi.fn();
-      handlers.fetch({ request: { method: "GET", url: `https://crm.example${path}`, mode: "no-cors" }, respondWith });
+      handlers.fetch({
+        request: { method: "GET", url: `https://crm.example${path}`, mode: "no-cors" },
+        respondWith,
+      });
       return respondWith.mock.calls.length > 0;
     };
   }

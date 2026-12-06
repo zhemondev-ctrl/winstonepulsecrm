@@ -18,7 +18,16 @@ import {
   getExportCounts,
 } from "@/lib/migration-export.functions";
 
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+
 export const Route = createFileRoute("/migration-export")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Migration export"
+      whatBn="মাইগ্রেশন এক্সপোর্ট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Migration Export Center — Winstone Pulse" },

@@ -32,19 +32,43 @@ describe("agent APK handed out by IT", () => {
     expect(apkReleaseStatus(release22)).toBe("company_signed_older_code");
   });
   it("requires reviewed source and phone evidence for the exact APK bytes", () => {
-    const accepted = { ...release22, acceptance: { apkSha256: release22.sha256, sourceCommit: "a".repeat(40), reviewedAt: "2026-11-15T00:00:00Z", deviceTestPassed: true } };
+    const accepted = {
+      ...release22,
+      acceptance: {
+        apkSha256: release22.sha256,
+        sourceCommit: "a".repeat(40),
+        reviewedAt: "2026-11-15T00:00:00Z",
+        deviceTestPassed: true,
+      },
+    };
     expect(apkReleaseStatus(accepted)).toBe("official");
-    expect(apkReleaseStatus({ ...accepted, acceptance: { ...accepted.acceptance, apkSha256: "b".repeat(64) } })).not.toBe("official");
-    expect(apkReleaseStatus({ ...accepted, acceptance: { ...accepted.acceptance, deviceTestPassed: false } })).not.toBe("official");
+    expect(
+      apkReleaseStatus({
+        ...accepted,
+        acceptance: { ...accepted.acceptance, apkSha256: "b".repeat(64) },
+      }),
+    ).not.toBe("official");
+    expect(
+      apkReleaseStatus({
+        ...accepted,
+        acceptance: { ...accepted.acceptance, deviceTestPassed: false },
+      }),
+    ).not.toBe("official");
   });
   it("2.22 not built by the release script is not official", () => {
-    expect(apkReleaseStatus({ ...release22, builtByReleaseScript: false })).toBe("company_signed_older_code");
+    expect(apkReleaseStatus({ ...release22, builtByReleaseScript: false })).toBe(
+      "company_signed_older_code",
+    );
   });
   it("2.22 signed by any other key is never official", () => {
-    expect(apkReleaseStatus({ ...release22, signerSha256: "a".repeat(64) })).toBe("not_company_signed");
+    expect(apkReleaseStatus({ ...release22, signerSha256: "a".repeat(64) })).toBe(
+      "not_company_signed",
+    );
   });
   it("the test package is never official", () => {
-    expect(apkReleaseStatus({ ...release22, packageName: "com.winstone.connect.test" })).toBe("not_company_signed");
+    expect(apkReleaseStatus({ ...release22, packageName: "com.winstone.connect.test" })).toBe(
+      "not_company_signed",
+    );
   });
   it("is stored privately with a real sha256 and short-lived links", () => {
     expect(APK_RELEASE.bucket).toBe("android-apk");

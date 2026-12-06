@@ -16,6 +16,7 @@ describe("local-only Messenger samples", () => {
     expect(messengerLeadSample("demo-4")).toBeNull();
   });
   it("sample identities cannot authorize a customer lookup even when connected", () => {
-    for (const id of ["demo-1", "demo-2", "demo-3", "demo-4"]) expect(messengerLeadLookupAllowed(true, { id })).toBe(false);
+    for (const id of ["demo-1", "demo-2", "demo-3", "demo-4"])
+      expect(messengerLeadLookupAllowed(true, { id })).toBe(false);
   });
 });

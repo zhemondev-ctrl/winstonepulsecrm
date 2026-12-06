@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { signInWithIdentifier } from "@/lib/accounts.functions";
 import { ensureRegistered, saveSignupDraft } from "@/lib/session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 const SearchSchema = z.object({
   role: z.literal("agent").catch("agent"),
@@ -20,6 +21,13 @@ const SearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/auth")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Sign in"
+      whatBn="সাইন ইন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   validateSearch: (search) => SearchSchema.parse(search),
   head: () => ({
     meta: [
@@ -139,7 +147,9 @@ function AuthPage() {
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary">
               <div className="h-full w-2/3 rounded-full bg-primary" />
             </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">Illustrative sample, not live data</p>
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Illustrative sample, not live data
+            </p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">© 2026 Winstone Properties Ltd.</p>
@@ -263,8 +273,6 @@ function AuthPage() {
                 )}
                 {isSignup ? "Create account" : "Sign in"}
               </Button>
-
-              
 
               {errorMessage && (
                 <p role="alert" className="text-center text-sm text-destructive">

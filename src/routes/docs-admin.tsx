@@ -11,8 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listAllDocs } from "@/lib/docs.functions";
 import { useAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/docs-admin")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Docs admin"
+      whatBn="ডকস অ্যাডমিন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "ডকুমেন্টেশন ব্যবস্থাপনা — Winstone Pulse" },

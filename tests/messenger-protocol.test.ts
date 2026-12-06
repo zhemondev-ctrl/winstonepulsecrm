@@ -1,15 +1,29 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { matchesWebhookSignature, messengerReplyBlock, webhookChallenge } from "@/lib/messenger-protocol.server";
+import {
+  matchesWebhookSignature,
+  messengerReplyBlock,
+  webhookChallenge,
+} from "@/lib/messenger-protocol.server";
 import { filterDemoThreads, messengerView } from "@/lib/messenger-shared";
 import { getMessengerService } from "@/lib/messenger.server";
 
 const token = "synthetic-test-token";
-const challenge = new URLSearchParams({ "hub.mode": "subscribe", "hub.verify_token": token, "hub.challenge": "123456" });
+const challenge = new URLSearchParams({
+  "hub.mode": "subscribe",
+  "hub.verify_token": token,
+  "hub.challenge": "123456",
+});
 const body = '{"object":"page","entry":[]}';
 const secret = "synthetic-unit-test-secret";
 async function sign(raw: string) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
   const signed = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw));
   return `sha256=${Array.from(new Uint8Array(signed), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
@@ -62,21 +76,43 @@ describe("offline Messenger webhook protocol", () => {
     }
   });
   it("valid protocol inputs cannot enable the adapter or trigger network I/O", async () => {
-    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(() => { throw new Error("Network prohibited"); });
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
+      throw new Error("Network prohibited");
+    });
     try {
       const service = getMessengerService();
       expect(await service.verifyWebhook(challenge)).toEqual({ ok: false, status: 403 });
-      expect(await service.ingestWebhook(body, await sign(body))).toEqual({ ok: false, status: 403 });
+      expect(await service.ingestWebhook(body, await sign(body))).toEqual({
+        ok: false,
+        status: 403,
+      });
       for (let i = 0; i < 2; i++) {
-        expect(await service.sendReply({ threadId: "demo-1", text: "synthetic", requestId: "same-request" })).toEqual({ ok: false, reason: "FACEBOOK_NOT_CONNECTED" });
+        expect(
+          await service.sendReply({
+            threadId: "demo-1",
+            text: "synthetic",
+            requestId: "same-request",
+          }),
+        ).toEqual({ ok: false, reason: "FACEBOOK_NOT_CONNECTED" });
       }
       expect(fetch).not.toHaveBeenCalled();
-    } finally { fetch.mockRestore(); }
+    } finally {
+      fetch.mockRestore();
+    }
   });
 });
 
 const now = Date.UTC(2026, 9, 24, 12);
-const eligible = { connected: true, canReply: true, owned: true, suppressed: false, briefingAcknowledged: true, maintenanceLocked: false, lastInboundAt: now - 60_000, now };
+const eligible = {
+  connected: true,
+  canReply: true,
+  owned: true,
+  suppressed: false,
+  briefingAcknowledged: true,
+  maintenanceLocked: false,
+  lastInboundAt: now - 60_000,
+  now,
+};
 describe("future reply preflight never bypasses gates", () => {
   it("allows only a current owned unsuppressed conversation", () => {
     expect(messengerReplyBlock(eligible)).toBeNull();
@@ -89,17 +125,23 @@ describe("future reply preflight never bypasses gates", () => {
     expect(messengerReplyBlock({ ...eligible, connected: false })).toBe("FACEBOOK_NOT_CONNECTED");
   });
   it("keeps the maintenance gate", () => {
-    expect(messengerReplyBlock({ ...eligible, maintenanceLocked: true })).toBe("MAINTENANCE_LOCKED");
+    expect(messengerReplyBlock({ ...eligible, maintenanceLocked: true })).toBe(
+      "MAINTENANCE_LOCKED",
+    );
   });
   it("keeps the briefing gate", () => {
-    expect(messengerReplyBlock({ ...eligible, briefingAcknowledged: false })).toBe("BRIEFING_REQUIRED");
+    expect(messengerReplyBlock({ ...eligible, briefingAcknowledged: false })).toBe(
+      "BRIEFING_REQUIRED",
+    );
   });
   it("blocks do-not-contact customers", () => {
     expect(messengerReplyBlock({ ...eligible, suppressed: true })).toBe("DO_NOT_CONTACT");
   });
   it("closes the window at exactly 24 hours, permits one millisecond before", () => {
     const boundary = now - 24 * 60 * 60 * 1000;
-    expect(messengerReplyBlock({ ...eligible, lastInboundAt: boundary })).toBe("MESSAGING_WINDOW_CLOSED");
+    expect(messengerReplyBlock({ ...eligible, lastInboundAt: boundary })).toBe(
+      "MESSAGING_WINDOW_CLOSED",
+    );
     expect(messengerReplyBlock({ ...eligible, lastInboundAt: boundary + 1 })).toBeNull();
   });
   it("missing, future and non-finite timestamps fail closed", () => {
@@ -113,15 +155,37 @@ describe("future reply preflight never bypasses gates", () => {
 describe("scoped demo filtering", () => {
   const agent = messengerView({ scope: "agent", readOnly: false });
   it("search cannot reveal other-agent or unassigned threads", () => {
-    expect(filterDemoThreads(agent, { queue: "mine", search: "লোকেশন", status: "all" })).toEqual([]);
-    expect(filterDemoThreads(agent, { queue: "unassigned", search: "", status: "all" })).toEqual([]);
+    expect(filterDemoThreads(agent, { queue: "mine", search: "লোকেশন", status: "all" })).toEqual(
+      [],
+    );
+    expect(filterDemoThreads(agent, { queue: "unassigned", search: "", status: "all" })).toEqual(
+      [],
+    );
   });
   it("combines scoped status and search", () => {
-    expect(filterDemoThreads(agent, { queue: "mine", search: " ধন্যবাদ ", status: "pending" }).map((thread) => thread.id)).toEqual(["demo-2"]);
-    expect(filterDemoThreads(agent, { queue: "mine", search: "ধন্যবাদ", status: "open" })).toEqual([]);
+    expect(
+      filterDemoThreads(agent, { queue: "mine", search: " ধন্যবাদ ", status: "pending" }).map(
+        (thread) => thread.id,
+      ),
+    ).toEqual(["demo-2"]);
+    expect(filterDemoThreads(agent, { queue: "mine", search: "ধন্যবাদ", status: "open" })).toEqual(
+      [],
+    );
   });
   it("HQ may filter unassigned samples but anonymous callers still see nothing", () => {
-    expect(filterDemoThreads(messengerView({ scope: "authority", readOnly: true }), { queue: "unassigned", search: "", status: "open" }).map((thread) => thread.id)).toEqual(["demo-3"]);
-    expect(filterDemoThreads(messengerView({ scope: "none", readOnly: true }), { queue: "mine", search: "", status: "all" })).toEqual([]);
+    expect(
+      filterDemoThreads(messengerView({ scope: "authority", readOnly: true }), {
+        queue: "unassigned",
+        search: "",
+        status: "open",
+      }).map((thread) => thread.id),
+    ).toEqual(["demo-3"]);
+    expect(
+      filterDemoThreads(messengerView({ scope: "none", readOnly: true }), {
+        queue: "mine",
+        search: "",
+        status: "all",
+      }),
+    ).toEqual([]);
   });
 });

@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { ageBucket, bookingStage, computeBookingPipeline, type BpBooking } from "@/lib/booking-pipeline";
+import {
+  ageBucket,
+  bookingStage,
+  computeBookingPipeline,
+  type BpBooking,
+} from "@/lib/booking-pipeline";
 
 const NOW = Date.parse("2026-11-02T10:00:00Z");
 const b = (id: string, extra: Partial<BpBooking> = {}): BpBooking => ({
-  id, agent_id: "a1", status: "booked", approval_status: "pending", created_at: "2026-10-30T10:00:00Z", reviewed_at: null, ...extra,
+  id,
+  agent_id: "a1",
+  status: "booked",
+  approval_status: "pending",
+  created_at: "2026-10-30T10:00:00Z",
+  reviewed_at: null,
+  ...extra,
 });
 
 describe("booking pipeline", () => {
@@ -13,13 +24,21 @@ describe("booking pipeline", () => {
     expect(bookingStage(b("2", { approval_status: "approved" }), null)).toBe("awaiting_os");
     expect(bookingStage(b("3", { approval_status: "approved" }), "sent")).toBe("confirmed");
     expect(bookingStage(b("4", { approval_status: "approved" }), "dead")).toBe("os_failed");
-    expect(bookingStage(b("5", { approval_status: "approved", status: "completed" }), "sent")).toBe("completed");
+    expect(bookingStage(b("5", { approval_status: "approved", status: "completed" }), "sent")).toBe(
+      "completed",
+    );
     expect(bookingStage(b("6", { approval_status: "rejected" }), null)).toBe("rejected");
-    expect(bookingStage(b("7", { status: "cancelled", approval_status: "approved" }), "sent")).toBe("cancelled");
+    expect(bookingStage(b("7", { status: "cancelled", approval_status: "approved" }), "sent")).toBe(
+      "cancelled",
+    );
   });
 
   it("ages pending requests from when they were created", () => {
-    const p = computeBookingPipeline([b("1"), b("2", { created_at: "2026-10-20T10:00:00Z" })], new Map(), NOW);
+    const p = computeBookingPipeline(
+      [b("1"), b("2", { created_at: "2026-10-20T10:00:00Z" })],
+      new Map(),
+      NOW,
+    );
     const pending = p.stages.find((s) => s.stage === "pending")!;
     expect(pending.count).toBe(2);
     expect(pending.oldestAgeHours).toBe(13 * 24);

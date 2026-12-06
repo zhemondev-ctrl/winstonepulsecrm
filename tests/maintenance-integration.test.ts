@@ -27,17 +27,32 @@ function builder(table: string) {
     insert: (p: Row) => (rows().push({ ...p }), (op = "insert"), b),
     upsert: (p: Row) => {
       if (!rows().some((r) => r.billing_period === p.billing_period))
-        rows().push({ id: `row-${p.billing_period}`, payment_status: "unpaid", unlock_status: "none", unlock_expires_at: null, locked_logged_at: null, ...p });
+        rows().push({
+          id: `row-${p.billing_period}`,
+          payment_status: "unpaid",
+          unlock_status: "none",
+          unlock_expires_at: null,
+          locked_logged_at: null,
+          ...p,
+        });
       op = "upsert";
       return b;
     },
     maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
-    single: async () => { const d = run()[0]; return { data: d ?? null, error: d ? null : { message: "none" } }; },
-    then: (res: (v: unknown) => void) => { const d = run(); res(head ? { count: d.length, error: null } : { data: d, error: null }); },
+    single: async () => {
+      const d = run()[0];
+      return { data: d ?? null, error: d ? null : { message: "none" } };
+    },
+    then: (res: (v: unknown) => void) => {
+      const d = run();
+      res(head ? { count: d.length, error: null } : { data: d, error: null });
+    },
   };
   return b;
 }
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: (t: string) => builder(t) } }));
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { from: (t: string) => builder(t) },
+}));
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => undefined }));
 
 const m = await import("@/lib/maintenance.server");
@@ -59,7 +74,12 @@ describe("15th at 00:00 Asia/Dhaka", () => {
     expect((await m.maintenanceAccess(new Date("2026-10-14T17:59:59Z"))).locked).toBe(false);
     m.clearMaintenanceCache();
     const s = await m.maintenanceAccess(new Date("2026-10-14T18:00:00Z"));
-    expect(s).toMatchObject({ period: OCT, locked: true, stage: "locked", lockAt: "2026-10-14T18:00:00.000Z" });
+    expect(s).toMatchObject({
+      period: OCT,
+      locked: true,
+      stage: "locked",
+      lockAt: "2026-10-14T18:00:00.000Z",
+    });
     expect(actions()).toContain("system_locked");
   });
   it("logs the lock once, not on every check", async () => {
@@ -75,7 +95,10 @@ describe("verified payment", () => {
     await m.maintenanceAccess(new Date("2026-10-01T00:00:00Z"));
     Object.assign(row(), { payment_status: "verified", payment_verified_by: "IT" });
     m.clearMaintenanceCache();
-    expect(await m.maintenanceAccess(new Date("2026-10-20T00:00:00Z"))).toMatchObject({ locked: false, stage: "paid" });
+    expect(await m.maintenanceAccess(new Date("2026-10-20T00:00:00Z"))).toMatchObject({
+      locked: false,
+      stage: "paid",
+    });
   });
   it("pending payment still locks", async () => {
     await m.maintenanceAccess(new Date("2026-10-01T00:00:00Z"));
@@ -90,7 +113,10 @@ describe("temporary unlock expiry and automatic re-lock", () => {
     await m.maintenanceAccess(new Date("2026-10-15T00:00:00Z"));
     Object.assign(row(), { unlock_status: "approved", unlock_expires_at: "2026-10-15T04:00:00Z" });
     m.clearMaintenanceCache();
-    expect(await m.maintenanceAccess(new Date("2026-10-15T03:59:59Z"))).toMatchObject({ locked: false, stage: "unlocked" });
+    expect(await m.maintenanceAccess(new Date("2026-10-15T03:59:59Z"))).toMatchObject({
+      locked: false,
+      stage: "unlocked",
+    });
     m.clearMaintenanceCache();
     const after = await m.maintenanceAccess(new Date("2026-10-15T04:00:00Z"));
     expect(after.locked).toBe(true);
@@ -116,25 +142,44 @@ describe("no bypass of the server lock", () => {
 
   it("direct phone API calls get 423 while locked", async () => {
     lockNow();
-    const res = await deviceLockResponse(new Request("https://x/api/public/agent/report", { method: "POST", headers: { "x-device-token": "stale-or-forged" } }));
+    const res = await deviceLockResponse(
+      new Request("https://x/api/public/agent/report", {
+        method: "POST",
+        headers: { "x-device-token": "stale-or-forged" },
+      }),
+    );
     expect(res?.status).toBe(423);
     expect(await res!.json()).toMatchObject({ code: "maintenance_locked" });
   });
 
   it("forged client headers/state (unlocked flags, cookies) don't matter", async () => {
     lockNow();
-    const res = await deviceLockResponse(new Request("https://x/api/public/ingest/lead", {
-      method: "POST",
-      headers: { "x-device-token": "t", "x-maintenance-unlocked": "true", cookie: "maintenance=paid; unlocked=1" },
-      body: JSON.stringify({ locked: false, paymentStatus: "verified" }),
-    }));
+    const res = await deviceLockResponse(
+      new Request("https://x/api/public/ingest/lead", {
+        method: "POST",
+        headers: {
+          "x-device-token": "t",
+          "x-maintenance-unlocked": "true",
+          cookie: "maintenance=paid; unlocked=1",
+        },
+        body: JSON.stringify({ locked: false, paymentStatus: "verified" }),
+      }),
+    );
     expect(res?.status).toBe(423);
   });
 
   it("only sign-in, version and config stay reachable for phones", async () => {
     lockNow();
-    for (const p of ["/api/public/agent/login", "/api/public/agent/version", "/api/public/config/maintenance"]) {
-      expect(await deviceLockResponse(new Request(`https://x${p}`, { headers: { "x-device-token": "t" } }))).toBeNull();
+    for (const p of [
+      "/api/public/agent/login",
+      "/api/public/agent/version",
+      "/api/public/config/maintenance",
+    ]) {
+      expect(
+        await deviceLockResponse(
+          new Request(`https://x${p}`, { headers: { "x-device-token": "t" } }),
+        ),
+      ).toBeNull();
     }
   });
 
@@ -152,7 +197,14 @@ describe("no bypass of the server lock", () => {
   it("fails closed when the state can't be read", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const orig = m.maintenanceAccess;
-    store.tables = new Proxy({}, { get: () => { throw new Error("db down"); } }) as never;
+    store.tables = new Proxy(
+      {},
+      {
+        get: () => {
+          throw new Error("db down");
+        },
+      },
+    ) as never;
     expect(await m.isLockedForOrdinaryUsers()).toBe(true);
     spy.mockRestore();
     void orig;
@@ -170,7 +222,9 @@ describe("one shared state drives every notice", () => {
     expect(src).not.toMatch(/localStorage|sessionStorage/);
   });
   it("mounted on Agent profile, Executive HQ and the whole CRM", () => {
-    expect(readFileSync("src/components/crm/MyProfileCard.tsx", "utf8")).toMatch(/MaintenanceProfileNotice/);
+    expect(readFileSync("src/components/crm/MyProfileCard.tsx", "utf8")).toMatch(
+      /MaintenanceProfileNotice/,
+    );
     expect(readFileSync("src/routes/hq.tsx", "utf8")).toMatch(/MaintenanceProfileNotice/);
     expect(readFileSync("src/routes/__root.tsx", "utf8")).toMatch(/<MaintenanceGate/);
   });

@@ -6,7 +6,9 @@ const leads = (done: number, total: number) =>
 
 describe("daily accountability", () => {
   it("<=10% pending is not flagged", () => {
-    expect(computeAccountability({ leads: leads(45, 50), dueFollowUps: [], missedReports: 0 }).flagged).toBe(false);
+    expect(
+      computeAccountability({ leads: leads(45, 50), dueFollowUps: [], missedReports: 0 }).flagged,
+    ).toBe(false);
   });
   it(">10% pending is flagged with real numbers", () => {
     const m = computeAccountability({ leads: leads(44, 50), dueFollowUps: [], missedReports: 1 });
@@ -22,13 +24,21 @@ describe("daily accountability", () => {
     expect(m).toMatchObject({ eligible: 60, pending: 7, overdueFollowUps: 7, flagged: true });
   });
   it("no workload is never flagged", () => {
-    expect(computeAccountability({ leads: [], dueFollowUps: [], missedReports: 0 }).flagged).toBe(false);
+    expect(computeAccountability({ leads: [], dueFollowUps: [], missedReports: 0 }).flagged).toBe(
+      false,
+    );
   });
   it("approval unlocks; review/hold keeps locked", () => {
-    expect(isLocked([{ status: "approved", unlock_for_date: "2026-09-28" }], "2026-09-28")).toBe(false);
-    expect(isLocked([{ status: "review_required", unlock_for_date: "2026-09-28" }], "2026-09-28")).toBe(true);
+    expect(isLocked([{ status: "approved", unlock_for_date: "2026-09-28" }], "2026-09-28")).toBe(
+      false,
+    );
+    expect(
+      isLocked([{ status: "review_required", unlock_for_date: "2026-09-28" }], "2026-09-28"),
+    ).toBe(true);
     expect(isLocked([{ status: "hold", unlock_for_date: "2026-09-27" }], "2026-09-28")).toBe(true);
-    expect(isLocked([{ status: "review_required", unlock_for_date: "2026-09-29" }], "2026-09-28")).toBe(false);
+    expect(
+      isLocked([{ status: "review_required", unlock_for_date: "2026-09-29" }], "2026-09-28"),
+    ).toBe(false);
   });
   it("next business date rolls month", () => {
     expect(nextDate("2026-09-30")).toBe("2026-10-01");

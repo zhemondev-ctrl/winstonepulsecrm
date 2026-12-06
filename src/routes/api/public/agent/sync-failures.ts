@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+
+import { jsonSafe } from "@/lib/device-auth.server";
 import { z } from "zod";
 
 import { SYNC_ERROR_KINDS, SYNC_FAILURE_EVENT, SYNC_ITEM_KINDS } from "@/lib/android-sync-failures";
@@ -22,7 +24,11 @@ const Failure = z.object({
   attempts: z.number().int().min(0).max(9999),
   count: z.number().int().min(1).max(9999),
   permanent: z.boolean(),
-  call_ref: z.string().regex(/^[a-f0-9]{12}$/).nullable().optional(),
+  call_ref: z
+    .string()
+    .regex(/^[a-f0-9]{12}$/)
+    .nullable()
+    .optional(),
   first_at: z.string().datetime({ offset: true }),
   last_at: z.string().datetime({ offset: true }),
 });
@@ -38,43 +44,44 @@ function json(body: unknown, status = 200): Response {
 export const Route = createFileRoute("/api/public/agent/sync-failures")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        const { resolveApiCaller } = await import("@/lib/device-auth.server");
-        const caller = await resolveApiCaller(request);
-        if (caller.kind !== "device") return json({ error: "Unauthorized" }, 401);
+      POST: ({ request }) =>
+        jsonSafe(async () => {
+          const { jsonSafe, resolveApiCaller } = await import("@/lib/device-auth.server");
+          const caller = await resolveApiCaller(request);
+          if (caller.kind !== "device") return json({ error: "Unauthorized" }, 401);
 
-        const parsed = Body.safeParse(await request.json().catch(() => null));
-        if (!parsed.success) return json({ error: "Invalid payload" }, 400);
+          const parsed = Body.safeParse(await request.json().catch(() => null));
+          if (!parsed.success) return json({ error: "Invalid payload" }, 400);
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const rows = parsed.data.failures.map((f) => ({
-          agent_id: caller.profile.id,
-          device_id: caller.device.id,
-          idempotency_key: `${SYNC_FAILURE_EVENT}:${caller.device.id}:${f.id}`,
-          event_type: SYNC_FAILURE_EVENT,
-          entity_type: "agent_device",
-          entity_id: caller.device.id,
-          status: "failed",
-          payload: {
-            item_kind: f.item_kind,
-            error_kind: f.error_kind,
-            http_status: f.http_status ?? null,
-            attempts: f.attempts,
-            count: f.count,
-            permanent: f.permanent,
-            call_ref: f.call_ref ?? null,
-            first_at: new Date(f.first_at).toISOString(),
-            last_at: new Date(f.last_at).toISOString(),
-          },
-          processed_at: new Date().toISOString(),
-        }));
-        // Re-sent ids hit the unique idempotency key and are skipped, not duplicated.
-        const { error } = await supabaseAdmin
-          .from("sync_events")
-          .upsert(rows, { onConflict: "idempotency_key", ignoreDuplicates: true });
-        if (error) return json({ error: "Could not store sync failures", retryable: true }, 500);
-        return json({ ok: true, accepted: rows.length });
-      },
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const rows = parsed.data.failures.map((f) => ({
+            agent_id: caller.profile.id,
+            device_id: caller.device.id,
+            idempotency_key: `${SYNC_FAILURE_EVENT}:${caller.device.id}:${f.id}`,
+            event_type: SYNC_FAILURE_EVENT,
+            entity_type: "agent_device",
+            entity_id: caller.device.id,
+            status: "failed",
+            payload: {
+              item_kind: f.item_kind,
+              error_kind: f.error_kind,
+              http_status: f.http_status ?? null,
+              attempts: f.attempts,
+              count: f.count,
+              permanent: f.permanent,
+              call_ref: f.call_ref ?? null,
+              first_at: new Date(f.first_at).toISOString(),
+              last_at: new Date(f.last_at).toISOString(),
+            },
+            processed_at: new Date().toISOString(),
+          }));
+          // Re-sent ids hit the unique idempotency key and are skipped, not duplicated.
+          const { error } = await supabaseAdmin
+            .from("sync_events")
+            .upsert(rows, { onConflict: "idempotency_key", ignoreDuplicates: true });
+          if (error) return json({ error: "Could not store sync failures", retryable: true }, 500);
+          return json({ ok: true, accepted: rows.length });
+        }, "sync-failures/post"),
     },
   },
 });

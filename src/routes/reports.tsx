@@ -5,8 +5,16 @@ import { BarChart3 } from "lucide-react";
 import { RoleGate } from "@/components/crm/RoleGate";
 import { AppShell } from "@/components/crm/AppShell";
 import { SnapshotSkeleton } from "@/components/crm/SnapshotSkeleton";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/reports")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Reports"
+      whatBn="রিপোর্ট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Custom Reports — Winstone Pulse" },
@@ -46,4 +54,3 @@ function ReportsPage() {
     </AppShell>
   );
 }
-

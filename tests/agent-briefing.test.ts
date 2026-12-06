@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { AGENT_BRIEFING_POLICY_VERSION, briefingRequiredAt, dhakaBriefingClock } from "@/lib/agent-briefing.server";
+import {
+  AGENT_BRIEFING_POLICY_VERSION,
+  briefingRequiredAt,
+  dhakaBriefingClock,
+} from "@/lib/agent-briefing.server";
 
 describe("daily 9:05 agent briefing gate", () => {
   it("is open immediately before 9:05 Dhaka", () => {

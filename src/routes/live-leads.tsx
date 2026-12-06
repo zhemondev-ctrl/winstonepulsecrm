@@ -10,14 +10,29 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminToken } from "@/lib/local-session";
 import { liveLeads } from "@/lib/live-leads.functions";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/live-leads")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Live leads"
+      whatBn="লাইভ লিড"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Live Lead Dashboard — Winstone Pulse" },
-      { name: "description", content: "Leads by day — added, assigned, called and status — updating as call reports arrive." },
+      {
+        name: "description",
+        content:
+          "Leads by day — added, assigned, called and status — updating as call reports arrive.",
+      },
       { property: "og:title", content: "Live Lead Dashboard — Winstone Pulse" },
-      { property: "og:description", content: "Daily lead flow and status mix for HQ, LeadHub and team leaders." },
+      {
+        property: "og:description",
+        content: "Daily lead flow and status mix for HQ, LeadHub and team leaders.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -90,7 +105,12 @@ function Board() {
           </p>
         </div>
         <Button size="sm" variant="outline" onClick={() => q.refetch()} disabled={q.isFetching}>
-          {q.isFetching ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} রিফ্রেশ
+          {q.isFetching ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <RefreshCw className="size-4" />
+          )}{" "}
+          রিফ্রেশ
         </Button>
       </header>
 
@@ -111,16 +131,31 @@ function Board() {
         </div>
         <div className="flex h-44 items-end gap-1 border-b border-border/60">
           {d.days.map((x) => (
-            <div key={x.day} className="flex h-full flex-1 items-end justify-center gap-px" title={`${x.day}: নতুন ${x.added}, বরাদ্দ ${x.assigned}, কল ${x.called}`}>
-              <div className="w-1/3 rounded-t bg-muted-foreground/50" style={{ height: `${(x.added / max) * 100}%` }} />
-              <div className="w-1/3 rounded-t bg-primary/60" style={{ height: `${(x.assigned / max) * 100}%` }} />
-              <div className="w-1/3 rounded-t bg-success" style={{ height: `${(x.called / max) * 100}%` }} />
+            <div
+              key={x.day}
+              className="flex h-full flex-1 items-end justify-center gap-px"
+              title={`${x.day}: নতুন ${x.added}, বরাদ্দ ${x.assigned}, কল ${x.called}`}
+            >
+              <div
+                className="w-1/3 rounded-t bg-muted-foreground/50"
+                style={{ height: `${(x.added / max) * 100}%` }}
+              />
+              <div
+                className="w-1/3 rounded-t bg-primary/60"
+                style={{ height: `${(x.assigned / max) * 100}%` }}
+              />
+              <div
+                className="w-1/3 rounded-t bg-success"
+                style={{ height: `${(x.called / max) * 100}%` }}
+              />
             </div>
           ))}
         </div>
         <div className="mt-1 flex gap-1 text-[10px] text-muted-foreground">
           {d.days.map((x) => (
-            <span key={x.day} className="flex-1 text-center tabular">{x.day.slice(8)}</span>
+            <span key={x.day} className="flex-1 text-center tabular">
+              {x.day.slice(8)}
+            </span>
           ))}
         </div>
       </section>
@@ -129,10 +164,16 @@ function Board() {
         <h2 className="mb-3 text-sm font-semibold">সব লিডের অবস্থা</h2>
         <div className="grid gap-2">
           {d.status.map((s) => (
-            <div key={s.status} className="grid grid-cols-[7rem_1fr_4rem] items-center gap-2 text-sm">
+            <div
+              key={s.status}
+              className="grid grid-cols-[7rem_1fr_4rem] items-center gap-2 text-sm"
+            >
               <span>{STATUS_BN[s.status] ?? s.status}</span>
               <div className="h-2 rounded bg-muted">
-                <div className="h-2 rounded bg-primary" style={{ width: `${(s.count / statusTotal) * 100}%` }} />
+                <div
+                  className="h-2 rounded bg-primary"
+                  style={{ width: `${(s.count / statusTotal) * 100}%` }}
+                />
               </div>
               <span className="tabular text-right">{s.count.toLocaleString("en-US")}</span>
             </div>
@@ -146,13 +187,23 @@ function Board() {
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground">
               <tr className="text-left">
-                <th className="py-1">তারিখ</th><th>নতুন</th><th>বরাদ্দ</th><th>কল করা</th><th>রিপোর্ট</th><th>সংযোগ</th>
+                <th className="py-1">তারিখ</th>
+                <th>নতুন</th>
+                <th>বরাদ্দ</th>
+                <th>কল করা</th>
+                <th>রিপোর্ট</th>
+                <th>সংযোগ</th>
               </tr>
             </thead>
             <tbody className="tabular">
               {[...d.days].reverse().map((x) => (
                 <tr key={x.day} className="border-t border-border/60">
-                  <td className="py-1">{x.day}</td><td>{x.added}</td><td>{x.assigned}</td><td>{x.called}</td><td>{x.reports}</td><td>{x.connected}</td>
+                  <td className="py-1">{x.day}</td>
+                  <td>{x.added}</td>
+                  <td>{x.assigned}</td>
+                  <td>{x.called}</td>
+                  <td>{x.reports}</td>
+                  <td>{x.connected}</td>
                 </tr>
               ))}
             </tbody>

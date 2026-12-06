@@ -22,7 +22,13 @@ describe("nav surfaces", () => {
   });
 
   it("IT Console navigation never lists Executive HQ items", () => {
-    const all = [...SHARED_NAV_ROUTES, ...HQ_SURFACE_ROUTES, ...IT_SURFACE_ROUTES, "/desk", "/recorder"].map(item);
+    const all = [
+      ...SHARED_NAV_ROUTES,
+      ...HQ_SURFACE_ROUTES,
+      ...IT_SURFACE_ROUTES,
+      "/desk",
+      "/recorder",
+    ].map(item);
     const shown = tos(filterNavForSurface(all, "/system"));
     for (const route of HQ_SURFACE_ROUTES) expect(shown).not.toContain(route);
     expect(shown).not.toContain("/desk");
@@ -31,7 +37,13 @@ describe("nav surfaces", () => {
   });
 
   it("Executive HQ navigation never lists IT Console items", () => {
-    const all = [...SHARED_NAV_ROUTES, ...HQ_SURFACE_ROUTES, ...IT_SURFACE_ROUTES, "/reports", "/customers"].map(item);
+    const all = [
+      ...SHARED_NAV_ROUTES,
+      ...HQ_SURFACE_ROUTES,
+      ...IT_SURFACE_ROUTES,
+      "/reports",
+      "/customers",
+    ].map(item);
     const shown = tos(filterNavForSurface(all, "/hq"));
     for (const route of IT_SURFACE_ROUTES) expect(shown).not.toContain(route);
     for (const route of HQ_SURFACE_ROUTES) expect(shown).toContain(route);

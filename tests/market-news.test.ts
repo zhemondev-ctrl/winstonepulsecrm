@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { dedupeKey, groundedAgainst, isFresh, looksRelevant, parseRss } from "@/lib/market-news-rules";
+import {
+  dedupeKey,
+  groundedAgainst,
+  isFresh,
+  looksRelevant,
+  parseRss,
+} from "@/lib/market-news-rules";
 
 const XML = `<rss><channel>
 <item><title>RAJUK approves new DAP for Uttara - The Daily Star</title><link>https://news.google.com/a</link>
@@ -17,7 +23,9 @@ describe("market news rules", () => {
     expect(items[0]?.description).toContain("12 new plots");
   });
   it("dedupes the same story across sources", () => {
-    expect(dedupeKey("RAJUK approves new DAP for Uttara - The Daily Star", "The Daily Star")).toBe(dedupeKey("RAJUK approves new DAP for Uttara!", null));
+    expect(dedupeKey("RAJUK approves new DAP for Uttara - The Daily Star", "The Daily Star")).toBe(
+      dedupeKey("RAJUK approves new DAP for Uttara!", null),
+    );
   });
   it("rejects stale or undated news", () => {
     const now = new Date("2026-09-30T00:00:00Z");

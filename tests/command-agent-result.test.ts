@@ -15,6 +15,11 @@ describe("CommandAgentPanel result handling", () => {
       facts: ["a", 1, null],
       actions: [{ type: "x", label: "X" }, { label: "no type" }, null],
     });
-    expect(out).toEqual({ ok: true, answer: "ঠিক আছে", facts: ["a"], actions: [{ type: "x", label: "X", params: {} }] });
+    expect(out).toEqual({
+      ok: true,
+      answer: "ঠিক আছে",
+      facts: ["a"],
+      actions: [{ type: "x", label: "X", params: {} }],
+    });
   });
 });

@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/privacy")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Privacy policy"
+      whatBn="গোপনীয়তা নীতি"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Privacy Policy — Winstone Pulse" },

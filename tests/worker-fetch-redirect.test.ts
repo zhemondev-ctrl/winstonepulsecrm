@@ -10,8 +10,10 @@ function files(dir: string): string[] {
   });
 }
 describe("server fetch redirect mode", () => {
-  it("never uses redirect: \"error\", which the live Worker rejects", () => {
-    const offenders = files("src").filter((f) => /redirect:\s*["']error["']/.test(readFileSync(f, "utf8")));
+  it('never uses redirect: "error", which the live Worker rejects', () => {
+    const offenders = files("src").filter((f) =>
+      /redirect:\s*["']error["']/.test(readFileSync(f, "utf8")),
+    );
     expect(offenders).toEqual([]);
   });
 });

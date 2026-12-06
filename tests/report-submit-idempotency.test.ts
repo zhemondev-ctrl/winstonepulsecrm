@@ -29,14 +29,62 @@ vi.mock("@/integrations/supabase/client.server", () => {
   const chain = (table: string) => {
     const c: Record<string, unknown> = {};
     const self = () => c;
-    for (const m of ["select", "eq", "neq", "in", "is", "not", "gte", "lte", "lt", "gt", "or", "order", "limit", "range"]) c[m] = self;
-    c.update = () => { s.writes.push(`update:${table}`); return c; };
-    c.insert = () => { s.writes.push(`insert:${table}`); return c; };
-    c.upsert = () => { s.writes.push(`upsert:${table}`); return c; };
+    for (const m of [
+      "select",
+      "eq",
+      "neq",
+      "in",
+      "is",
+      "not",
+      "gte",
+      "lte",
+      "lt",
+      "gt",
+      "or",
+      "order",
+      "limit",
+      "range",
+    ])
+      c[m] = self;
+    c.update = () => {
+      s.writes.push(`update:${table}`);
+      return c;
+    };
+    c.insert = () => {
+      s.writes.push(`insert:${table}`);
+      return c;
+    };
+    c.upsert = () => {
+      s.writes.push(`upsert:${table}`);
+      return c;
+    };
     c.maybeSingle = async () => {
       if (table === "call_reports")
-        return { data: { id: "report-1", agent_id: "agent-1", lead_id: "lead-1", recording_id: "rec-1", device_id: null, status: s.reportStatus, connected: false, duration_seconds: 0, channel: "call", created_at: "2026-10-31T06:00:00Z" }, error: null };
-      if (table === "leads") return { data: { assigned_to: "agent-1", assigned_agent_id: "agent-1", unanswered_attempts: s.priorAttempts, notes: null }, error: null };
+        return {
+          data: {
+            id: "report-1",
+            agent_id: "agent-1",
+            lead_id: "lead-1",
+            recording_id: "rec-1",
+            device_id: null,
+            status: s.reportStatus,
+            connected: false,
+            duration_seconds: 0,
+            channel: "call",
+            created_at: "2026-10-31T06:00:00Z",
+          },
+          error: null,
+        };
+      if (table === "leads")
+        return {
+          data: {
+            assigned_to: "agent-1",
+            assigned_agent_id: "agent-1",
+            unanswered_attempts: s.priorAttempts,
+            notes: null,
+          },
+          error: null,
+        };
       return { data: null, error: null };
     };
     c.single = c.maybeSingle;
@@ -54,16 +102,42 @@ vi.mock("@/integrations/supabase/client.server", () => {
         if (s.committed) return { data: { alreadySubmitted: true }, error: null };
         s.committed = true;
         if (args._lead_patch) s.leadAdvances++;
-        return { data: { alreadySubmitted: false, reassigned: false, followUpId: null }, error: null };
+        return {
+          data: { alreadySubmitted: false, reassigned: false, followUpId: null },
+          error: null,
+        };
       },
     },
   };
 });
 // Never reach a real database from this test.
-vi.mock("@/integrations/supabase/client", () => ({ supabase: new Proxy({}, { get: (_t, k) => { throw new Error(`browser client used: ${String(k)}`); } }) }));
-vi.mock("@/lib/call-jobs.server", () => ({ recordSyncEvent: async () => { s.sideEffects.push("sync_event"); } }));
-vi.mock("@/lib/classification-review.server", () => ({ reviewSubmittedReport: async () => { s.sideEffects.push("review"); return { mismatchAlertId: null, missingRecordingAlertId: null }; } }));
-vi.mock("@/lib/report-sheet.server", () => ({ syncReportsToSheet: async () => { s.sideEffects.push("sheet"); return { appended: 1 }; } }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: new Proxy(
+    {},
+    {
+      get: (_t, k) => {
+        throw new Error(`browser client used: ${String(k)}`);
+      },
+    },
+  ),
+}));
+vi.mock("@/lib/call-jobs.server", () => ({
+  recordSyncEvent: async () => {
+    s.sideEffects.push("sync_event");
+  },
+}));
+vi.mock("@/lib/classification-review.server", () => ({
+  reviewSubmittedReport: async () => {
+    s.sideEffects.push("review");
+    return { mismatchAlertId: null, missingRecordingAlertId: null };
+  },
+}));
+vi.mock("@/lib/report-sheet.server", () => ({
+  syncReportsToSheet: async () => {
+    s.sideEffects.push("sheet");
+    return { appended: 1 };
+  },
+}));
 vi.mock("@/lib/audit.server", () => ({ logAudit: async () => undefined }));
 
 const payload = {
@@ -87,13 +161,18 @@ beforeAll(async () => {
     () => import("@/lib/classification-review.server"),
     () => import("@/lib/report-sheet.server"),
     () => import("@/lib/audit.server"),
-  ]) await m();
+  ])
+    await m();
   // Warm the report module's own database import with one harmless sequential call.
   s.reportStatus = "submitted";
   const { submitCallReport } = await import("@/lib/call-reports.server");
   await submitCallReport({ reportId: "warm", agentId: "agent-1", category: "no_answer" } as never);
   const real = await import("@/integrations/supabase/client.server");
-  if (!("rpc" in real.supabaseAdmin) || typeof (real.supabaseAdmin as { auth?: unknown }).auth !== "undefined") throw new Error("real database client loaded — refusing to run");
+  if (
+    !("rpc" in real.supabaseAdmin) ||
+    typeof (real.supabaseAdmin as { auth?: unknown }).auth !== "undefined"
+  )
+    throw new Error("real database client loaded — refusing to run");
 });
 
 beforeEach(() => {
@@ -110,8 +189,17 @@ beforeEach(() => {
 describe("call report retries are idempotent", () => {
   it("a failed call is counted and parked with a saved retry task", async () => {
     const { submitCallReport } = await import("@/lib/call-reports.server");
-    await submitCallReport({ ...payload, callStatus: "failed", followUpAt: null, followUpNeeded: false, noFollowUpReason: "not_connected" } as never);
-    expect(s.lastArgs?._lead_patch).toMatchObject({ work_state: "snoozed", unanswered_attempts: 1 });
+    await submitCallReport({
+      ...payload,
+      callStatus: "failed",
+      followUpAt: null,
+      followUpNeeded: false,
+      noFollowUpReason: "not_connected",
+    } as never);
+    expect(s.lastArgs?._lead_patch).toMatchObject({
+      work_state: "snoozed",
+      unanswered_attempts: 1,
+    });
     expect(Date.parse(s.lastArgs?._lead_patch?.retry_after)).toBeGreaterThan(Date.now());
     expect(s.lastArgs?._followup?.scheduled_at).toBe(s.lastArgs?._lead_patch?.retry_after);
     expect(s.lastArgs?._report_patch.connected).toBe(false);
@@ -119,8 +207,17 @@ describe("call report retries are idempotent", () => {
   it("the third failed call goes to the unresponsive pool without claiming connection", async () => {
     s.priorAttempts = 2;
     const { submitCallReport } = await import("@/lib/call-reports.server");
-    await submitCallReport({ ...payload, callStatus: "failed", followUpAt: null, followUpNeeded: false, noFollowUpReason: "not_connected" } as never);
-    expect(s.lastArgs?._lead_patch).toMatchObject({ work_state: "unresponsive", unanswered_attempts: 3 });
+    await submitCallReport({
+      ...payload,
+      callStatus: "failed",
+      followUpAt: null,
+      followUpNeeded: false,
+      noFollowUpReason: "not_connected",
+    } as never);
+    expect(s.lastArgs?._lead_patch).toMatchObject({
+      work_state: "unresponsive",
+      unanswered_attempts: 3,
+    });
     expect(s.lastArgs?._report_patch.connection_verified).toBe(false);
     expect(s.lastArgs?._followup?.reason_code).toBe("call_later");
   });
@@ -133,7 +230,9 @@ describe("call report retries are idempotent", () => {
     const [a, b] = await Promise.all([first, submitCallReport(payload as never)]);
     expect(s.rpcCalls).toBe(2);
     expect(s.leadAdvances).toBe(1);
-    expect([a, b].filter((r) => (r as { alreadySubmitted?: boolean }).alreadySubmitted)).toHaveLength(1);
+    expect(
+      [a, b].filter((r) => (r as { alreadySubmitted?: boolean }).alreadySubmitted),
+    ).toHaveLength(1);
     expect(s.sideEffects.filter((x) => x === "sync_event")).toHaveLength(1);
     expect(s.sideEffects.filter((x) => x === "sheet")).toHaveLength(1);
     expect(s.sideEffects.filter((x) => x === "review")).toHaveLength(1);
@@ -143,7 +242,10 @@ describe("call report retries are idempotent", () => {
   it("a retry after the report was saved returns success and changes nothing", async () => {
     s.reportStatus = "submitted";
     const { submitCallReport } = await import("@/lib/call-reports.server");
-    expect(await submitCallReport(payload as never)).toMatchObject({ ok: true, alreadySubmitted: true });
+    expect(await submitCallReport(payload as never)).toMatchObject({
+      ok: true,
+      alreadySubmitted: true,
+    });
     expect(s.rpcCalls).toBe(0);
     expect(s.writes).toEqual([]);
     expect(s.sideEffects).toEqual([]);
@@ -155,7 +257,13 @@ describe("web form sends one request at a time", () => {
     const { singleFlight } = await import("@/lib/single-flight");
     let sends = 0;
     let release!: () => void;
-    const run = singleFlight(() => new Promise<string>((r) => { sends++; release = () => r("ok"); }));
+    const run = singleFlight(
+      () =>
+        new Promise<string>((r) => {
+          sends++;
+          release = () => r("ok");
+        }),
+    );
     const taps = [run(), run(), run()];
     release();
     expect(await Promise.all(taps)).toEqual(["ok", "ok", "ok"]);
@@ -170,7 +278,11 @@ describe("web form sends one request at a time", () => {
   it("a failed request can be retried", async () => {
     const { singleFlight } = await import("@/lib/single-flight");
     let n = 0;
-    const run = singleFlight(async () => { n++; if (n === 1) throw new Error("Failed to fetch"); return "ok"; });
+    const run = singleFlight(async () => {
+      n++;
+      if (n === 1) throw new Error("Failed to fetch");
+      return "ok";
+    });
     await expect(run()).rejects.toThrow("Failed to fetch");
     expect(await run()).toBe("ok");
   });

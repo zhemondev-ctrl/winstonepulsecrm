@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { CRM_TOURS, INITIAL_TOUR_PROGRESS, advanceTour, previousTour, restoreTourProgress } from "@/lib/crm-walkthrough";
+import {
+  CRM_TOURS,
+  INITIAL_TOUR_PROGRESS,
+  advanceTour,
+  previousTour,
+  restoreTourProgress,
+} from "@/lib/crm-walkthrough";
 
 describe("walkthrough reading progress", () => {
   it("rejects invalid saved progress and unknown completion identifiers", () => {
-    expect(restoreTourProgress({ workspace: "admin", step: Infinity, completed: ["made-up", "daily-work", "daily-work"] })).toEqual({ workspace: "agent", step: 0, completed: ["daily-work"] });
+    expect(
+      restoreTourProgress({
+        workspace: "admin",
+        step: Infinity,
+        completed: ["made-up", "daily-work", "daily-work"],
+      }),
+    ).toEqual({ workspace: "agent", step: 0, completed: ["daily-work"] });
     expect(restoreTourProgress(null)).toEqual(INITIAL_TOUR_PROGRESS);
   });
   it("bounds saved step to the selected workspace", () => {

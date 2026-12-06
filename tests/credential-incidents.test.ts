@@ -22,7 +22,10 @@ describe("validateIncidentNote — never stores credential material", () => {
   it("rejects notes that contain credential-like values", () => {
     // A long token-looking string must never reach the database.
     const tokenLike = `token was EAA${"a".repeat(60)} before revocation`;
-    expect(validateIncidentNote(tokenLike)).toEqual({ ok: false, code: "NOTE_CONTAINS_CREDENTIAL" });
+    expect(validateIncidentNote(tokenLike)).toEqual({
+      ok: false,
+      code: "NOTE_CONTAINS_CREDENTIAL",
+    });
   });
 });
 

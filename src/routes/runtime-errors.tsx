@@ -2,14 +2,28 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Bell, CheckCircle2, HeartPulse, Loader2, RefreshCw, RotateCcw, TriangleAlert } from "lucide-react";
+import {
+  Bell,
+  CheckCircle2,
+  HeartPulse,
+  Loader2,
+  RefreshCw,
+  RotateCcw,
+  TriangleAlert,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/crm/AppShell";
 import { RoleGate } from "@/components/crm/RoleGate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { getAdminToken } from "@/lib/local-session";
 import {
@@ -19,13 +33,29 @@ import {
   setRuntimeIssueStatus,
 } from "@/lib/runtime-errors.functions";
 
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+
 export const Route = createFileRoute("/runtime-errors")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Runtime errors"
+      whatBn="রানটাইম এরর"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Runtime Errors & Deployment Health — Winstone Pulse" },
-      { name: "description", content: "HQ/IT review of recent crashes, affected pages, live-site health checks and resolution status." },
+      {
+        name: "description",
+        content:
+          "HQ/IT review of recent crashes, affected pages, live-site health checks and resolution status.",
+      },
       { property: "og:title", content: "Runtime Errors & Deployment Health — Winstone Pulse" },
-      { property: "og:description", content: "Recent crashes, affected routes and resolution status for HQ and IT." },
+      {
+        property: "og:description",
+        content: "Recent crashes, affected routes and resolution status for HQ and IT.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -50,7 +80,11 @@ function Page() {
 
 type Issue = Awaited<ReturnType<typeof listRuntimeIssues>>[number];
 const fmt = (s: string) =>
-  new Date(s).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" });
+  new Date(s).toLocaleString("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 
 function Board() {
   const qc = useQueryClient();
@@ -91,28 +125,51 @@ function Board() {
         </div>
         <div className="flex flex-wrap gap-2">
           {notifState === "default" && (
-            <Button variant="outline" size="sm" onClick={() => void Notification.requestPermission().then(() => toast.info("সেটিং সংরক্ষিত"))}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                void Notification.requestPermission().then(() => toast.info("সেটিং সংরক্ষিত"))
+              }
+            >
               <Bell className="size-4" /> ব্রাউজার নোটিফিকেশন চালু
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => void q.refetch()} disabled={q.isFetching}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void q.refetch()}
+            disabled={q.isFetching}
+          >
             <RefreshCw className={`size-4 ${q.isFetching ? "animate-spin" : ""}`} /> রিফ্রেশ
           </Button>
           <Button size="sm" onClick={() => health.mutate()} disabled={health.isPending}>
-            {health.isPending ? <Loader2 className="size-4 animate-spin" /> : <HeartPulse className="size-4" />} লাইভ সাইট এখনই চেক
+            {health.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <HeartPulse className="size-4" />
+            )}{" "}
+            লাইভ সাইট এখনই চেক
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="লাইভ সাইট" value={healthOpen.length ? "সমস্যা" : "ঠিক আছে"} danger={healthOpen.length > 0} />
+        <Stat
+          label="লাইভ সাইট"
+          value={healthOpen.length ? "সমস্যা" : "ঠিক আছে"}
+          danger={healthOpen.length > 0}
+        />
         <Stat label="অমীমাংসিত" value={String(open.length)} danger={open.length > 0} />
         <Stat label="সমাধান হয়েছে" value={String(rows.length - open.length)} />
         <Stat label="মোট ঘটনা" value={String(rows.reduce((n, r) => n + r.occurrences, 0))} />
       </div>
 
       {healthOpen.length > 0 && (
-        <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm"
+        >
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
           <div>
             <p className="font-semibold text-destructive">লাইভ সাইট ঠিকমতো লোড হচ্ছে না</p>
@@ -136,9 +193,13 @@ function Board() {
       </div>
 
       {q.isLoading ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> লোড হচ্ছে…</div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> লোড হচ্ছে…
+        </div>
       ) : q.error ? (
-        <p className="text-sm text-destructive">{q.error instanceof Error ? q.error.message : "লোড ব্যর্থ"}</p>
+        <p className="text-sm text-destructive">
+          {q.error instanceof Error ? q.error.message : "লোড ব্যর্থ"}
+        </p>
       ) : shown.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           <CheckCircle2 className="mx-auto mb-2 size-6 text-live" /> এই তালিকায় কোনো এরর নেই।
@@ -156,13 +217,21 @@ function Board() {
                   <Badge variant={r.status === "open" ? "destructive" : "secondary"}>
                     {r.status === "open" ? "অমীমাংসিত" : "সমাধান হয়েছে"}
                   </Badge>
-                  <Badge variant="outline">{r.source === "health-check" ? "হেলথ চেক" : "ব্রাউজার"}</Badge>
+                  <Badge variant="outline">
+                    {r.source === "health-check" ? "হেলথ চেক" : "ব্রাউজার"}
+                  </Badge>
                   <span className="text-xs font-medium text-muted-foreground">{r.kind}</span>
-                  {r.reopened_count > 0 && <Badge variant="outline">আবার ঘটেছে ×{r.reopened_count}</Badge>}
-                  <span className="ml-auto text-xs text-muted-foreground">×{r.occurrences} · {fmt(r.last_seen)}</span>
+                  {r.reopened_count > 0 && (
+                    <Badge variant="outline">আবার ঘটেছে ×{r.reopened_count}</Badge>
+                  )}
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    ×{r.occurrences} · {fmt(r.last_seen)}
+                  </span>
                 </div>
                 <p className="mt-2 line-clamp-2 break-words text-sm font-medium">{r.message}</p>
-                <p className="mt-1 truncate text-xs text-muted-foreground">পেজ: {r.routes.join(", ")}</p>
+                <p className="mt-1 truncate text-xs text-muted-foreground">
+                  পেজ: {r.routes.join(", ")}
+                </p>
               </button>
             </li>
           ))}
@@ -195,7 +264,9 @@ function IssueDialog({ issue, onClose }: { issue: Issue | null; onClose: () => v
   });
   const m = useMutation({
     mutationFn: (status: "open" | "resolved") =>
-      statusFn({ data: { adminToken: getAdminToken(), issueId: issue!.id, status, note: note || undefined } }),
+      statusFn({
+        data: { adminToken: getAdminToken(), issueId: issue!.id, status, note: note || undefined },
+      }),
     onSuccess: (_, status) => {
       toast.success(status === "resolved" ? "সমাধান হিসেবে চিহ্নিত" : "আবার খোলা হয়েছে");
       setNote("");
@@ -216,14 +287,21 @@ function IssueDialog({ issue, onClose }: { issue: Issue | null; onClose: () => v
               <DialogDescription className="break-words">{issue.message}</DialogDescription>
             </DialogHeader>
             <dl className="grid grid-cols-2 gap-2 text-xs">
-              <dt className="text-muted-foreground">প্রথম দেখা</dt><dd>{fmt(issue.first_seen)}</dd>
-              <dt className="text-muted-foreground">সর্বশেষ</dt><dd>{fmt(issue.last_seen)}</dd>
-              <dt className="text-muted-foreground">মোট বার</dt><dd>{issue.occurrences}</dd>
-              <dt className="text-muted-foreground">প্রভাবিত পেজ</dt><dd className="break-words">{issue.routes.join(", ")}</dd>
+              <dt className="text-muted-foreground">প্রথম দেখা</dt>
+              <dd>{fmt(issue.first_seen)}</dd>
+              <dt className="text-muted-foreground">সর্বশেষ</dt>
+              <dd>{fmt(issue.last_seen)}</dd>
+              <dt className="text-muted-foreground">মোট বার</dt>
+              <dd>{issue.occurrences}</dd>
+              <dt className="text-muted-foreground">প্রভাবিত পেজ</dt>
+              <dd className="break-words">{issue.routes.join(", ")}</dd>
               {issue.resolved_at && (
                 <>
                   <dt className="text-muted-foreground">সমাধান</dt>
-                  <dd>{fmt(issue.resolved_at)} · {issue.resolved_by}{issue.resolution_note ? ` — ${issue.resolution_note}` : ""}</dd>
+                  <dd>
+                    {fmt(issue.resolved_at)} · {issue.resolved_by}
+                    {issue.resolution_note ? ` — ${issue.resolution_note}` : ""}
+                  </dd>
                 </>
               )}
             </dl>
@@ -237,11 +315,26 @@ function IssueDialog({ issue, onClose }: { issue: Issue | null; onClose: () => v
                     <li key={o.id} className="rounded-lg border border-border p-2">
                       <span className="font-medium">{fmt(o.occurred_at)}</span> · {o.route}
                       {o.recovery_outcome && (
-                        <span className={o.recovery_outcome === "recovered" ? "ml-1 font-semibold text-success" : o.recovery_outcome === "failed" ? "ml-1 font-semibold text-destructive" : "ml-1 text-muted-foreground"}>
-                          · {o.recovery_outcome === "recovered" ? "পুনরুদ্ধার হয়েছে" : o.recovery_outcome === "failed" ? "পুনরুদ্ধার ব্যর্থ — রিফ্রেশ বোতাম দেখানো হয়েছে" : "স্বয়ংক্রিয় রিলোড চলছে"}
+                        <span
+                          className={
+                            o.recovery_outcome === "recovered"
+                              ? "ml-1 font-semibold text-success"
+                              : o.recovery_outcome === "failed"
+                                ? "ml-1 font-semibold text-destructive"
+                                : "ml-1 text-muted-foreground"
+                          }
+                        >
+                          ·{" "}
+                          {o.recovery_outcome === "recovered"
+                            ? "পুনরুদ্ধার হয়েছে"
+                            : o.recovery_outcome === "failed"
+                              ? "পুনরুদ্ধার ব্যর্থ — রিফ্রেশ বোতাম দেখানো হয়েছে"
+                              : "স্বয়ংক্রিয় রিলোড চলছে"}
                         </span>
                       )}
-                      {o.browser && <span className="block truncate text-muted-foreground">{o.browser}</span>}
+                      {o.browser && (
+                        <span className="block truncate text-muted-foreground">{o.browser}</span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -249,11 +342,18 @@ function IssueDialog({ issue, onClose }: { issue: Issue | null; onClose: () => v
             </div>
             {issue.status === "open" ? (
               <div className="space-y-2">
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="কী ঠিক করা হয়েছে (ঐচ্ছিক)" />
+                <Textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  maxLength={500}
+                  placeholder="কী ঠিক করা হয়েছে (ঐচ্ছিক)"
+                />
                 <Button onClick={() => m.mutate("resolved")} disabled={m.isPending}>
                   <CheckCircle2 className="size-4" /> সমাধান হয়েছে
                 </Button>
-                <p className="text-xs text-muted-foreground">আবার ঘটলে নিজে থেকেই অমীমাংসিত হয়ে যাবে।</p>
+                <p className="text-xs text-muted-foreground">
+                  আবার ঘটলে নিজে থেকেই অমীমাংসিত হয়ে যাবে।
+                </p>
               </div>
             ) : (
               <Button variant="outline" onClick={() => m.mutate("open")} disabled={m.isPending}>

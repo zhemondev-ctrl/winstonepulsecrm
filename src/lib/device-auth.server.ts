@@ -27,6 +27,32 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
+/**
+ * Wraps a phone-facing handler so a thrown error can never escape as HTML.
+ *
+ * Without this, any failure (database unreachable, missing env var, a bug)
+ * reached the Android app as the router's HTML error page with status 500.
+ * The app expects JSON on every response, so it showed a generic failure and
+ * the agent had no way to tell "server is being fixed" from "my phone is
+ * broken". The body stays deliberately vague — no stack, no table names — but
+ * the shape is always the same contract the app already parses.
+ */
+export async function jsonSafe(run: () => Promise<Response>, what: string): Promise<Response> {
+  try {
+    return await run();
+  } catch (error) {
+    console.error(`[agent-api] ${what} failed`, error);
+    return json(
+      {
+        error: "Service temporarily unavailable",
+        bn: "সার্ভারে সাময়িক সমস্যা — একটু পরে আবার চেষ্টা করুন",
+        retryable: true,
+      },
+      503,
+    );
+  }
+}
+
 export async function hashToken(token: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   return Array.from(new Uint8Array(digest))
@@ -134,7 +160,9 @@ export async function resolveApiCaller(request: Request): Promise<ApiCaller> {
         .maybeSingle();
       if (
         (device.status ?? "active") === "active" &&
-        profile && profile.is_active && (profile.approval_status ?? "pending") === "approved"
+        profile &&
+        profile.is_active &&
+        (profile.approval_status ?? "pending") === "approved"
       ) {
         // Await the heartbeat: an un-awaited query builder is never sent.
         const { error: seenError } = await supabaseAdmin

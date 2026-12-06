@@ -1,12 +1,28 @@
 import { describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ caller: { scope: "authority", profile: null } as { scope: string; profile: { id: string } | null }, eqs: [] as [string, unknown][] }));
-vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ handler: (fn: () => unknown) => fn }) }));
+const m = vi.hoisted(() => ({
+  caller: { scope: "authority", profile: null } as {
+    scope: string;
+    profile: { id: string } | null;
+  },
+  eqs: [] as [string, unknown][],
+}));
+vi.mock("@tanstack/react-start", () => ({
+  createServerFn: () => ({ handler: (fn: () => unknown) => fn }),
+}));
 vi.mock("@/lib/access.server", () => ({ resolveWorkCaller: async () => m.caller }));
-vi.mock("@/lib/page-all", () => ({ pageAllParallel: async (q: (a: number, b: number) => unknown) => { q(0, 999); return { data: [], error: null }; } }));
+vi.mock("@/lib/page-all", () => ({
+  pageAllParallel: async (q: (a: number, b: number) => unknown) => {
+    q(0, 999);
+    return { data: [], error: null };
+  },
+}));
 vi.mock("@/integrations/supabase/client.server", () => {
   const chain: Record<string, unknown> = {};
   for (const k of ["select", "not", "order", "range"]) chain[k] = () => chain;
-  chain.eq = (c: string, v: unknown) => { m.eqs.push([c, v]); return chain; };
+  chain.eq = (c: string, v: unknown) => {
+    m.eqs.push([c, v]);
+    return chain;
+  };
   return { supabaseAdmin: { from: () => chain } };
 });
 import { getDeskReports } from "@/lib/desk-work.functions";

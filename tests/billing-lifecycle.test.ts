@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-  CRM_BASE_CENTS, CRM_TOTAL_CENTS, CRM_VAT_CENTS, isAmberWindow, isRedWindow, paymentDueLabel, usd,
+  CRM_BASE_CENTS,
+  CRM_TOTAL_CENTS,
+  CRM_VAT_CENTS,
+  isAmberWindow,
+  isRedWindow,
+  paymentDueLabel,
+  usd,
 } from "@/lib/maintenance-rules";
 
 // Dhaka = UTC+6. Helper builds a UTC instant from a Dhaka wall-clock time.
-const dhaka = (y: number, m: number, d: number, hh = 0, mm = 0) => new Date(Date.UTC(y, m - 1, d, hh - 6, mm));
+const dhaka = (y: number, m: number, d: number, hh = 0, mm = 0) =>
+  new Date(Date.UTC(y, m - 1, d, hh - 6, mm));
 
 describe("billing windows (Asia/Dhaka)", () => {
   it("amber starts 9th 00:00 and ends 11th 16:59", () => {

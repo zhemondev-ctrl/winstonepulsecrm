@@ -72,8 +72,16 @@ import { deskLeadCounts, deskReportCounts } from "@/lib/desk-counts";
 import { getDeskWork } from "@/lib/desk-work.functions";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/desk")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Your desk"
+      whatBn="আপনার ডেস্ক"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   validateSearch: sectionSearch,
   head: () => ({
     meta: [

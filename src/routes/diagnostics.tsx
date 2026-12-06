@@ -1,5 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Activity, CheckCircle2, Copy, Download, Eye, Filter, Layers, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
+import {
+  Activity,
+  CheckCircle2,
+  Copy,
+  Download,
+  Eye,
+  Filter,
+  Layers,
+  RefreshCw,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -30,14 +41,30 @@ import { DeviceCallTestChecklist } from "@/components/crm/DeviceCallTestChecklis
 import { SandboxResultsReport } from "@/components/crm/SandboxResultsReport";
 import { DeviceCompatibilityReport } from "@/components/crm/DeviceCompatibilityReport";
 import { useMyAccount } from "@/lib/session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/diagnostics")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Diagnostics"
+      whatBn="ডায়াগনস্টিকস"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Call & page diagnostics — Winstone Pulse" },
-      { name: "description", content: "Staff call-log permission evidence, recording upload and summary status alongside page-load diagnostics." },
+      {
+        name: "description",
+        content:
+          "Staff call-log permission evidence, recording upload and summary status alongside page-load diagnostics.",
+      },
       { property: "og:title", content: "Call & page diagnostics — Winstone Pulse" },
-      { property: "og:description", content: "Account-scoped recording and summary processing evidence with page-load diagnostics." },
+      {
+        property: "og:description",
+        content:
+          "Account-scoped recording and summary processing evidence with page-load diagnostics.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -85,7 +112,9 @@ const RANGE_MS: Record<Exclude<RangeFilter, "all">, number> = {
 
 function readReloads(): ReloadEntry[] {
   try {
-    return (JSON.parse(localStorage.getItem(RELOAD_KEY) ?? "[]") as ReloadEntry[]).slice().reverse();
+    return (JSON.parse(localStorage.getItem(RELOAD_KEY) ?? "[]") as ReloadEntry[])
+      .slice()
+      .reverse();
   } catch {
     return [];
   }
@@ -130,7 +159,9 @@ function groupEntries(entries: ReloadEntry[]): ErrorGroup[] {
       map.set(key, { key, kind: e.kind, page: e.page, count: 1, lastAt: e.at, entries: [e] });
     }
   }
-  return [...map.values()].sort((a, b) => new Date(b.lastAt).getTime() - new Date(a.lastAt).getTime());
+  return [...map.values()].sort(
+    (a, b) => new Date(b.lastAt).getTime() - new Date(a.lastAt).getTime(),
+  );
 }
 
 function matchRange(at: string | number, range: RangeFilter): boolean {
@@ -142,7 +173,9 @@ function matchRange(at: string | number, range: RangeFilter): boolean {
 
 function dhakaTime(iso: string | number): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" });
+  return Number.isNaN(d.getTime())
+    ? String(iso)
+    : d.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" });
 }
 
 function csvCell(value: string): string {
@@ -179,7 +212,16 @@ function DiagnosticsPage() {
         title="পেজ-লোড ডায়াগনস্টিক্স"
         description="শুধু স্টাফদের জন্য — সাইন ইন করুন।"
       >
-        <div className="mx-auto max-w-5xl space-y-6"><ApkPreInstallChecklist /><AndroidApkInstallGuide /><CallDiagnosticsPanel /><DeviceCallTestChecklist /><PhoneTestResultsForm /><SandboxResultsReport /><AuthorityCompat /><Board /></div>
+        <div className="mx-auto max-w-5xl space-y-6">
+          <ApkPreInstallChecklist />
+          <AndroidApkInstallGuide />
+          <CallDiagnosticsPanel />
+          <DeviceCallTestChecklist />
+          <PhoneTestResultsForm />
+          <SandboxResultsReport />
+          <AuthorityCompat />
+          <Board />
+        </div>
       </RoleGate>
     </AppShell>
   );
@@ -202,7 +244,9 @@ function Board() {
     setLastSync(new Date());
 
     // Alert when a NEW unresolved error appears (live monitoring).
-    const currentUnresolved = next.filter((r) => r.kind !== "recovered-after-reload" && !isResolved(r, next));
+    const currentUnresolved = next.filter(
+      (r) => r.kind !== "recovered-after-reload" && !isResolved(r, next),
+    );
     if (knownUnresolved.current === null) {
       // First load of the page: baseline only, no toast flood for old records.
       knownUnresolved.current = new Set(currentUnresolved.map(entryKey));
@@ -252,9 +296,7 @@ function Board() {
   const filteredLoads = loads.filter((l) => matchRange(l.at, rangeFilter));
 
   // Grouped view of repeated unresolved errors (kind + page), with count and last occurrence.
-  const unresolvedGroups = groupEntries(
-    unresolved.filter((r) => matchRange(r.at, rangeFilter)),
-  );
+  const unresolvedGroups = groupEntries(unresolved.filter((r) => matchRange(r.at, rangeFilter)));
 
   const exportCsv = () => {
     const rows: string[][] = [
@@ -353,9 +395,7 @@ function Board() {
         </div>
         <div
           className={`rounded-2xl border p-4 ${
-            unresolved.length
-              ? "border-destructive/40 bg-destructive/5"
-              : "border-border bg-card"
+            unresolved.length ? "border-destructive/40 bg-destructive/5" : "border-border bg-card"
           }`}
         >
           <div
@@ -381,7 +421,8 @@ function Board() {
       {unresolvedGroups.length > 0 && (
         <section className="rounded-2xl border border-destructive/30 bg-card p-4">
           <h2 className="mb-1 flex items-center gap-2 font-semibold">
-            <Layers className="size-4 text-destructive" /> পুনরাবৃত্ত অমীমাংসিত এরর ({unresolvedGroups.length}টি গ্রুপ)
+            <Layers className="size-4 text-destructive" /> পুনরাবৃত্ত অমীমাংসিত এরর (
+            {unresolvedGroups.length}টি গ্রুপ)
           </h2>
           <p className="mb-3 text-xs text-muted-foreground">
             একই ধরনের ও একই পেজের এরর একসাথে — কতবার ঘটেছে ও সর্বশেষ কখন।
@@ -394,7 +435,9 @@ function Board() {
                 onClick={() => setSelected(g.entries[0] ?? null)}
                 className="flex w-full flex-wrap items-center gap-3 rounded-xl border border-border bg-background/40 p-3 text-left transition-colors hover:border-destructive/40"
               >
-                <Badge variant="destructive" className="tabular-nums">{g.count}×</Badge>
+                <Badge variant="destructive" className="tabular-nums">
+                  {g.count}×
+                </Badge>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{KIND_LABEL[g.kind] ?? g.kind}</p>
                   <p className="truncate font-mono text-xs text-muted-foreground">{g.page}</p>
@@ -414,7 +457,10 @@ function Board() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">
             ব্যর্থ লোড ও অটো-রিলোড ({filteredReloads.length}
-            {filteredReloads.length !== reloads.length && <span className="text-muted-foreground"> / {reloads.length}</span>})
+            {filteredReloads.length !== reloads.length && (
+              <span className="text-muted-foreground"> / {reloads.length}</span>
+            )}
+            )
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <Filter className="size-4 text-muted-foreground" />
@@ -442,7 +488,12 @@ function Board() {
                 ))}
               </SelectContent>
             </Select>
-            <Button variant="secondary" size="sm" onClick={exportCsv} disabled={!filteredReloads.length && !filteredLoads.length}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={exportCsv}
+              disabled={!filteredReloads.length && !filteredLoads.length}
+            >
               <Download className="size-4" /> CSV
             </Button>
           </div>
@@ -487,7 +538,9 @@ function Board() {
                       </td>
                       <td className="p-2 font-mono text-xs">{r.page}</td>
                       <td className="p-2">{r.reloaded ? "হ্যাঁ" : "না"}</td>
-                      <td className="p-2 break-all font-mono text-xs text-muted-foreground">{r.detail || "—"}</td>
+                      <td className="p-2 break-all font-mono text-xs text-muted-foreground">
+                        {r.detail || "—"}
+                      </td>
                     </tr>
                   );
                 })}
@@ -500,7 +553,10 @@ function Board() {
       <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="mb-3 font-semibold">
           সাম্প্রতিক ড্যাশবোর্ড লোড ({filteredLoads.length}
-          {filteredLoads.length !== loads.length && <span className="text-muted-foreground"> / {loads.length}</span>})
+          {filteredLoads.length !== loads.length && (
+            <span className="text-muted-foreground"> / {loads.length}</span>
+          )}
+          )
         </h2>
         {filteredLoads.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -509,10 +565,14 @@ function Board() {
         ) : (
           <ul className="space-y-1 text-sm">
             {filteredLoads.map((l, i) => (
-              <li key={i} className="flex flex-wrap justify-between gap-2 border-t border-border pt-1">
+              <li
+                key={i}
+                className="flex flex-wrap justify-between gap-2 border-t border-border pt-1"
+              >
                 <span>{dhakaTime(l.at)}</span>
                 <span className="font-mono">
-                  {(l.ms / 1000).toFixed(1)}s · {l.steps.map((s) => `${s.key} ${(s.ms / 1000).toFixed(1)}s`).join(", ")}
+                  {(l.ms / 1000).toFixed(1)}s ·{" "}
+                  {l.steps.map((s) => `${s.key} ${(s.ms / 1000).toFixed(1)}s`).join(", ")}
                 </span>
               </li>
             ))}
@@ -536,7 +596,8 @@ function Board() {
                   )}
                 </DialogTitle>
                 <DialogDescription>
-                  ঘটনার সময় (ঢাকা): {dhakaTime(selected.at)} · রিলোড হয়েছিল: {selected.reloaded ? "হ্যাঁ" : "না"}
+                  ঘটনার সময় (ঢাকা): {dhakaTime(selected.at)} · রিলোড হয়েছিল:{" "}
+                  {selected.reloaded ? "হ্যাঁ" : "না"}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 text-sm">
@@ -560,7 +621,9 @@ function Board() {
                       .map((r, i) => (
                         <li key={i} className="flex justify-between gap-2">
                           <span className="tabular-nums">{dhakaTime(r.at)}</span>
-                          <span className={isResolved(r, reloads) ? "text-success" : "text-destructive"}>
+                          <span
+                            className={isResolved(r, reloads) ? "text-success" : "text-destructive"}
+                          >
                             {isResolved(r, reloads) ? "ঠিক হয়েছে" : "অমীমাংসিত"}
                           </span>
                         </li>

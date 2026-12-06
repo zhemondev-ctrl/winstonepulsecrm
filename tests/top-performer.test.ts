@@ -84,7 +84,6 @@ describe("Top 3 performer intelligence", () => {
     expect(input[0].agentId).toBe("a");
   });
 
-
   it("prioritises unfinished reports as the clearest gap", () => {
     const insight = performerInsight(line({ reports: 7 }));
     expect(insight.gap).toContain("3টি কল রিপোর্ট বাকি");

@@ -18,7 +18,9 @@ describe("resolveCaller module initialisation (regression)", () => {
     const source = readFileSync("src/lib/access.server.ts", "utf8");
     // A static value import was the binding that hit
     // "Cannot access '__vite_ssr_import_2__' before initialization".
-    expect(source).not.toMatch(/^import\s+\{[^}]*\badminTokenScope\b[^}]*\}\s+from\s+"@\/lib\/admin-gate\.server"/m);
+    expect(source).not.toMatch(
+      /^import\s+\{[^}]*\badminTokenScope\b[^}]*\}\s+from\s+"@\/lib\/admin-gate\.server"/m,
+    );
     expect(source).toMatch(/await import\("@\/lib\/admin-gate\.server"\)/);
   });
 
@@ -56,8 +58,12 @@ describe("resolveCaller module initialisation (regression)", () => {
     ]);
     lock.locked = true;
     await expect(resolveCaller(gate.mintAdminToken("hq"))).rejects.toThrow(/MAINTENANCE LOCKED/);
-    await expect(resolveCaller(gate.mintAdminToken("full"))).resolves.toMatchObject({ scope: "authority" });
-    await expect(resolveCaller(gate.mintAdminToken("hq"), { skipMaintenance: true })).resolves.toMatchObject({ readOnly: true });
+    await expect(resolveCaller(gate.mintAdminToken("full"))).resolves.toMatchObject({
+      scope: "authority",
+    });
+    await expect(
+      resolveCaller(gate.mintAdminToken("hq"), { skipMaintenance: true }),
+    ).resolves.toMatchObject({ readOnly: true });
     lock.locked = false;
   });
 });

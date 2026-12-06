@@ -32,7 +32,10 @@ describe("notice board requests", () => {
 
   it("unauthorized: an agent can never publish or see the recipient list", () => {
     expect(noticeDecision(agent, "publish")).toEqual({ kind: "deny", message: NOTICE_AUTHORITY });
-    expect(noticeDecision(agent, "recipients")).toEqual({ kind: "deny", message: NOTICE_AUTHORITY });
+    expect(noticeDecision(agent, "recipients")).toEqual({
+      kind: "deny",
+      message: NOTICE_AUTHORITY,
+    });
     expect(noticeDecision(pending, "reply")).toEqual({ kind: "deny", message: NOTICE_READ_ONLY });
   });
 
@@ -47,13 +50,34 @@ describe("notice board requests", () => {
 
 describe("why-this-lead brief", () => {
   const base: BriefFacts = {
-    name: "Rahim", referenceBy: null, source: "Facebook", temperature: null, grade: null, attempts: 0,
-    lastCallAt: null, requirement: null, interest: null, customerResponse: null, lastNextAction: null,
-    lastCategory: null, lastSummary: null, followUpAt: null, followUpOverdue: false, inventoryMatch: null,
+    name: "Rahim",
+    referenceBy: null,
+    source: "Facebook",
+    temperature: null,
+    grade: null,
+    attempts: 0,
+    lastCallAt: null,
+    requirement: null,
+    interest: null,
+    customerResponse: null,
+    lastNextAction: null,
+    lastCategory: null,
+    lastSummary: null,
+    followUpAt: null,
+    followUpOverdue: false,
+    inventoryMatch: null,
   };
 
   it("explains an overdue HOT follow-up from saved facts only", () => {
-    const why = assignmentReasons({ ...base, attempts: 2, lastCallAt: "2026-09-20T05:00:00Z", temperature: "hot", followUpAt: "2026-09-25T05:00:00Z", followUpOverdue: true, requirement: "3 bed Bashundhara" });
+    const why = assignmentReasons({
+      ...base,
+      attempts: 2,
+      lastCallAt: "2026-09-20T05:00:00Z",
+      temperature: "hot",
+      followUpAt: "2026-09-25T05:00:00Z",
+      followUpOverdue: true,
+      requirement: "3 bed Bashundhara",
+    });
     expect(why[0]).toContain("পার হয়ে গেছে");
     expect(why.join(" ")).toContain("HOT");
     expect(why.join(" ")).toContain("3 bed Bashundhara");

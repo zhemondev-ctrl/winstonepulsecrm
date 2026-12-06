@@ -20,7 +20,8 @@ export const Route = createFileRoute("/help")({
       { property: "og:title", content: "Help Centre — Winstone Support" },
       {
         property: "og:description",
-        content: "Self-service answers plus AI-assisted support with a human always one click away.",
+        content:
+          "Self-service answers plus AI-assisted support with a human always one click away.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,7 +37,10 @@ export const Route = createFileRoute("/help")({
 function HelpCentre() {
   const t = useT();
   const [query, setQuery] = useState("");
-  const kb = useQuery({ queryKey: ["support", "kb", "public"], queryFn: () => listPublishedArticles() });
+  const kb = useQuery({
+    queryKey: ["support", "kb", "public"],
+    queryFn: () => listPublishedArticles(),
+  });
 
   const articles = kb.data?.articles ?? [];
   const categories = kb.data?.categories ?? [];
@@ -60,7 +64,12 @@ function HelpCentre() {
             <LifeBuoy className="size-5 text-primary" />
           </span>
           <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Help centre</h1>
-          <Button asChild variant="outline" className="mt-4"><Link to="/walkthrough"><BookOpen />{t({ bn: "CRM walkthrough খুলুন", en: "Open CRM walkthrough" })}</Link></Button>
+          <Button asChild variant="outline" className="mt-4">
+            <Link to="/walkthrough">
+              <BookOpen />
+              {t({ bn: "CRM walkthrough খুলুন", en: "Open CRM walkthrough" })}
+            </Link>
+          </Button>
           <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
             Search our guides, or{" "}
             <Link to="/support" className="text-primary underline-offset-2 hover:underline">
@@ -69,7 +78,9 @@ function HelpCentre() {
             .
           </p>
           <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-            Find answers about signing in, your account, using the CRM and getting help from the Winstone team. If an answer isn't here yet, the support assistant can open a ticket for you.
+            Find answers about signing in, your account, using the CRM and getting help from the
+            Winstone team. If an answer isn't here yet, the support assistant can open a ticket for
+            you.
           </p>
           <div className="relative mx-auto mt-6 max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -83,7 +94,9 @@ function HelpCentre() {
           </div>
         </header>
 
-        {kb.isLoading && <p className="mt-10 text-center text-sm text-muted-foreground">Loading…</p>}
+        {kb.isLoading && (
+          <p className="mt-10 text-center text-sm text-muted-foreground">Loading…</p>
+        )}
 
         {!kb.isLoading && articles.length === 0 && (
           <p className="mt-10 rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
@@ -92,40 +105,41 @@ function HelpCentre() {
         )}
 
         <div className="mt-8 space-y-8">
-          {(categories.length ? categories : [{ id: null, name: "Articles", description: null }]).map(
-            (category) => {
-              const items = filtered.filter((article) =>
-                category.id ? article.category_id === category.id : !article.category_id,
-              );
-              if (!items.length) return null;
-              return (
-                <section key={category.id ?? "uncategorised"}>
-                  <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    <BookOpen className="size-4" />
-                    {category.name}
-                  </h2>
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {items.map((article) => (
-                      <li key={article.id}>
-                        <Link
-                          to="/help/$slug"
-                          params={{ slug: article.slug }}
-                          className="block h-full rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
-                        >
-                          <p className="text-sm font-semibold">{article.title}</p>
-                          {article.summary && (
-                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                              {article.summary}
-                            </p>
-                          )}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            },
-          )}
+          {(categories.length
+            ? categories
+            : [{ id: null, name: "Articles", description: null }]
+          ).map((category) => {
+            const items = filtered.filter((article) =>
+              category.id ? article.category_id === category.id : !article.category_id,
+            );
+            if (!items.length) return null;
+            return (
+              <section key={category.id ?? "uncategorised"}>
+                <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                  <BookOpen className="size-4" />
+                  {category.name}
+                </h2>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {items.map((article) => (
+                    <li key={article.id}>
+                      <Link
+                        to="/help/$slug"
+                        params={{ slug: article.slug }}
+                        className="block h-full rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                      >
+                        <p className="text-sm font-semibold">{article.title}</p>
+                        {article.summary && (
+                          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                            {article.summary}
+                          </p>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       </main>
     </div>

@@ -14,8 +14,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { readDocForEdit, saveDoc } from "@/lib/docs.functions";
 import { useAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/docs-admin_/editor/$slug")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Doc editor"
+      whatBn="ডকুমেন্ট এডিটর"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "পাতা সম্পাদনা — Winstone Pulse ডকুমেন্টেশন" },

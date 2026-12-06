@@ -8,7 +8,7 @@ describe("CRM subscription eligibility", () => {
   it("does not subscribe for signed-out visitors", () => {
     expect(shouldSubscribeToCrm(false, "none")).toBe(false);
   });
-  it.each(["agent", "authority"])("preserves live refresh for %s access", scope => {
+  it.each(["agent", "authority"])("preserves live refresh for %s access", (scope) => {
     expect(shouldSubscribeToCrm(false, scope)).toBe(true);
   });
 });

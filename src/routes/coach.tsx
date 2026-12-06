@@ -25,8 +25,16 @@ import {
 import { getCoachBriefing } from "@/lib/coach.functions";
 import { useSnapshot } from "@/lib/crm-data";
 import { useAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/coach")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="AI coach"
+      whatBn="এআই কোচ"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "AI Sales Coach — Winstone Pulse" },

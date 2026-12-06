@@ -10,14 +10,28 @@ import { RoleGate } from "@/components/crm/RoleGate";
 import { Button } from "@/components/ui/button";
 import { getAdminToken } from "@/lib/local-session";
 import { staffPortal, type Overview } from "@/lib/staff-portal.functions";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/staff-portal")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Staff portal"
+      whatBn="স্টাফ পোর্টাল"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "HQ Staff Portal — Winstone Pulse" },
-      { name: "description", content: "HQ-only read-only view of each agent's reports, score and assigned leads." },
+      {
+        name: "description",
+        content: "HQ-only read-only view of each agent's reports, score and assigned leads.",
+      },
       { property: "og:title", content: "HQ Staff Portal — Winstone Pulse" },
-      { property: "og:description", content: "See any agent's reports, performance and leads without the Agent Desk." },
+      {
+        property: "og:description",
+        content: "See any agent's reports, performance and leads without the Agent Desk.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -77,7 +91,12 @@ function Portal() {
             </option>
           ))}
         </select>
-        <Button size="sm" variant="secondary" onClick={() => void q.refetch()} disabled={q.isFetching}>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => void q.refetch()}
+          disabled={q.isFetching}
+        >
           <RefreshCw className="size-3.5" /> রিফ্রেশ
         </Button>
       </div>
@@ -118,7 +137,9 @@ function Portal() {
             <h2 className="font-semibold">
               বরাদ্দ লিড ({d && "leadTotal" in d ? d.leadTotal : (d?.leads.length ?? 0)})
               {d && "leadTotal" in d && d.leadTotal > d.leads.length ? (
-                <span className="ml-2 text-xs font-normal text-muted-foreground">সাম্প্রতিক {d.leads.length}টি দেখানো হচ্ছে</span>
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  সাম্প্রতিক {d.leads.length}টি দেখানো হচ্ছে
+                </span>
               ) : null}
             </h2>
             <div className="table-scroll rounded-lg border border-border">
@@ -145,7 +166,9 @@ function Portal() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={5} className="p-3 text-muted-foreground">কোনো লিড বরাদ্দ নেই।</td>
+                      <td colSpan={5} className="p-3 text-muted-foreground">
+                        কোনো লিড বরাদ্দ নেই।
+                      </td>
                     </tr>
                   )}
                 </tbody>
@@ -177,7 +200,9 @@ function Portal() {
                         <td className="p-2">{r.status ?? "—"}</td>
                         <td className="p-2">{r.connected ? "হ্যাঁ" : "না"}</td>
                         <td className="tabular p-2">
-                          {r.durationSeconds != null ? `${Math.round(r.durationSeconds / 60)} মি` : "—"}
+                          {r.durationSeconds != null
+                            ? `${Math.round(r.durationSeconds / 60)} মি`
+                            : "—"}
                         </td>
                         <td className="p-2">{r.temperature ?? r.category ?? "—"}</td>
                         <td className="max-w-xs p-2 text-xs">{r.summary ?? "—"}</td>
@@ -185,7 +210,9 @@ function Portal() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={7} className="p-3 text-muted-foreground">কোনো রিপোর্ট নেই।</td>
+                      <td colSpan={7} className="p-3 text-muted-foreground">
+                        কোনো রিপোর্ট নেই।
+                      </td>
                     </tr>
                   )}
                 </tbody>
@@ -203,7 +230,12 @@ function Spark({ values }: { values: number[] }) {
   return (
     <div className="flex h-8 items-end gap-0.5" aria-label={`৭ দিনের রিপোর্ট: ${values.join(", ")}`}>
       {values.map((v, i) => (
-        <div key={i} className="w-2 rounded-sm bg-primary/70" style={{ height: `${Math.max(6, (v / max) * 100)}%` }} title={String(v)} />
+        <div
+          key={i}
+          className="w-2 rounded-sm bg-primary/70"
+          style={{ height: `${Math.max(6, (v / max) * 100)}%` }}
+          title={String(v)}
+        />
       ))}
     </div>
   );
@@ -215,7 +247,10 @@ function OverviewBoard({ o, onPick }: { o: Overview; onPick: (id: string) => voi
   const assigned = o.rows.reduce((s, r) => s + r.assignedLeads, 0);
   const called = o.rows.reduce((s, r) => s + r.calledLeads, 0);
   const hourMax = Math.max(1, ...o.hourMix);
-  const statusTotal = Math.max(1, o.statusMix.reduce((s, x) => s + x.count, 0));
+  const statusTotal = Math.max(
+    1,
+    o.statusMix.reduce((s, x) => s + x.count, 0),
+  );
   return (
     <div className="space-y-4">
       <h2 className="font-semibold">সব এজেন্ট — গত ৭ দিন</h2>
@@ -223,7 +258,10 @@ function OverviewBoard({ o, onPick }: { o: Overview; onPick: (id: string) => voi
         <Stat label="মোট রিপোর্ট" value={total} />
         <Stat label="কানেক্ট রেট" value={`${total ? Math.round((conn / total) * 100) : 0}%`} />
         <Stat label="বরাদ্দ লিড" value={assigned} />
-        <Stat label="কল হয়েছে এমন লিড" value={`${called} (${assigned ? Math.round((called / assigned) * 100) : 0}%)`} />
+        <Stat
+          label="কল হয়েছে এমন লিড"
+          value={`${called} (${assigned ? Math.round((called / assigned) * 100) : 0}%)`}
+        />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -231,10 +269,19 @@ function OverviewBoard({ o, onPick }: { o: Overview; onPick: (id: string) => voi
           <h3 className="mb-2 text-sm font-semibold">কোন সময়ে রিপোর্ট জমা হয় (ঢাকা)</h3>
           <div className="flex h-20 items-end gap-0.5">
             {o.hourMix.map((v, h) => (
-              <div key={h} className="flex-1 rounded-sm bg-primary/60" style={{ height: `${Math.max(3, (v / hourMax) * 100)}%` }} title={`${h}:00 — ${v}`} />
+              <div
+                key={h}
+                className="flex-1 rounded-sm bg-primary/60"
+                style={{ height: `${Math.max(3, (v / hourMax) * 100)}%` }}
+                title={`${h}:00 — ${v}`}
+              />
             ))}
           </div>
-          <div className="mt-1 flex justify-between text-[10px] text-muted-foreground"><span>০০</span><span>১২</span><span>২৩</span></div>
+          <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+            <span>০০</span>
+            <span>১২</span>
+            <span>২৩</span>
+          </div>
         </div>
         <div className="rounded-lg border border-border bg-card p-3">
           <h3 className="mb-2 text-sm font-semibold">রিপোর্ট স্ট্যাটাস</h3>
@@ -244,7 +291,10 @@ function OverviewBoard({ o, onPick }: { o: Overview; onPick: (id: string) => voi
                 <li key={s.label} className="flex items-center gap-2">
                   <span className="w-20 truncate">{s.label}</span>
                   <div className="h-2 flex-1 rounded bg-muted">
-                    <div className="h-2 rounded bg-primary" style={{ width: `${(s.count / statusTotal) * 100}%` }} />
+                    <div
+                      className="h-2 rounded bg-primary"
+                      style={{ width: `${(s.count / statusTotal) * 100}%` }}
+                    />
                   </div>
                   <span className="tabular w-10 text-right">{s.count}</span>
                 </li>
@@ -271,22 +321,39 @@ function OverviewBoard({ o, onPick }: { o: Overview; onPick: (id: string) => voi
           </thead>
           <tbody>
             {o.rows.map((r) => (
-              <tr key={r.profileId} className="cursor-pointer border-t border-border hover:bg-muted/40" onClick={() => onPick(r.profileId)}>
+              <tr
+                key={r.profileId}
+                className="cursor-pointer border-t border-border hover:bg-muted/40"
+                onClick={() => onPick(r.profileId)}
+              >
                 <td className="p-2">
-                  <span className="tabular text-xs text-muted-foreground">{r.employeeId ?? "—"}</span> {r.name}
+                  <span className="tabular text-xs text-muted-foreground">
+                    {r.employeeId ?? "—"}
+                  </span>{" "}
+                  {r.name}
                 </td>
-                <td className="p-2"><Spark values={r.daily} /></td>
+                <td className="p-2">
+                  <Spark values={r.daily} />
+                </td>
                 <td className="tabular p-2">{r.reports}</td>
-                <td className="tabular p-2">{r.reports ? Math.round((r.connected / r.reports) * 100) : 0}%</td>
-                <td className={`tabular p-2 ${r.pending > 0 ? "text-destructive" : ""}`}>{r.pending}</td>
+                <td className="tabular p-2">
+                  {r.reports ? Math.round((r.connected / r.reports) * 100) : 0}%
+                </td>
+                <td className={`tabular p-2 ${r.pending > 0 ? "text-destructive" : ""}`}>
+                  {r.pending}
+                </td>
                 <td className="tabular p-2">{r.hot}</td>
-                <td className="tabular p-2">{r.calledLeads} / {r.assignedLeads}</td>
+                <td className="tabular p-2">
+                  {r.calledLeads} / {r.assignedLeads}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">কোনো সারিতে ক্লিক করলে সেই এজেন্টের বিস্তারিত খুলবে।</p>
+      <p className="text-xs text-muted-foreground">
+        কোনো সারিতে ক্লিক করলে সেই এজেন্টের বিস্তারিত খুলবে।
+      </p>
     </div>
   );
 }

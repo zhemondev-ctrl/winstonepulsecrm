@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { byAgent, byDate, byKind, filterCells, missingRate, type ClosureCell } from "@/lib/closure-recovery-charts";
+import {
+  byAgent,
+  byDate,
+  byKind,
+  filterCells,
+  missingRate,
+  type ClosureCell,
+} from "@/lib/closure-recovery-charts";
 
 const cells: ClosureCell[] = [
   { agentId: "a", kind: "unreachable", day: "2026-11-01", checked: 4, short: 1 },
@@ -29,13 +36,18 @@ describe("closure recovery charts", () => {
   it("by date keeps empty days and sums each day", () => {
     const r = byDate(cells, "2026-11-01", "2026-11-04");
     expect(r.granularity).toBe("day");
-    expect(r.points.map(p => [p.key, p.checked, p.short])).toEqual([["2026-11-01", 4, 1], ["2026-11-02", 16, 8], ["2026-11-03", 3, 0], ["2026-11-04", 0, 0]]);
+    expect(r.points.map((p) => [p.key, p.checked, p.short])).toEqual([
+      ["2026-11-01", 4, 1],
+      ["2026-11-02", 16, 8],
+      ["2026-11-03", 3, 0],
+      ["2026-11-04", 0, 0],
+    ]);
   });
   it("ranges over 31 days switch to weekly buckets starting on the first day", () => {
     const r = byDate(cells, "2026-10-01", "2026-11-04");
     expect(r.granularity).toBe("week");
     expect(r.points[0].key).toBe("2026-10-01");
-    expect(r.points.find(p => p.key === "2026-10-29")).toMatchObject({ checked: 23, short: 9 });
+    expect(r.points.find((p) => p.key === "2026-10-29")).toMatchObject({ checked: 23, short: 9 });
     expect(r.points.reduce((n, p) => n + p.checked, 0)).toBe(23);
   });
   it("agent and type filters narrow the cells; 'none' matches the unknown agent", () => {

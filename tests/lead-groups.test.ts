@@ -69,7 +69,9 @@ describe("desk buckets", () => {
   });
   it("combines bucket AND search", () => {
     const rows = [lead(), lead({ id: "b", name: "Salma", temperature: "hot", reference_by: null })];
-    const hotSalma = rows.filter((l) => inBucket(l, undefined, "hot", NOW) && matchesSearch(l, "sal"));
+    const hotSalma = rows.filter(
+      (l) => inBucket(l, undefined, "hot", NOW) && matchesSearch(l, "sal"),
+    );
     expect(hotSalma.map((l) => l.id)).toEqual(["b"]);
     expect(rows.filter((l) => matchesSearch(l, "rahim")).map((l) => l.id)).toEqual(["a"]);
     expect(rows.filter((l) => matchesSearch(l, "acme")).length).toBe(2);
@@ -102,7 +104,9 @@ describe("reschedule permission (IDOR)", () => {
     expect(canReschedule(agent, null)).toBe(false);
   });
   it("coordinator/HQ may, read-only and anonymous may not", () => {
-    expect(canReschedule({ scope: "coordinator", profileId: "c", readOnly: false }, "x")).toBe(true);
+    expect(canReschedule({ scope: "coordinator", profileId: "c", readOnly: false }, "x")).toBe(
+      true,
+    );
     expect(canReschedule({ scope: "authority", profileId: null, readOnly: true }, "x")).toBe(false);
     expect(canReschedule({ scope: "none", profileId: null, readOnly: false }, "x")).toBe(false);
   });

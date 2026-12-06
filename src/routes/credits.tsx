@@ -10,8 +10,16 @@ import { Input } from "@/components/ui/input";
 import { getCreditsReport } from "@/lib/credits-report.functions";
 import { AI_USAGE_RATES } from "@/lib/credits-rates";
 import { getAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/credits")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Credits"
+      whatBn="ক্রেডিট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "ক্রেডিট বিল — Winstone Pulse" },
@@ -119,8 +127,7 @@ function CreditsBoard() {
             <p className="mt-1 text-muted-foreground">
               গত ৭ দিনে খরচ ≈ {report.recent7.credits} ক্রেডিট ({report.recent7.calls}টি এআই কাজ),
               দিনে ≈ {report.recent7.perDay} ক্রেডিট। একই হারে চললে পরের ৭ দিনে ≈{" "}
-              {report.recent7.next7} ক্রেডিট লাগবে। কোনো ফিচার বন্ধ করা হয়নি — শুধু হিসাব দেখানো
-              হচ্ছে।
+              {report.recent7.next7} ক্রেডিট লাগবে। কোনো ফিচার বন্ধ করা হয়নি — শুধু হিসাব দেখানো হচ্ছে।
             </p>
           </div>
 
@@ -164,16 +171,13 @@ function CreditsBoard() {
                 label="একটা কলের ট্রান্সক্রিপ্ট"
                 value={`≈ ${AI_USAGE_RATES.transcription} ক্রেডিট`}
               />
-              <Row
-                label="একটা কলের এআই সারসংক্ষেপ"
-                value={`≈ ${AI_USAGE_RATES.analysis} ক্রেডিট`}
-              />
+              <Row label="একটা কলের এআই সারসংক্ষেপ" value={`≈ ${AI_USAGE_RATES.analysis} ক্রেডিট`} />
               <Row label="ডকুমেন্ট সারসংক্ষেপ" value={`≈ ${AI_USAGE_RATES.doc_summary} ক্রেডিট`} />
             </dl>
             <p className="mt-3 text-xs text-muted-foreground">
-              ৮ জন এজেন্ট নিয়ে মাসজুড়ে চালালে অনুমান: এআই কাজে ≈ {report.projection.aiOnly}{" "}
-              ক্রেডিট, সিস্টেম উন্নয়নসহ ≈ {report.projection.withDevelopment} ক্রেডিট/মাস। টাকার
-              দাম ও টপ-আপ Settings → Plans &amp; credits থেকে দেখুন।
+              ৮ জন এজেন্ট নিয়ে মাসজুড়ে চালালে অনুমান: এআই কাজে ≈ {report.projection.aiOnly} ক্রেডিট,
+              সিস্টেম উন্নয়নসহ ≈ {report.projection.withDevelopment} ক্রেডিট/মাস। টাকার দাম ও টপ-আপ
+              Settings → Plans &amp; credits থেকে দেখুন।
             </p>
           </section>
 

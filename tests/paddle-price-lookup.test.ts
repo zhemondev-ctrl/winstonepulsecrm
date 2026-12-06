@@ -20,7 +20,8 @@ vi.mock("@/lib/paddle.server", () => ({
 }));
 
 import { resolvePaddlePrice } from "@/lib/payments.functions";
-const call = (data: unknown) => (resolvePaddlePrice as unknown as (a: { data: unknown }) => Promise<string>)({ data });
+const call = (data: unknown) =>
+  (resolvePaddlePrice as unknown as (a: { data: unknown }) => Promise<string>)({ data });
 const ok = { plan: "pro_monthly", environment: "live", adminToken: "valid-full" };
 
 beforeEach(() => {

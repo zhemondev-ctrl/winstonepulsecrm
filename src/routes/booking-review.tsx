@@ -12,14 +12,29 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getAdminToken } from "@/lib/local-session";
 import { listBookingReviews, reviewBooking } from "@/lib/bookings.functions";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/booking-review")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Booking review"
+      whatBn="বুকিং পর্যালোচনা"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Booking Review — Winstone Pulse" },
-      { name: "description", content: "HQ reviews agent booking requests and approves or rejects them before they reach Winstone OS." },
+      {
+        name: "description",
+        content:
+          "HQ reviews agent booking requests and approves or rejects them before they reach Winstone OS.",
+      },
       { property: "og:title", content: "Booking Review — Winstone Pulse" },
-      { property: "og:description", content: "Approve or reject booking requests before they are sent to Winstone OS." },
+      {
+        property: "og:description",
+        content: "Approve or reject booking requests before they are sent to Winstone OS.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -70,9 +85,18 @@ function Queue() {
   });
   const m = useMutation({
     mutationFn: (v: { id: string; decision: "approved" | "rejected" }) =>
-      review({ data: { adminToken: getAdminToken(), id: v.id, decision: v.decision, note: notes[v.id] || null } }),
+      review({
+        data: {
+          adminToken: getAdminToken(),
+          id: v.id,
+          decision: v.decision,
+          note: notes[v.id] || null,
+        },
+      }),
     onSuccess: (_r, v) => {
-      toast.success(v.decision === "approved" ? "অনুমোদিত — Winstone OS-এ পাঠানো হচ্ছে" : "বুকিং বাতিল করা হয়েছে");
+      toast.success(
+        v.decision === "approved" ? "অনুমোদিত — Winstone OS-এ পাঠানো হচ্ছে" : "বুকিং বাতিল করা হয়েছে",
+      );
       void qc.invalidateQueries({ queryKey: ["booking-reviews"] });
       void qc.invalidateQueries({ queryKey: ["booking-pipeline"] });
     },
@@ -81,7 +105,11 @@ function Queue() {
 
   if (q.isLoading) return <div className="skeleton h-48 w-full" />;
   if (q.error)
-    return <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">{(q.error as Error).message}</div>;
+    return (
+      <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        {(q.error as Error).message}
+      </div>
+    );
   const rows = (q.data ?? []).filter((r) => r.approval === tab);
 
   return (
@@ -89,19 +117,27 @@ function Queue() {
       <header>
         <h1 className="text-xl font-semibold tracking-tight">বুকিং রিভিউ</h1>
         <p className="text-xs text-muted-foreground">
-          এজেন্টের বুকিং অনুরোধ এখানে আসে। অনুমোদন দিলে তবেই Winstone OS-এ যায়। সিদ্ধান্ত চূড়ান্ত, সব রেকর্ড থাকে। এখানে কোনো পেমেন্ট হয় না।
+          এজেন্টের বুকিং অনুরোধ এখানে আসে। অনুমোদন দিলে তবেই Winstone OS-এ যায়। সিদ্ধান্ত চূড়ান্ত, সব রেকর্ড
+          থাকে। এখানে কোনো পেমেন্ট হয় না।
         </p>
       </header>
       <BookingPipelinePanel />
       <div className="flex gap-2">
         {TABS.map((t) => (
-          <Button key={t.key} size="sm" variant={tab === t.key ? "default" : "outline"} onClick={() => setTab(t.key)}>
+          <Button
+            key={t.key}
+            size="sm"
+            variant={tab === t.key ? "default" : "outline"}
+            onClick={() => setTab(t.key)}
+          >
             {t.label} ({(q.data ?? []).filter((r) => r.approval === t.key).length})
           </Button>
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">এই তালিকায় কোনো বুকিং নেই।</p>
+        <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+          এই তালিকায় কোনো বুকিং নেই।
+        </p>
       ) : (
         <ul className="grid gap-3">
           {rows.map((r) => (
@@ -113,8 +149,9 @@ function Queue() {
                 </span>
               </div>
               <p className="text-sm text-muted-foreground">
-                এজেন্ট: {r.agentCode ? `${r.agentCode} · ` : ""}{r.agentName ?? "—"} · প্রজেক্ট: {r.project ?? "—"} · এলাকা: {r.area ?? "—"} ·
-                পরিমাণ: {r.amountUsd != null ? `$${Number(r.amountUsd).toLocaleString("en-US")} USD` : "—"}
+                এজেন্ট: {r.agentCode ? `${r.agentCode} · ` : ""}
+                {r.agentName ?? "—"} · প্রজেক্ট: {r.project ?? "—"} · এলাকা: {r.area ?? "—"} · পরিমাণ:{" "}
+                {r.amountUsd != null ? `$${Number(r.amountUsd).toLocaleString("en-US")} USD` : "—"}
               </p>
               {r.notes ? <p className="text-sm">নোট: {r.notes}</p> : null}
               {r.approval === "pending" ? (
@@ -127,17 +164,34 @@ function Queue() {
                     className="min-h-16"
                   />
                   <div className="flex gap-2">
-                    <Button size="sm" disabled={m.isPending} onClick={() => m.mutate({ id: r.id, decision: "approved" })}>
-                      {m.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />} অনুমোদন
+                    <Button
+                      size="sm"
+                      disabled={m.isPending}
+                      onClick={() => m.mutate({ id: r.id, decision: "approved" })}
+                    >
+                      {m.isPending ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="size-4" />
+                      )}{" "}
+                      অনুমোদন
                     </Button>
-                    <Button size="sm" variant="destructive" disabled={m.isPending} onClick={() => m.mutate({ id: r.id, decision: "rejected" })}>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={m.isPending}
+                      onClick={() => m.mutate({ id: r.id, decision: "rejected" })}
+                    >
                       <XCircle className="size-4" /> বাতিল
                     </Button>
                   </div>
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  {r.reviewedBy ?? "—"} · {r.reviewedAt ? new Date(r.reviewedAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) : ""}
+                  {r.reviewedBy ?? "—"} ·{" "}
+                  {r.reviewedAt
+                    ? new Date(r.reviewedAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })
+                    : ""}
                   {r.reviewNote ? ` · ${r.reviewNote}` : ""}
                 </p>
               )}

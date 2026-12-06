@@ -53,14 +53,32 @@ import { WhatsappAgentSummary } from "@/components/crm/hq/WhatsappAgentSummary";
 
 import { buildAgentStats, buildTimeline, useSnapshot } from "@/lib/crm-data";
 import { useT } from "@/lib/i18n";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 const HQ_TABS = PAGE_SECTIONS["/hq"];
-const ClosureRecoveryQueue = lazy(() => import("@/components/crm/hq/ClosureRecoveryQueue").then(m => ({ default: m.ClosureRecoveryQueue })));
-const VipRecoveryQueue = lazy(() => import("@/components/crm/hq/VipRecoveryQueue").then(m => ({ default: m.VipRecoveryQueue })));
-const DailyAgentAudit = lazy(() => import("@/components/crm/hq/DailyAgentAudit").then(m => ({ default: m.DailyAgentAudit })));
-const SiteVisitAlerts = lazy(() => import("@/components/crm/hq/SiteVisitAlerts").then(m => ({ default: m.SiteVisitAlerts })));
+const ClosureRecoveryQueue = lazy(() =>
+  import("@/components/crm/hq/ClosureRecoveryQueue").then((m) => ({
+    default: m.ClosureRecoveryQueue,
+  })),
+);
+const VipRecoveryQueue = lazy(() =>
+  import("@/components/crm/hq/VipRecoveryQueue").then((m) => ({ default: m.VipRecoveryQueue })),
+);
+const DailyAgentAudit = lazy(() =>
+  import("@/components/crm/hq/DailyAgentAudit").then((m) => ({ default: m.DailyAgentAudit })),
+);
+const SiteVisitAlerts = lazy(() =>
+  import("@/components/crm/hq/SiteVisitAlerts").then((m) => ({ default: m.SiteVisitAlerts })),
+);
 
 export const Route = createFileRoute("/hq")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Executive HQ"
+      whatBn="এক্সিকিউটিভ HQ"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   validateSearch: sectionSearch,
   head: () => ({
     meta: [
@@ -97,7 +115,10 @@ function ControlBoardPage() {
         allow={["authority"]}
         icon={<ShieldCheck className="size-7" />}
         title={t({ bn: "এক্সিকিউটিভ এইচকিউ", en: "Executive HQ" })}
-        description={t({ bn: "টিমের কাজ, লিডের অগ্রগতি ও ব্যবসার ফলাফল। প্রবেশের জন্য পিন প্রয়োজন।", en: "Team performance, lead progress and business results. PIN required to enter." })}
+        description={t({
+          bn: "টিমের কাজ, লিডের অগ্রগতি ও ব্যবসার ফলাফল। প্রবেশের জন্য পিন প্রয়োজন।",
+          en: "Team performance, lead progress and business results. PIN required to enter.",
+        })}
       >
         <ControlBoard />
       </RoleGate>
@@ -107,7 +128,8 @@ function ControlBoardPage() {
 
 function ControlBoard() {
   const t = useT();
-  const { profiles, leads, calls, messages, events, isPending, snapshotTime, readError } = useSnapshot();
+  const { profiles, leads, calls, messages, events, isPending, snapshotTime, readError } =
+    useSnapshot();
   const [openLeadId, setOpenLeadId] = useState<string | null>(null);
   const [openAgentId, setOpenAgentId] = useState<string | null>(null);
   /** Which number card / mix-card row the executive drilled into. */
@@ -202,7 +224,10 @@ function ControlBoard() {
               <span>{activeLabel}</span>
               <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
-            <nav aria-label="HQ sections" className="flex flex-col gap-1 border-t border-border p-2">
+            <nav
+              aria-label="HQ sections"
+              className="flex flex-col gap-1 border-t border-border p-2"
+            >
               {HQ_TABS.map((item) => (
                 <Button
                   variant="ghost"
@@ -228,8 +253,23 @@ function ControlBoard() {
           {/* White content surface */}
           <div className="min-w-0 flex-1 space-y-5 text-foreground">
             <MaintenanceProfileNotice />
-            <Suspense fallback={null}><SiteVisitAlerts /></Suspense>
-            {tab === "kpis" && <div className="space-y-6"><Button asChild variant="secondary"><Link to="/score-versions">{t({ bn: "তারিখভিত্তিক স্কোর", en: "Dated scores" })}</Link></Button><ScoreFormulaSettings /><DailyScoresPanel /><AgentSalesScorecards /><AgentSelfLeadsPanel /><AgentKpiDashboard /></div>}
+            <Suspense fallback={null}>
+              <SiteVisitAlerts />
+            </Suspense>
+            {tab === "kpis" && (
+              <div className="space-y-6">
+                <Button asChild variant="secondary">
+                  <Link to="/score-versions">
+                    {t({ bn: "তারিখভিত্তিক স্কোর", en: "Dated scores" })}
+                  </Link>
+                </Button>
+                <ScoreFormulaSettings />
+                <DailyScoresPanel />
+                <AgentSalesScorecards />
+                <AgentSelfLeadsPanel />
+                <AgentKpiDashboard />
+              </div>
+            )}
             {tab === "overview" && (
               <div className="space-y-8">
                 <HqSmartSummary
@@ -255,49 +295,91 @@ function ControlBoard() {
                 />
                 <details className="group border-y border-border py-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                    {t({ bn: "বণ্টন ও যোগাযোগের বিস্তারিত", en: "Allocation & communication details" })}
+                    {t({
+                      bn: "বণ্টন ও যোগাযোগের বিস্তারিত",
+                      en: "Allocation & communication details",
+                    })}
                     <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                   </summary>
-                  <div className="mt-5 space-y-6"><DailyAllocationSummary surface="hq" /><AgentTargetPanel /><WhatsappAgentSummary /></div>
+                  <div className="mt-5 space-y-6">
+                    <DailyAllocationSummary surface="hq" />
+                    <AgentTargetPanel />
+                    <WhatsappAgentSummary />
+                  </div>
                 </details>
                 <SalesChartsDashboard scope="hq" />
                 <div className="grid gap-4 lg:grid-cols-2">
                   <section className="min-w-0 space-y-3 border-t border-border pt-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="font-semibold">{t({ bn: "আজকের মার্কেট ব্রিফ", en: "Today's market brief" })}</h2>
-                      <Link to="/news" className="text-xs font-medium text-primary hover:underline">{t({ bn: "সব খবর →", en: "All news →" })}</Link>
+                      <h2 className="font-semibold">
+                        {t({ bn: "আজকের মার্কেট ব্রিফ", en: "Today's market brief" })}
+                      </h2>
+                      <Link to="/news" className="text-xs font-medium text-primary hover:underline">
+                        {t({ bn: "সব খবর →", en: "All news →" })}
+                      </Link>
                     </div>
                     <MarketNewsFeed compact />
                   </section>
                   <section className="min-w-0 space-y-3 border-t border-border pt-4">
-                    <h2 className="font-semibold">{t({ bn: "প্রপার্টি ও প্রজেক্ট আপডেট", en: "Property & project updates" })}</h2>
-                    <p className="text-xs text-muted-foreground">{t({ bn: "যাচাইকৃত ও প্রকাশিত তথ্য", en: "Verified, published information" })}</p>
+                    <h2 className="font-semibold">
+                      {t({ bn: "প্রপার্টি ও প্রজেক্ট আপডেট", en: "Property & project updates" })}
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      {t({ bn: "যাচাইকৃত ও প্রকাশিত তথ্য", en: "Verified, published information" })}
+                    </p>
                     <FactsBoard category="project_property" admin={false} />
                   </section>
                 </div>
                 <SystemManualCard />
                 <SmartInsightStrip scope="floor" />
                 <ExecutiveBrief />
-                <details><summary className="cursor-pointer text-sm font-medium">Optional recording evidence · not agent performance</summary><div className="mt-4"><HqStatTiles calls={calls} leads={leads} messages={messages} onDrill={setDrill} /></div></details>
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium">
+                    Optional recording evidence · not agent performance
+                  </summary>
+                  <div className="mt-4">
+                    <HqStatTiles
+                      calls={calls}
+                      leads={leads}
+                      messages={messages}
+                      onDrill={setDrill}
+                    />
+                  </div>
+                </details>
               </div>
             )}
 
             {tab === "performance" && (
               <div className="space-y-8">
-                <SalesCommandCenter snapshotTime={snapshotTime} snapshotError={readError} profiles={profiles} leads={leads} calls={calls} messages={messages} loading={isPending} onDrill={setDrill} onSelectAgent={setOpenAgentId} />
-                <details><summary className="cursor-pointer text-sm font-medium">Optional recording-based charts · not the operational score</summary><div className="mt-4 space-y-8">
-                <ExecutiveOverview
+                <SalesCommandCenter
+                  snapshotTime={snapshotTime}
+                  snapshotError={readError}
                   profiles={profiles}
                   leads={leads}
                   calls={calls}
                   messages={messages}
-                  events={events}
+                  loading={isPending}
+                  onDrill={setDrill}
                   onSelectAgent={setOpenAgentId}
                 />
-                <AgentRadar agents={agents} calls={calls} onSelectAgent={setOpenAgentId} />
-                <HqTalkChart chartData={chartData} />
-                <Leaderboard stats={stats} onSelectAgent={setOpenAgentId} />
-                </div></details>
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium">
+                    Optional recording-based charts · not the operational score
+                  </summary>
+                  <div className="mt-4 space-y-8">
+                    <ExecutiveOverview
+                      profiles={profiles}
+                      leads={leads}
+                      calls={calls}
+                      messages={messages}
+                      events={events}
+                      onSelectAgent={setOpenAgentId}
+                    />
+                    <AgentRadar agents={agents} calls={calls} onSelectAgent={setOpenAgentId} />
+                    <HqTalkChart chartData={chartData} />
+                    <Leaderboard stats={stats} onSelectAgent={setOpenAgentId} />
+                  </div>
+                </details>
               </div>
             )}
 
@@ -320,11 +402,27 @@ function ControlBoard() {
               </div>
             )}
 
-            {tab === "followups" && <div className="space-y-4"><ConversationOutcomesPanel /><ReportsBoard /></div>}
+            {tab === "followups" && (
+              <div className="space-y-4">
+                <ConversationOutcomesPanel />
+                <ReportsBoard />
+              </div>
+            )}
 
             {tab === "lead360" && <Lead360Workspace />}
-            {tab === "audit" && <Suspense fallback={<SnapshotSkeleton />}><DailyAgentAudit /></Suspense>}
-            {tab === "recovery" && <Suspense fallback={<SnapshotSkeleton />}><div className="space-y-6"><ClosureRecoveryQueue onOpenLead={setOpenLeadId} /><VipRecoveryQueue onOpenLead={setOpenLeadId} /></div></Suspense>}
+            {tab === "audit" && (
+              <Suspense fallback={<SnapshotSkeleton />}>
+                <DailyAgentAudit />
+              </Suspense>
+            )}
+            {tab === "recovery" && (
+              <Suspense fallback={<SnapshotSkeleton />}>
+                <div className="space-y-6">
+                  <ClosureRecoveryQueue onOpenLead={setOpenLeadId} />
+                  <VipRecoveryQueue onOpenLead={setOpenLeadId} />
+                </div>
+              </Suspense>
+            )}
 
             {tab === "tools" && (
               <div className="space-y-8">

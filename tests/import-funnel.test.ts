@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { computeImportFunnel, dhakaDay, dhakaRangeToUtc, type FunnelLead } from "@/lib/import-funnel";
+import {
+  computeImportFunnel,
+  dhakaDay,
+  dhakaRangeToUtc,
+  type FunnelLead,
+} from "@/lib/import-funnel";
 
 const NOW = Date.parse("2026-11-02T10:00:00Z");
 const lead = (id: string, created: string, extra: Partial<FunnelLead> = {}): FunnelLead => ({
-  id, source: "csv_import", created_at: created, assigned_to: null, assignment_source: null, ...extra,
+  id,
+  source: "csv_import",
+  created_at: created,
+  assigned_to: null,
+  assignment_source: null,
+  ...extra,
 });
 
 describe("lead import funnel", () => {
@@ -25,7 +35,16 @@ describe("lead import funnel", () => {
       ],
       NOW,
     );
-    expect(f.totals).toMatchObject({ imported: 5, parked: 1, clean: 4, distributed: 3, distributedUntimed: 1, unassigned: 1, returned: 1, completionPct: 75 });
+    expect(f.totals).toMatchObject({
+      imported: 5,
+      parked: 1,
+      clean: 4,
+      distributed: 3,
+      distributedUntimed: 1,
+      unassigned: 1,
+      returned: 1,
+      completionPct: 75,
+    });
     // first assignment wins: a = 1h, d = 10h
     expect(f.totals.toAssignment).toEqual({ measured: 2, medianHours: 1, p90Hours: 10 });
     // c has waited 30h so far
@@ -33,7 +52,11 @@ describe("lead import funnel", () => {
   });
 
   it("ignores leads that did not come from an import path", () => {
-    const f = computeImportFunnel([lead("w", "2026-11-01T04:00:00Z", { source: "webhook" })], [], NOW);
+    const f = computeImportFunnel(
+      [lead("w", "2026-11-01T04:00:00Z", { source: "webhook" })],
+      [],
+      NOW,
+    );
     expect(f.totals.imported).toBe(0);
     expect(f.totals.completionPct).toBeNull();
   });

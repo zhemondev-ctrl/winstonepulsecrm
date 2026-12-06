@@ -151,7 +151,9 @@ describe("Facebook not connected", () => {
     expect(sections).toMatch(/key: "messenger", label: "মেসেঞ্জার \(ডেমো\)"/); // labelled as demo: no live Meta connection
     const tabBar = readFileSync("src/components/crm/desk/DeskTabBar.tsx", "utf8");
     // Whitespace-tolerant: Prettier wraps this object across lines.
-    expect(tabBar).toMatch(/tab: "messenger",\s*label: \{\s*bn: "মেসেঞ্জার \(ডেমো\)",\s*en: "Messenger \(demo\)",?\s*\}/);
+    expect(tabBar).toMatch(
+      /tab: "messenger",\s*label: \{\s*bn: "মেসেঞ্জার \(ডেমো\)",\s*en: "Messenger \(demo\)",?\s*\}/,
+    );
     const desk = readFileSync("src/routes/desk.tsx", "utf8");
     expect(desk).toMatch(/<TabsContent value="messenger">\s*<MessengerInbox \/>/);
   });

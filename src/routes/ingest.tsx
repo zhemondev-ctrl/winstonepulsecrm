@@ -20,8 +20,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { checkIngestPayload, runIngestDiagnostics } from "@/lib/ingest.functions";
 import { INGEST_ENDPOINTS, type IngestKind } from "@/lib/ingest-schemas";
 import { useAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/ingest")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Ingest check"
+      whatBn="ইনজেস্ট চেক"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Ingest Validation — Winstone Pulse" },

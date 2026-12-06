@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { VoiceRecorder } from "@/components/voice/VoiceRecorder";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/voice-transcription")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Voice transcription"
+      whatBn="ভয়েস ট্রান্সক্রিপশন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   component: VoiceTranscriptionPage,
   head: () => ({
     meta: [

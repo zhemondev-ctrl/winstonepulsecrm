@@ -6,15 +6,22 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/crm/AppShell";
 import { Input } from "@/components/ui/input";
 import { listPublishedDocs } from "@/lib/docs.functions";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/docs")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Docs"
+      whatBn="ডকুমেন্টেশন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Winstone Pulse ডকুমেন্টেশন" },
       {
         name: "description",
-        content:
-          "Winstone Pulse ব্যবহারের নির্দেশিকা — এজেন্ট ডেস্ক, কল রিপোর্ট, ফলো-আপ ও এইচকিউ।",
+        content: "Winstone Pulse ব্যবহারের নির্দেশিকা — এজেন্ট ডেস্ক, কল রিপোর্ট, ফলো-আপ ও এইচকিউ।",
       },
       { property: "og:title", content: "Winstone Pulse ডকুমেন্টেশন" },
       {
@@ -58,7 +65,8 @@ function DocsIndexPage() {
             সিস্টেম ব্যবহারের নির্দেশিকা। প্রকাশিত পাতাগুলো সবাই পড়তে পারেন।
           </p>
           <p className="text-xs text-muted-foreground sm:text-sm">
-            এখানে লিড কাজ, কল রিপোর্ট জমা, ফলো-আপ, বুকিং অনুরোধ ও দৈনিক পারফরম্যান্স সংক্রান্ত নির্দেশিকা পাওয়া যায়। বিষয় অনুযায়ী সাজানো পাতা খুঁজতে উপরের সার্চ ব্যবহার করুন।
+            এখানে লিড কাজ, কল রিপোর্ট জমা, ফলো-আপ, বুকিং অনুরোধ ও দৈনিক পারফরম্যান্স সংক্রান্ত নির্দেশিকা
+            পাওয়া যায়। বিষয় অনুযায়ী সাজানো পাতা খুঁজতে উপরের সার্চ ব্যবহার করুন।
           </p>
         </header>
 

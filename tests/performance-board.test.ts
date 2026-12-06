@@ -3,8 +3,20 @@ import { explainPoints, sortBoard, summarizeBoard, type BoardRow } from "@/lib/p
 import { operationalScore } from "@/lib/performance-audit";
 import { rankPerformers, topPerformerDate } from "@/lib/top-performer.server";
 
-const row = (id: string, p: Partial<BoardRow> = {}): BoardRow => ({ agentId: id, name: id, score: 0, rank: 1, completed: 0, reports: 0, called: 0, connected: 0, followUps: 0, ...p });
-const one = (k: "completed" | "reports" | "calls" | "connected" | "followUps") => operationalScore({ completed: 0, reports: 0, calls: 0, connected: 0, followUps: 0, [k]: 1 });
+const row = (id: string, p: Partial<BoardRow> = {}): BoardRow => ({
+  agentId: id,
+  name: id,
+  score: 0,
+  rank: 1,
+  completed: 0,
+  reports: 0,
+  called: 0,
+  connected: 0,
+  followUps: 0,
+  ...p,
+});
+const one = (k: "completed" | "reports" | "calls" | "connected" | "followUps") =>
+  operationalScore({ completed: 0, reports: 0, calls: 0, connected: 0, followUps: 0, [k]: 1 });
 
 describe("daily sales performance scoring", () => {
   it("applies each multiplier exactly", () => {
@@ -25,16 +37,44 @@ describe("daily sales performance scoring", () => {
     expect(summarizeBoard([]).agents).toBe(0);
   });
   it("sums floor KPIs from the rows only", () => {
-    const s = summarizeBoard([row("a", { score: 9, called: 3, connected: 1 }), row("b", { score: 4, called: 2 })]);
+    const s = summarizeBoard([
+      row("a", { score: 9, called: 3, connected: 1 }),
+      row("b", { score: 4, called: 2 }),
+    ]);
     expect(s).toMatchObject({ agents: 2, called: 5, connected: 1, highestScore: 9 });
   });
   it("column sort keeps official rank on ties", () => {
-    const rows = [row("x", { rank: 2, called: 5 }), row("y", { rank: 1, called: 5 }), row("z", { rank: 3, called: 9 })];
+    const rows = [
+      row("x", { rank: 2, called: 5 }),
+      row("y", { rank: 1, called: 5 }),
+      row("z", { rank: 3, called: 9 }),
+    ];
     expect(sortBoard(rows, "called").map((r) => r.agentId)).toEqual(["z", "y", "x"]);
   });
   it("ranking ties break deterministically by agent id", () => {
-    const base = { name: "", photoUrl: null, called: 1, connected: 0, reports: 0, followUps: 0, talkMinutes: 0, connectRate: 0, score: 5, quota: 50, targetQuota: 50, assigned: 0, completed: 0, completionPercent: 0, fairScore: 0 };
-    expect(rankPerformers([{ ...base, agentId: "b" }, { ...base, agentId: "a" }]).map((l) => l.agentId)).toEqual(["a", "b"]);
+    const base = {
+      name: "",
+      photoUrl: null,
+      called: 1,
+      connected: 0,
+      reports: 0,
+      followUps: 0,
+      talkMinutes: 0,
+      connectRate: 0,
+      score: 5,
+      quota: 50,
+      targetQuota: 50,
+      assigned: 0,
+      completed: 0,
+      completionPercent: 0,
+      fairScore: 0,
+    };
+    expect(
+      rankPerformers([
+        { ...base, agentId: "b" },
+        { ...base, agentId: "a" },
+      ]).map((l) => l.agentId),
+    ).toEqual(["a", "b"]);
   });
   it("uses Dhaka day boundaries: 23:59 UTC Oct 29 is Oct 30 in Dhaka", () => {
     expect(topPerformerDate(new Date("2026-10-29T17:59:00Z")).dateKey).toBe("2026-10-29");

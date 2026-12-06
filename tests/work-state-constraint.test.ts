@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 /** The newest migration defining leads_work_state_check is the live rule. */
 function allowedWorkStates(): string[] {
   const dir = "drizzle/migrations";
-  const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+  const files = readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
   let last = "";
   for (const f of files) {
     const sql = readFileSync(`${dir}/${f}`, "utf8");
@@ -17,7 +19,13 @@ function allowedWorkStates(): string[] {
 describe("leads.work_state database rule matches what reports write", () => {
   it("allows the No Answer cadence states snoozed and unresponsive", () => {
     expect(allowedWorkStates()).toEqual(
-      expect.arrayContaining(["pending", "completed", "duplicate_skipped", "snoozed", "unresponsive"]),
+      expect.arrayContaining([
+        "pending",
+        "completed",
+        "duplicate_skipped",
+        "snoozed",
+        "unresponsive",
+      ]),
     );
   });
 

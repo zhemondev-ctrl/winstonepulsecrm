@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { decide, defaultLockAt, dhakaPeriod, nextPeriod, paidThrough } from "@/lib/maintenance-rules";
+import {
+  decide,
+  defaultLockAt,
+  dhakaPeriod,
+  nextPeriod,
+  paidThrough,
+} from "@/lib/maintenance-rules";
 import { parseManual } from "@/lib/manual-source";
 import { MANUAL_SECTIONS, MANUAL_VERSION } from "@/lib/system-manual";
 
@@ -22,7 +28,12 @@ describe("paid-through (verified October 2026 covers through 14 Nov 23:59:59 Dha
     expect(defaultLockAt("2026-11")).toBe("2026-11-14T18:00:00.000Z");
   });
   it("unpaid November bill: active at 14 Nov 23:59:59 Dhaka, locked at 15 Nov 00:00", () => {
-    const b = { lockAt: defaultLockAt("2026-11"), paymentStatus: "unpaid" as const, unlockStatus: "none" as const, unlockExpiresAt: null };
+    const b = {
+      lockAt: defaultLockAt("2026-11"),
+      paymentStatus: "unpaid" as const,
+      unlockStatus: "none" as const,
+      unlockExpiresAt: null,
+    };
     expect(decide({ ...b, now: new Date("2026-11-14T17:59:59Z") }).locked).toBe(false);
     expect(decide({ ...b, now: new Date("2026-11-14T18:00:00Z") }).locked).toBe(true);
   });
@@ -30,7 +41,9 @@ describe("paid-through (verified October 2026 covers through 14 Nov 23:59:59 Dha
     expect(nextPeriod("2026-12")).toBe("2027-01");
   });
   it("new-month bill insert names the real unique key", () => {
-    expect(readFileSync("src/lib/maintenance.server.ts", "utf8")).toMatch(/onConflict: "billing_period,plan_code"/);
+    expect(readFileSync("src/lib/maintenance.server.ts", "utf8")).toMatch(
+      /onConflict: "billing_period,plan_code"/,
+    );
   });
 });
 
@@ -42,7 +55,9 @@ describe("manual single source", () => {
   });
   it("PDF metadata matches the Markdown hash and version", () => {
     const meta = JSON.parse(readFileSync("public/winstone-system-manual.json", "utf8"));
-    expect(meta.sourceSha256).toBe(createHash("sha256").update(readFileSync("docs/CRM_OPERATIONS_MANUAL.md")).digest("hex"));
+    expect(meta.sourceSha256).toBe(
+      createHash("sha256").update(readFileSync("docs/CRM_OPERATIONS_MANUAL.md")).digest("hex"),
+    );
     expect(meta.version).toBe(MANUAL_VERSION);
   });
 });

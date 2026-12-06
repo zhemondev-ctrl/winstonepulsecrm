@@ -23,10 +23,34 @@ describe("Inventory project reports", () => {
     const rows = buildProjectReport(
       projects,
       [
-        { lead_id: "l1", requirement: " Bashundhara 3 Bed ", category: "closed_converted", customer_response: "site_visit", next_action: null },
-        { lead_id: "l1", requirement: "Bashundhara 3 Bed", category: "follow_up", customer_response: null, next_action: "site_visit" },
-        { lead_id: "l2", requirement: "Purbachal Plot", category: "follow_up", customer_response: null, next_action: null },
-        { lead_id: "l3", requirement: "Unknown", category: "closed_converted", customer_response: "site_visit", next_action: null },
+        {
+          lead_id: "l1",
+          requirement: " Bashundhara 3 Bed ",
+          category: "closed_converted",
+          customer_response: "site_visit",
+          next_action: null,
+        },
+        {
+          lead_id: "l1",
+          requirement: "Bashundhara 3 Bed",
+          category: "follow_up",
+          customer_response: null,
+          next_action: "site_visit",
+        },
+        {
+          lead_id: "l2",
+          requirement: "Purbachal Plot",
+          category: "follow_up",
+          customer_response: null,
+          next_action: null,
+        },
+        {
+          lead_id: "l3",
+          requirement: "Unknown",
+          category: "closed_converted",
+          customer_response: "site_visit",
+          next_action: null,
+        },
       ],
       new Map([
         ["l1", "Bashundhara 3 Bed"],
@@ -34,8 +58,19 @@ describe("Inventory project reports", () => {
         ["l3", "Unknown"],
       ]),
     );
-    expect(rows.find((row) => row.projectId === "a")).toMatchObject({ leads: 1, calls: 2, siteVisits: 2, bookings: 1 });
-    expect(rows.find((row) => row.projectId === "b")).toMatchObject({ active: false, leads: 1, calls: 1, siteVisits: 0, bookings: 0 });
+    expect(rows.find((row) => row.projectId === "a")).toMatchObject({
+      leads: 1,
+      calls: 2,
+      siteVisits: 2,
+      bookings: 1,
+    });
+    expect(rows.find((row) => row.projectId === "b")).toMatchObject({
+      active: false,
+      leads: 1,
+      calls: 1,
+      siteVisits: 0,
+      bookings: 0,
+    });
   });
 
   it("keeps zero-data Inventory projects visible", () => {

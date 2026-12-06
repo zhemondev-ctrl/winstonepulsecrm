@@ -20,14 +20,34 @@ describe("contact-close reasons", () => {
 
 describe("Lead 360 full history", () => {
   const calls = Array.from({ length: 2500 }, (_, i) => ({
-    id: `c${i}`, at: new Date(Date.UTC(2025, 0, 1) + i * 60_000).toISOString(), agentId: "a", connected: i % 2 === 0,
-    durationSeconds: 60, category: null, customerResponse: null, nextAction: null, summary: null, requirement: null,
+    id: `c${i}`,
+    at: new Date(Date.UTC(2025, 0, 1) + i * 60_000).toISOString(),
+    agentId: "a",
+    connected: i % 2 === 0,
+    durationSeconds: 60,
+    category: null,
+    customerResponse: null,
+    nextAction: null,
+    summary: null,
+    requirement: null,
   }));
   const t = buildLeadTimeline({
     lead: { id: "l", createdAt: "2024-12-31T00:00:00Z", source: "x", assignedTo: "a" },
     calls: [...calls, calls[0]!], // a retried duplicate
-    followUps: [], changes: [], events: [],
-    stateChanges: [{ id: "s1", field: "assigned_to", oldValue: null, newValue: "a", changedBy: null, source: "leadhub", at: "2025-01-01T00:00:00Z" }],
+    followUps: [],
+    changes: [],
+    events: [],
+    stateChanges: [
+      {
+        id: "s1",
+        field: "assigned_to",
+        oldValue: null,
+        newValue: "a",
+        changedBy: null,
+        source: "leadhub",
+        at: "2025-01-01T00:00:00Z",
+      },
+    ],
     agentName: (id) => (id ? "Agent" : "—"),
   });
   it("keeps every event beyond 1000 rows and never renders duplicates", () => {

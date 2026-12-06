@@ -31,7 +31,7 @@ describe("pageAllParallel", () => {
     const result = await pageAllParallel(async (from, to) => {
       inFlight++;
       peak = Math.max(peak, inFlight);
-      await new Promise(resolve => setTimeout(resolve, 1));
+      await new Promise((resolve) => setTimeout(resolve, 1));
       inFlight--;
       return { data: all.slice(from, to + 1), error: null };
     });
@@ -46,7 +46,10 @@ describe("pageAllParallel", () => {
   });
 
   it("fails closed when the page safety limit is exhausted", async () => {
-    const result = await pageAllParallel(async from => ({ data: [{ id: `r${from}` }], error: null }), { pageSize: 1, concurrency: 1 });
+    const result = await pageAllParallel(
+      async (from) => ({ data: [{ id: `r${from}` }], error: null }),
+      { pageSize: 1, concurrency: 1 },
+    );
     expect(result.data).toBeNull();
     expect(result.error?.message).toBe("Read exceeded the page safety limit");
   });
@@ -74,7 +77,10 @@ describe("pageAllParallel", () => {
   it("drops rows repeated across pages by id", async () => {
     const all = rows(1500);
     const shifted = (from: number, to: number) =>
-      Promise.resolve({ data: from === 1000 ? all.slice(999, 1500) : all.slice(from, to + 1), error: null });
+      Promise.resolve({
+        data: from === 1000 ? all.slice(999, 1500) : all.slice(from, to + 1),
+        error: null,
+      });
     const { data } = await pageAllParallel(shifted);
     expect(data).toHaveLength(1500);
   });

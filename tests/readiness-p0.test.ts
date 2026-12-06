@@ -7,14 +7,28 @@ const pay = findWhatsAppTemplate("payment_reminder")!;
 
 describe("WhatsApp values come from saved records", () => {
   it("rejects a forged visit date", () => {
-    expect(savedFactsMatch(visit, ["Rahim", "2026-11-05"], { visitAts: ["2026-11-02T05:00:00Z"], approvedAmounts: [] })).not.toBeNull();
+    expect(
+      savedFactsMatch(visit, ["Rahim", "2026-11-05"], {
+        visitAts: ["2026-11-02T05:00:00Z"],
+        approvedAmounts: [],
+      }),
+    ).not.toBeNull();
   });
   it("accepts the saved visit date in Dhaka time", () => {
-    expect(savedFactsMatch(visit, ["Rahim", "2026-11-03"], { visitAts: ["2026-11-02T19:00:00Z"], approvedAmounts: [] })).toBeNull();
+    expect(
+      savedFactsMatch(visit, ["Rahim", "2026-11-03"], {
+        visitAts: ["2026-11-02T19:00:00Z"],
+        approvedAmounts: [],
+      }),
+    ).toBeNull();
   });
   it("rejects a forged payment amount and accepts the approved one", () => {
-    expect(savedFactsMatch(pay, ["Rahim", "999"], { visitAts: [], approvedAmounts: [1500] })).not.toBeNull();
-    expect(savedFactsMatch(pay, ["Rahim", "1500"], { visitAts: [], approvedAmounts: [1500] })).toBeNull();
+    expect(
+      savedFactsMatch(pay, ["Rahim", "999"], { visitAts: [], approvedAmounts: [1500] }),
+    ).not.toBeNull();
+    expect(
+      savedFactsMatch(pay, ["Rahim", "1500"], { visitAts: [], approvedAmounts: [1500] }),
+    ).toBeNull();
   });
 });
 

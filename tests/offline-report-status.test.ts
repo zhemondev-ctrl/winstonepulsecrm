@@ -2,9 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 class MemStorage {
   private m = new Map<string, string>();
-  getItem(k: string) { return this.m.get(k) ?? null; }
-  setItem(k: string, v: string) { this.m.set(k, v); }
-  removeItem(k: string) { this.m.delete(k); }
+  getItem(k: string) {
+    return this.m.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.m.set(k, v);
+  }
+  removeItem(k: string) {
+    this.m.delete(k);
+  }
 }
 
 async function load() {
@@ -20,7 +26,10 @@ describe("offline call report status", () => {
 
   it("goes pending → syncing → sent, and only shows sent after the server answered", async () => {
     const q = await load();
-    q.enqueue("report_submit", "Call report (Rahim)", { clientEventId: "report-1", reportId: "r1" });
+    q.enqueue("report_submit", "Call report (Rahim)", {
+      clientEventId: "report-1",
+      reportId: "r1",
+    });
     expect(q.readQueue()[0]?.status).toBe("pending");
     let seenDuringSend: string | undefined;
     await q.flushQueue({
@@ -32,19 +41,41 @@ describe("offline call report status", () => {
     });
     expect(seenDuringSend).toBe("syncing");
     expect(q.readQueue()).toHaveLength(0);
-    expect(q.readSent()[0]).toMatchObject({ id: "report-1", outcome: "sent", label: "Call report (Rahim)" });
+    expect(q.readSent()[0]).toMatchObject({
+      id: "report-1",
+      outcome: "sent",
+      label: "Call report (Rahim)",
+    });
   });
 
   it("a failed send stays on the phone as failed and is not marked sent", async () => {
     const q = await load();
     q.enqueue("report_submit", "Call report", { clientEventId: "report-2" });
-    await q.flushQueue({ call_event: async () => undefined, report_submit: async () => { throw new Error("Failed to fetch"); } });
+    await q.flushQueue({
+      call_event: async () => undefined,
+      report_submit: async () => {
+        throw new Error("Failed to fetch");
+      },
+    });
     expect(q.readQueue()[0]).toMatchObject({ status: "failed", attempts: 1 });
     expect(q.readSent()).toHaveLength(0);
   });
 
   it("a send interrupted by closing the page shows as pending again", async () => {
-    localStorage.setItem("winstone.offline.queue.v1", JSON.stringify([{ id: "x", kind: "report_submit", createdAt: "2026-10-31T07:00:00Z", status: "syncing", attempts: 0, label: "r", payload: {} }]));
+    localStorage.setItem(
+      "winstone.offline.queue.v1",
+      JSON.stringify([
+        {
+          id: "x",
+          kind: "report_submit",
+          createdAt: "2026-10-31T07:00:00Z",
+          status: "syncing",
+          attempts: 0,
+          label: "r",
+          payload: {},
+        },
+      ]),
+    );
     const q = await load();
     expect(q.readQueue()[0]?.status).toBe("pending");
   });
@@ -55,7 +86,11 @@ describe("offline call report status", () => {
     q.enqueue("report_submit", "B", { clientEventId: "b" });
     await q.flushQueue({
       call_event: async () => undefined,
-      report_submit: async (p) => { throw new Error(p["clientEventId"] === "a" ? "Report already submitted" : "Report not found"); },
+      report_submit: async (p) => {
+        throw new Error(
+          p["clientEventId"] === "a" ? "Report already submitted" : "Report not found",
+        );
+      },
     });
     const byId = Object.fromEntries(q.readSent().map((s) => [s.id, s.outcome]));
     expect(byId).toEqual({ a: "already_on_server", b: "not_accepted" });

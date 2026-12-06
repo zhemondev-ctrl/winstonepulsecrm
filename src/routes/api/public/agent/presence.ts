@@ -65,7 +65,10 @@ export const Route = createFileRoute("/api/public/agent/presence")({
           try {
             await assertAssignedLead(agent.id, lead_id);
           } catch {
-            return json({ error: "This lead is not assigned to you", code: "lead_not_assigned" }, 403);
+            return json(
+              { error: "This lead is not assigned to you", code: "lead_not_assigned" },
+              403,
+            );
           }
         }
 

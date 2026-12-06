@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { jsonSafe } from "@/lib/device-auth.server";
+
 /**
  * POST /api/public/agent/logout
  * Header: x-device-token
@@ -18,20 +20,21 @@ function json(body: unknown, status = 200): Response {
 export const Route = createFileRoute("/api/public/agent/logout")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        const token = request.headers.get("x-device-token")?.trim();
-        if (!token || token.length < 32) return json({ ok: true, revoked: false });
-        const { hashToken } = await import("@/lib/device-auth.server");
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin
-          .from("agent_devices")
-          .update({ revoked_at: new Date().toISOString(), status: "revoked" })
-          .eq("token_hash", await hashToken(token))
-          .is("revoked_at", null)
-          .select("id");
-        if (error) return json({ error: "Sign-out could not be recorded", retryable: true }, 500);
-        return json({ ok: true, revoked: (data?.length ?? 0) > 0 });
-      },
+      POST: ({ request }) =>
+        jsonSafe(async () => {
+          const token = request.headers.get("x-device-token")?.trim();
+          if (!token || token.length < 32) return json({ ok: true, revoked: false });
+          const { jsonSafe, hashToken } = await import("@/lib/device-auth.server");
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data, error } = await supabaseAdmin
+            .from("agent_devices")
+            .update({ revoked_at: new Date().toISOString(), status: "revoked" })
+            .eq("token_hash", await hashToken(token))
+            .is("revoked_at", null)
+            .select("id");
+          if (error) return json({ error: "Sign-out could not be recorded", retryable: true }, 500);
+          return json({ ok: true, revoked: (data?.length ?? 0) > 0 });
+        }, "logout/post"),
     },
   },
 });

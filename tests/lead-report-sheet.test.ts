@@ -36,7 +36,7 @@ describe("lead report sheet rows", () => {
   });
 
   it("neutralises formula-like cell content", () => {
-    const hostile = toLeadReportLine({ ...row, leadName: "=HYPERLINK(\"http://x\")" }, "t");
+    const hostile = toLeadReportLine({ ...row, leadName: '=HYPERLINK("http://x")' }, "t");
     expect(hostile[0].startsWith("'")).toBe(true);
   });
 
@@ -58,7 +58,11 @@ describe("lead report sheet rows", () => {
   });
 
   it("appends new leads without deleting or replacing older rows", () => {
-    const updates = planScheduledLeadReportRows([toLeadReportLine(row, "old")], [{ ...row, leadId: "new-id" }], "new");
+    const updates = planScheduledLeadReportRows(
+      [toLeadReportLine(row, "old")],
+      [{ ...row, leadId: "new-id" }],
+      "new",
+    );
     expect(updates).toHaveLength(1);
     expect(updates[0]?.rowNumber).toBe(3);
     expect(updates[0]?.values[13]).toBe("new-id");
@@ -70,6 +74,8 @@ describe("lead report sheet rows", () => {
 
   it("blocks ambiguous duplicate IDs before replacing any rows", () => {
     const existing = toLeadReportLine(row, "old");
-    expect(() => planScheduledLeadReportRows([existing, existing], [row], "new")).toThrow("Duplicate lead IDs");
+    expect(() => planScheduledLeadReportRows([existing, existing], [row], "new")).toThrow(
+      "Duplicate lead IDs",
+    );
   });
 });

@@ -15,10 +15,15 @@ describe("phone sync audit fixes", () => {
   });
   it("workspace hides conflicting-owner leads", () => {
     expect(leadOwnerId({ assigned_to: "a", assigned_agent_id: "b" })).toBeNull();
-    expect(src("src/routes/api/public/agent/workspace.ts")).toContain("leadOwnerId(l) === agent.id");
+    expect(src("src/routes/api/public/agent/workspace.ts")).toContain(
+      "leadOwnerId(l) === agent.id",
+    );
   });
   it("briefing gate on phone lead capture and outcome", () => {
-    for (const f of ["lead", "outcome"]) expect(src(`src/routes/api/public/ingest/${f}.ts`)).toContain("requireAgentBriefing(caller.profile.id)");
+    for (const f of ["lead", "outcome"])
+      expect(src(`src/routes/api/public/ingest/${f}.ts`)).toContain(
+        "requireAgentBriefing(caller.profile.id)",
+      );
   });
   it("paused phones are refused and heartbeat is awaited", () => {
     const s = src("src/lib/device-auth.server.ts");
@@ -26,7 +31,9 @@ describe("phone sync audit fixes", () => {
     expect(s).not.toMatch(/void supabaseAdmin\s*\.from\("agent_devices"\)/);
   });
   it("daily cap counts either owner column", () => {
-    expect(src("drizzle/migrations/0136_daily_cap_counts_either_owner.sql")).toContain("COALESCE(NEW.assigned_to, NEW.assigned_agent_id)");
+    expect(src("drizzle/migrations/0136_daily_cap_counts_either_owner.sql")).toContain(
+      "COALESCE(NEW.assigned_to, NEW.assigned_agent_id)",
+    );
   });
   it("phone sends manual report grade but never temperature", () => {
     const s = src("android/app/src/main/java/com/winstone/connect/data/remote/WinstoneApi.kt");

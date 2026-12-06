@@ -11,11 +11,15 @@ describe("agent's own daily progress", () => {
   });
 
   it("reports nothing left once all 50 are received", () => {
-    expect(myProgress({ ...base, quota: 50, received: 50, distributionOpen: true }).stillToReceive).toBe(0);
+    expect(
+      myProgress({ ...base, quota: 50, received: 50, distributionOpen: true }).stillToReceive,
+    ).toBe(0);
   });
 
   it("promises no more leads when distribution is closed (e.g. Friday)", () => {
-    expect(myProgress({ ...base, quota: 50, received: 10, distributionOpen: false }).stillToReceive).toBe(0);
+    expect(
+      myProgress({ ...base, quota: 50, received: 10, distributionOpen: false }).stillToReceive,
+    ).toBe(0);
   });
 
   it("never invents a quota number when the server count is missing", () => {

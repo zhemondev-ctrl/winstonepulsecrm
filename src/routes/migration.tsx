@@ -23,12 +23,21 @@ import {
   type ChecklistState,
   type ChecklistStatus,
 } from "@/lib/migration-checklist";
+
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 import {
   getMigrationChecklist,
   setMigrationChecklistItem,
 } from "@/lib/migration-checklist.functions";
 
 export const Route = createFileRoute("/migration")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Migration checklist"
+      whatBn="মাইগ্রেশন চেকলিস্ট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "মাইগ্রেশন চেকলিস্ট — Winstone Pulse" },
@@ -115,8 +124,8 @@ function MigrationBoard() {
           <div className="min-w-0">
             <h2 className="text-lg font-semibold">V1 → V2 মাইগ্রেশন অগ্রগতি</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              ম্যাপিং রিপোর্ট: <code className="text-xs">docs/migration-plan-v1-to-v2-full.md</code>{" "}
-              — এই বোর্ড থেকে কোনো ডেটা সরানো হয় না, শুধু সিদ্ধান্ত ও ঝুঁকি ট্র্যাক হয়।
+              ম্যাপিং রিপোর্ট: <code className="text-xs">docs/migration-plan-v1-to-v2-full.md</code> —
+              এই বোর্ড থেকে কোনো ডেটা সরানো হয় না, শুধু সিদ্ধান্ত ও ঝুঁকি ট্র্যাক হয়।
             </p>
           </div>
           <div className="text-right">
@@ -176,7 +185,10 @@ function MigrationBoard() {
       {query.isPending ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl border border-border/50 bg-card/40" />
+            <div
+              key={i}
+              className="h-28 animate-pulse rounded-2xl border border-border/50 bg-card/40"
+            />
           ))}
         </div>
       ) : items.length === 0 ? (

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/access.server", () => ({
   resolveWorkCaller: async (token: string | null | undefined) => {
     mocks.workCalls.push(token);
-    return token == null ? mocks.session ?? { scope: "none", profile: null } : mocks.pinCaller;
+    return token == null ? (mocks.session ?? { scope: "none", profile: null }) : mocks.pinCaller;
   },
   resolveCaller: async (token: string | null | undefined) => {
     mocks.callerCalls.push(token);

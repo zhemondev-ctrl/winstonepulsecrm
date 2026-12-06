@@ -40,7 +40,8 @@ export const Route = createFileRoute("/api/public/agent/recorder")({
             .select("agent_id, storage_path")
             .eq("id", play)
             .maybeSingle();
-          if (!row || row.agent_id !== agentId || !row.storage_path) return json({ error: "Not found" }, 404);
+          if (!row || row.agent_id !== agentId || !row.storage_path)
+            return json({ error: "Not found" }, 404);
           const { data: signed, error } = await supabaseAdmin.storage
             .from("call-audio")
             .createSignedUrl(row.storage_path, 2 * 60);
@@ -50,7 +51,9 @@ export const Route = createFileRoute("/api/public/agent/recorder")({
 
         const { data, error } = await supabaseAdmin
           .from("recorder_insights")
-          .select("id, duration_seconds, title, transcript, summary, takeaways, action_items, status, error_message, created_at")
+          .select(
+            "id, duration_seconds, title, transcript, summary, takeaways, action_items, status, error_message, created_at",
+          )
           .eq("agent_id", agentId)
           .eq("source", "voice")
           .order("created_at", { ascending: false })
@@ -85,10 +88,18 @@ export const Route = createFileRoute("/api/public/agent/recorder")({
           const bytes = Uint8Array.from(atob(parsed.data.audio_base64), (ch) => ch.charCodeAt(0));
           const { storeVoiceNote } = await import("@/lib/recorder.server");
           return json(
-            await storeVoiceNote(caller.profile.id, bytes, parsed.data.mime_type, parsed.data.duration_seconds),
+            await storeVoiceNote(
+              caller.profile.id,
+              bytes,
+              parsed.data.mime_type,
+              parsed.data.duration_seconds,
+            ),
           );
         } catch (e) {
-          return json({ error: e instanceof Error ? e.message : "Could not save the voice note" }, 400);
+          return json(
+            { error: e instanceof Error ? e.message : "Could not save the voice note" },
+            400,
+          );
         }
       },
     },

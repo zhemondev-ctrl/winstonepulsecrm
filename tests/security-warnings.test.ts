@@ -9,7 +9,22 @@ describe("security warning fixes", () => {
   it("pitch CSV neutralises formula-leading cells", () => {
     const csv = pitchHistoryCsv(
       { filters: {}, scope: "s", generatedAt: new Date("2026-10-01T00:00:00Z"), total: 1 },
-      [{ id: "p1", created_at: "2026-10-01T00:00:00Z", lead_id: "L1", lead_name: "=HYPERLINK(1)", agent: null, objection_code: "x", template_id: null, action: "a", project: null, final_text: "@cmd", generated_text: null, fact_ids: [] }],
+      [
+        {
+          id: "p1",
+          created_at: "2026-10-01T00:00:00Z",
+          lead_id: "L1",
+          lead_name: "=HYPERLINK(1)",
+          agent: null,
+          objection_code: "x",
+          template_id: null,
+          action: "a",
+          project: null,
+          final_text: "@cmd",
+          generated_text: null,
+          fact_ids: [],
+        },
+      ],
     );
     expect(csv).toContain("'=HYPERLINK(1)");
     expect(csv).toContain("'@cmd");
@@ -25,8 +40,14 @@ describe("security warning fixes", () => {
     expect(read("src/lib/sales-intel.functions.ts")).toMatch(/datetime\(\{ offset: true \}\)/);
   });
   it("unverified new reports do not count toward the score; legacy ones do", () => {
-    expect(countsTowardScore({ connection_verified: true, submitted_at: "2026-10-08T00:00:00Z" })).toBe(true);
-    expect(countsTowardScore({ connection_verified: false, submitted_at: "2026-10-08T00:00:00Z" })).toBe(false);
-    expect(countsTowardScore({ connection_verified: false, submitted_at: "2026-10-01T00:00:00Z" })).toBe(true);
+    expect(
+      countsTowardScore({ connection_verified: true, submitted_at: "2026-10-08T00:00:00Z" }),
+    ).toBe(true);
+    expect(
+      countsTowardScore({ connection_verified: false, submitted_at: "2026-10-08T00:00:00Z" }),
+    ).toBe(false);
+    expect(
+      countsTowardScore({ connection_verified: false, submitted_at: "2026-10-01T00:00:00Z" }),
+    ).toBe(true);
   });
 });

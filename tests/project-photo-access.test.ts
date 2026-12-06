@@ -68,7 +68,9 @@ describe.runIf(live && url && key)("project photos: signed-out visitor is refuse
 
 function tokenLifetime(signedUrl: string): number {
   const t = new URL(signedUrl).searchParams.get("token") ?? "";
-  const p = JSON.parse(Buffer.from(t.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+  const p = JSON.parse(
+    Buffer.from(t.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"),
+  );
   return p.exp - p.iat;
 }
 

@@ -18,17 +18,28 @@ describe("recording readiness", () => {
     expect(deviceReadiness({ ...base, mic_permission: "denied" }, now)).toBe("mic_denied");
   });
   it("blocks when consent was not given or declined", () => {
-    expect(deviceReadiness({ ...base, recording_consent: "not_asked" }, now)).toBe("consent_missing");
-    expect(deviceReadiness({ ...base, recording_consent: "declined" }, now)).toBe("consent_declined");
+    expect(deviceReadiness({ ...base, recording_consent: "not_asked" }, now)).toBe(
+      "consent_missing",
+    );
+    expect(deviceReadiness({ ...base, recording_consent: "declined" }, now)).toBe(
+      "consent_declined",
+    );
   });
   it("never assumes ready when an older app did not report", () => {
-    expect(deviceReadiness({ ...base, recording_consent: null, mic_permission: null, readiness_reported_at: null }, now)).toBe("not_reported");
+    expect(
+      deviceReadiness(
+        { ...base, recording_consent: null, mic_permission: null, readiness_reported_at: null },
+        now,
+      ),
+    ).toBe("not_reported");
   });
   it("treats a phone unseen for more than 24 hours as offline", () => {
     expect(deviceReadiness({ ...base, last_seen_at: "2026-10-31T15:00:00Z" }, now)).toBe("offline");
   });
   it("marks the phone blocked when the recorder is unavailable", () => {
-    expect(deviceReadiness({ ...base, recording_mode: "unavailable" }, now)).toBe("recorder_blocked");
+    expect(deviceReadiness({ ...base, recording_mode: "unavailable" }, now)).toBe(
+      "recorder_blocked",
+    );
   });
   it("an agent with no phone app is web only", () => {
     expect(agentReadiness([], now)).toBe("web_only");

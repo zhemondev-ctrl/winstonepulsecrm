@@ -12,8 +12,16 @@ import { SnapshotSkeleton } from "@/components/crm/SnapshotSkeleton";
 import { Button } from "@/components/ui/button";
 import { PIN_ROLE_VIEWS, type PinRoleKey } from "@/lib/pin-guide";
 import { useMyAccount } from "@/lib/session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/security")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="PIN & access"
+      whatBn="পিন ও অ্যাক্সেস"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Security History & Access — Winstone Pulse" },
@@ -25,7 +33,8 @@ export const Route = createFileRoute("/security")({
       { property: "og:title", content: "Security History & Access — Winstone Pulse" },
       {
         property: "og:description",
-        content: "Recorded security checks, code revisions and verification gaps alongside the existing access guide.",
+        content:
+          "Recorded security checks, code revisions and verification gaps alongside the existing access guide.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -58,11 +67,20 @@ function SecurityViews() {
   const { scope } = useMyAccount();
   const t = useT();
   if (scope !== "authority") return <SecurityBoard />;
-  return <Tabs defaultValue="history" className="space-y-5">
-    <TabsList><TabsTrigger value="history">{t({ en: "Scan history", bn: "স্ক্যানের ইতিহাস" })}</TabsTrigger><TabsTrigger value="access">{t({ en: "PIN & access", bn: "পিন ও অ্যাক্সেস" })}</TabsTrigger></TabsList>
-    <TabsContent value="history"><SecurityHistoryPanel /></TabsContent>
-    <TabsContent value="access"><SecurityBoard /></TabsContent>
-  </Tabs>;
+  return (
+    <Tabs defaultValue="history" className="space-y-5">
+      <TabsList>
+        <TabsTrigger value="history">{t({ en: "Scan history", bn: "স্ক্যানের ইতিহাস" })}</TabsTrigger>
+        <TabsTrigger value="access">{t({ en: "PIN & access", bn: "পিন ও অ্যাক্সেস" })}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="history">
+        <SecurityHistoryPanel />
+      </TabsContent>
+      <TabsContent value="access">
+        <SecurityBoard />
+      </TabsContent>
+    </Tabs>
+  );
 }
 
 function SecurityBoard() {
