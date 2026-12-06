@@ -170,16 +170,24 @@ export const registerMyAccount = createServerFn({ method: "POST" })
 /** Who am I? Drives the role-aware shell, nav and landing redirect. */
 export const getMyAccount = createServerFn({ method: "POST" })
   .validator((input: unknown) =>
-    z.object({ adminToken: z.string().nullable().optional(), view: z.enum(["default", "agent"]).optional() }).parse(input ?? {}),
+    z
+      .object({
+        adminToken: z.string().nullable().optional(),
+        view: z.enum(["default", "agent"]).optional(),
+      })
+      .parse(input ?? {}),
   )
   .handler(async ({ data }) => {
     const { resolveCaller, resolveWorkCaller, deckAccess } = await import("@/lib/access.server");
-    const caller = await (data.view === "agent" ? resolveWorkCaller(data.adminToken) : resolveCaller(data.adminToken));
+    const caller = await (data.view === "agent"
+      ? resolveWorkCaller(data.adminToken)
+      : resolveCaller(data.adminToken));
     return {
       scope: caller.scope,
       /** Display hint only — servers still enforce requireWrite on every mutation. */
       readOnly: caller.readOnly,
       deck: deckAccess(caller),
+      via: caller.via,
       approval: caller.approval,
       active: caller.profile?.is_active ?? null,
       signedIn: caller.userId !== null,
@@ -503,14 +511,22 @@ async function notifyAgentSecurity(profileId: string, title: string, body: strin
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: notice, error } = await supabaseAdmin
     .from("it_notices")
-    .insert({ title, body, severity: "urgent", audience_type: "accounts", author_label: "IT Security" })
+    .insert({
+      title,
+      body,
+      severity: "urgent",
+      audience_type: "accounts",
+      author_label: "IT Security",
+    })
     .select("id")
     .single();
   if (error || !notice) {
     console.error("security notice failed", error);
     return;
   }
-  await supabaseAdmin.from("it_notice_recipients").insert({ notice_id: notice.id, profile_id: profileId });
+  await supabaseAdmin
+    .from("it_notice_recipients")
+    .insert({ notice_id: notice.id, profile_id: profileId });
 }
 
 /**
@@ -537,7 +553,11 @@ export const issuePasswordResetLink = createServerFn({ method: "POST" })
     const allowed = ["https://crm.winstonebd.com", "https://winstone-crm-v01.lovable.app"];
     const origin = new URL(data.origin).origin;
     const safeOrigin =
-      allowed.includes(origin) || /^https:\/\/(winstone-pulse-crm|id-preview--990267f3-4198-4d83-ae21-7d9c802617f4)\.lovable\.app$/.test(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin)
+      allowed.includes(origin) ||
+      /^https:\/\/(winstone-pulse-crm|id-preview--990267f3-4198-4d83-ae21-7d9c802617f4)\.lovable\.app$/.test(
+        origin,
+      ) ||
+      /^http:\/\/localhost(:\d+)?$/.test(origin)
         ? origin
         : allowed[0]!;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -547,7 +567,9 @@ export const issuePasswordResetLink = createServerFn({ method: "POST" })
       .eq("id", data.profileId)
       .maybeSingle();
     if (!profile?.user_id) throw new Error("এই প্রোফাইলে সাইন-ইন অ্যাকাউন্ট নেই");
-    const { data: authUser, error: userErr } = await supabaseAdmin.auth.admin.getUserById(profile.user_id);
+    const { data: authUser, error: userErr } = await supabaseAdmin.auth.admin.getUserById(
+      profile.user_id,
+    );
     const email = authUser?.user?.email;
     if (userErr || !email) throw new Error("সাইন-ইন ইমেইল পাওয়া যায়নি");
 

@@ -13,11 +13,20 @@ export type Profile = SafeProfile;
 export type Scope = "authority" | "agent" | "none";
 
 export type Caller = {
-  /** authority = HQ / IT master PIN, coordinator = approved team leader account. */
+  /** authority = HQ / IT master PIN or an admin account; agent = approved agent. */
   scope: Scope;
   profile: Profile | null;
   userId: string | null;
-  /** Present when a signed-in account exists but is not approved yet. */
+  /**
+   * How this session was established. Kept separate from `approval` so no code
+   * can mistake "entered the master PIN" for "an approved account". A PIN session
+   * has no profile and has never been through account approval.
+   */
+  via: "pin" | "account" | "anonymous";
+  /**
+   * Approval state of a signed-in account. Always null for `via: "pin"` — a PIN
+   * is not an account, so there is nothing to approve.
+   */
   approval: "pending" | "approved" | "rejected" | null;
   /** True for HQ viewing sessions and unapproved accounts: reads only. */
   readOnly: boolean;
@@ -25,7 +34,14 @@ export type Caller = {
   label?: string;
 };
 
-const ANON: Caller = { scope: "none", profile: null, userId: null, approval: null, readOnly: true };
+const ANON: Caller = {
+  scope: "none",
+  profile: null,
+  userId: null,
+  via: "anonymous",
+  approval: null,
+  readOnly: true,
+};
 
 function isNewKey(value: string) {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
@@ -99,7 +115,10 @@ async function resolveCallerInner(adminToken?: string | null): Promise<Caller> {
       scope: "authority",
       profile: null,
       userId: null,
-      approval: "approved",
+      via: "pin",
+      // Was hardcoded "approved", which read as though a PIN had been through
+      // account approval. It had not: there is no profile behind it at all.
+      approval: null,
       // Executive HQ unlock is a viewing session: reads pass, mutations do not.
       readOnly: pinScope === "hq",
     };
@@ -119,9 +138,10 @@ async function resolveCallerInner(adminToken?: string | null): Promise<Caller> {
   const approval = (profile?.approval_status ?? "pending") as Caller["approval"];
   const approved = Boolean(profile) && approval === "approved" && Boolean(profile?.is_active);
 
-  if (!profile) return { ...ANON, userId };
+  // Signed in, but no roster profile yet: an account session, not anonymous.
+  if (!profile) return { ...ANON, userId, via: "account" };
   if (!approved) {
-    return { scope: "none", profile, userId, approval, readOnly: true };
+    return { scope: "none", profile, userId, via: "account", approval, readOnly: true };
   }
 
   const { data: adminRole, error: roleError } = await supabaseAdmin
@@ -134,6 +154,7 @@ async function resolveCallerInner(adminToken?: string | null): Promise<Caller> {
   const isAdmin = Boolean(adminRole);
 
   return {
+    via: "account",
     scope: isAdmin || identity.executiveHq ? "authority" : "agent",
     profile: {
       ...profile,
@@ -244,6 +265,7 @@ async function requireMorningFeedback(caller: Caller) {
     caller.scope === "none" ||
     caller.profile?.role !== "agent" ||
     !caller.profile.is_active ||
+    caller.via !== "account" ||
     caller.approval !== "approved"
   )
     return;
