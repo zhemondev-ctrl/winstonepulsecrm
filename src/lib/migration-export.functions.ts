@@ -106,8 +106,13 @@ export const getExportCounts = createServerFn({ method: "POST" })
 export const exportTableChunk = createServerFn({ method: "POST" })
   .inputValidator(
     (input: { adminToken?: string | null; table: string; afterCursor?: string | null }) => {
-      if (!(EXPORT_TABLES as readonly string[]).includes(input.table)) throw new Error("Unknown table");
-      return input as { adminToken?: string | null; table: ExportTable; afterCursor?: string | null };
+      if (!(EXPORT_TABLES as readonly string[]).includes(input.table))
+        throw new Error("Unknown table");
+      return input as {
+        adminToken?: string | null;
+        table: ExportTable;
+        afterCursor?: string | null;
+      };
     },
   )
   // Explicit return type: the chunk shape is otherwise inferred through the caller

@@ -24,7 +24,10 @@ export const Route = createFileRoute("/migration-export")({
       { title: "Migration Export Center — Winstone Pulse" },
       { name: "description", content: "Read-only CRM1 → CRM2 data export bundle for IT." },
       { property: "og:title", content: "Migration Export Center — Winstone Pulse" },
-      { property: "og:description", content: "Read-only migration bundle with manifest and checksums." },
+      {
+        property: "og:description",
+        content: "Read-only migration bundle with manifest and checksums.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -115,7 +118,13 @@ function ExportCenter() {
           });
           afterCursor = res.nextAfterCursor;
         } while (afterCursor);
-        manifest.push({ table, status: "ok", source_count: c[table], exported_rows: total, chunks });
+        manifest.push({
+          table,
+          status: "ok",
+          source_count: c[table],
+          exported_rows: total,
+          chunks,
+        });
         setDone((d) => d + 1);
       }
       files["manifest.json"] = strToU8(
@@ -166,8 +175,14 @@ function ExportCenter() {
       </section>
       <section className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-5">
         <dl className="grid gap-2 text-xs sm:grid-cols-2">
-          <div><dt className="text-muted-foreground">Source (CRM1)</dt><dd className="font-mono break-all">{SOURCE_PROJECT_ID}</dd></div>
-          <div><dt className="text-muted-foreground">Target (CRM2)</dt><dd className="font-mono break-all">{TARGET_PROJECT_ID}</dd></div>
+          <div>
+            <dt className="text-muted-foreground">Source (CRM1)</dt>
+            <dd className="font-mono break-all">{SOURCE_PROJECT_ID}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Target (CRM2)</dt>
+            <dd className="font-mono break-all">{TARGET_PROJECT_ID}</dd>
+          </div>
         </dl>
         <Button className="mt-4" onClick={run} disabled={running}>
           <Download className="mr-2 size-4" />

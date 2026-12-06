@@ -6,7 +6,9 @@ const read = (p: string) => readFileSync(p, "utf8");
 describe("final hardening", () => {
   it("dashboard snapshot has no latest-N caps on calls/messages/events", () => {
     const s = read("src/lib/crm.functions.ts");
-    expect(s).not.toMatch(/call_recordings"\)\s*\.select\("\*"\)\s*\.order\("created_at", \{ ascending: false \}\)\s*\.limit/);
+    expect(s).not.toMatch(
+      /call_recordings"\)\s*\.select\("\*"\)\s*\.order\("created_at", \{ ascending: false \}\)\s*\.limit/,
+    );
     expect(s).not.toMatch(/\.limit\(500\)/);
     expect((s.match(/pageAll\(/g) ?? []).length).toBeGreaterThanOrEqual(6);
   });
@@ -34,7 +36,12 @@ describe("call start ownership", () => {
 import { existsSync } from "node:fs";
 describe("handover documents", () => {
   it("canonical PDFs exist in the project", () => {
-    for (const f of ["public/winstone-system-manual.pdf", "public/winstone-client-handover.pdf", "public/winstone-audit-report.pdf"]) expect(existsSync(f)).toBe(true);
+    for (const f of [
+      "public/winstone-system-manual.pdf",
+      "public/winstone-client-handover.pdf",
+      "public/winstone-audit-report.pdf",
+    ])
+      expect(existsSync(f)).toBe(true);
   });
 });
 
