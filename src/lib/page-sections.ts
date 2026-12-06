@@ -23,7 +23,7 @@ export const PAGE_SECTIONS = {
     { key: "queue", label: "সহজ কার্ড", en: "Simple cards" },
     { key: "calls", label: "কল রেকর্ড", en: "Call records" },
     { key: "whatsapp", label: "হোয়াটসঅ্যাপ", en: "WhatsApp" },
-    { key: "messenger", label: "মেসেঞ্জার", en: "Messenger" },
+    { key: "messenger", label: "মেসেঞ্জার (ডেমো)", en: "Messenger (demo)" },
     { key: "calendar", label: "পররমোর তারিখ", en: "Next dates" },
     { key: "outlook", label: "আজকের অবস্থা", en: "Today's status" },
     { key: "reports", label: "আমার রিপোর্ট", en: "My reports" },
@@ -42,7 +42,11 @@ export const PAGE_SECTIONS = {
     { key: "health", label: "সিস্টেমের অবস্থা", en: "System check" },
     { key: "leads", label: "লিডের তালিকো", en: "Lead list" },
     { key: "calls", label: "কল ও রেকর্ডিং", en: "Calls & recordings" },
-    { key: "knowledge", label: "জানার ভান্ডার (ওয়েবসাইট ও ড্রাইভ)", en: "Knowledge (Website & Drive)" },
+    {
+      key: "knowledge",
+      label: "জানার ভান্ডার (ওয়েবসাইট ও ড্রাইভ)",
+      en: "Knowledge (Website & Drive)",
+    },
     { key: "notices", label: "নোটিশ ও সাপোর্ট", en: "Notices & support" },
     { key: "access", label: "অ্যাকোউন্ট ও অ্যাক্সেস", en: "Accounts & access" },
     { key: "releases", label: "অ্যাপ ও সংস্করণ", en: "Apps & versions" },
@@ -56,17 +60,34 @@ export type SectionKey<R extends SectionRoute> = (typeof PAGE_SECTIONS)[R][numbe
 
 export const sectionSearch = (
   s: Record<string, unknown>,
-): { s?: string; lead?: string; from?: string; to?: string; approval?: string; view?: "tracker" } => ({
-  ...(typeof s["from"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["from"]) ? { from: s["from"] } : {}),
+): {
+  s?: string;
+  lead?: string;
+  from?: string;
+  to?: string;
+  approval?: string;
+  view?: "tracker";
+} => ({
+  ...(typeof s["from"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["from"])
+    ? { from: s["from"] }
+    : {}),
   ...(typeof s["to"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["to"]) ? { to: s["to"] } : {}),
   ...(typeof s["s"] === "string" ? { s: s["s"] } : {}),
-  ...(typeof s["lead"] === "string" && /^[0-9a-f-]{36}$/i.test(s["lead"]) ? { lead: s["lead"] } : {}),
-  ...(typeof s["approval"] === "string" && /^[0-9a-f-]{36}$/i.test(s["approval"]) ? { approval: s["approval"] } : {}),
+  ...(typeof s["lead"] === "string" && /^[0-9a-f-]{36}$/i.test(s["lead"])
+    ? { lead: s["lead"] }
+    : {}),
+  ...(typeof s["approval"] === "string" && /^[0-9a-f-]{36}$/i.test(s["approval"])
+    ? { approval: s["approval"] }
+    : {}),
   ...(s["view"] === "tracker" ? { view: "tracker" as const } : {}),
 });
 
-export function useSection<R extends SectionRoute>(route: R): [SectionKey<R>, (k: SectionKey<R>) => void] {
-  const raw = useRouterState({ select: (st) => String((st.location.search as Record<string, unknown>)["s"] ?? "") });
+export function useSection<R extends SectionRoute>(
+  route: R,
+): [SectionKey<R>, (k: SectionKey<R>) => void] {
+  const raw = useRouterState({
+    select: (st) => String((st.location.search as Record<string, unknown>)["s"] ?? ""),
+  });
   const list = PAGE_SECTIONS[route] as readonly { key: string }[];
   const current = (list.find((x) => x.key === raw)?.key ?? list[0]!.key) as SectionKey<R>;
   const navigate = useNavigate();
