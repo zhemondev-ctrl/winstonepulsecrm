@@ -16,7 +16,7 @@ const Input = z
  * display names, never lead identities, phone numbers or notes.
  */
 export const conversationOutcomes = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Input.parse(i))
+  .validator((i: unknown) => Input.parse(i))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

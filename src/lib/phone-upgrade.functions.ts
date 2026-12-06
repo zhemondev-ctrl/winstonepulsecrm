@@ -6,12 +6,12 @@ import { PHONE_UPGRADE_PREPARATION, assertPhoneUpgradeReady } from "@/lib/phone-
 
 /** An ordinary user cannot manufacture a bill/unlock through browser state. */
 export const requestPhoneUpgradeBill = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({}).strict().parse(input))
+  .validator((input: unknown) => z.object({}).strict().parse(input))
   .handler(async () => ({ issued: false as const, phase: PHONE_UPGRADE_PREPARATION.phase }));
 
 /** Same verified Google identity AND protected Architect session as /tech. */
 export const approvePhoneUpgrade = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ session: z.string().min(10).max(512) }).strict().parse(input))
+  .validator((input: unknown) => z.object({ session: z.string().min(10).max(512) }).strict().parse(input))
   .handler(async ({ data }) => {
     const m = await import("@/lib/maintenance.server");
     const who = await m.architectFromRequest();

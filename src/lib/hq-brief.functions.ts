@@ -6,7 +6,7 @@ import { z } from "zod";
  * updates, so this surface never carries technical status.
  */
 export const executiveBrief = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -23,7 +23,7 @@ export const executiveBrief = createServerFn({ method: "POST" })
  * names, phones or call summaries. Runs only when HQ presses the button.
  */
 export const claudeHqBriefing = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {

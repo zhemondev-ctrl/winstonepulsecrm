@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
-    const builder = { inputValidator: () => builder, handler: (fn: unknown) => fn };
+    const builder = { validator: () => builder, handler: (fn: unknown) => fn };
     return builder;
   },
 }));

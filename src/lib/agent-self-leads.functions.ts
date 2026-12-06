@@ -8,7 +8,7 @@ const input = z.object({ adminToken: z.string().nullable().optional(), from: day
 
 /** Read-only: every lead an agent added themselves, plus today's company-task progress. */
 export const readAgentSelfLeads = createServerFn({ method: "POST" })
-  .inputValidator((value: unknown) => input.parse(value))
+  .validator((value: unknown) => input.parse(value))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("./access.server");
     const caller = await resolveCaller(data.adminToken);

@@ -42,7 +42,7 @@ export function dhakaDayStart(now = Date.now()): string {
 const Link = z.string().trim().url().max(500).refine((u) => /^https:\/\//.test(u), "https লিংক দিন");
 
 export const getSocialSetup = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.parse(i))
+  .validator((i: unknown) => Base.parse(i))
   .handler(async ({ data }) => {
     const { caller, db } = await ctx(data.adminToken);
     if (caller.scope === "none") return { pages: [], templates: [] };
@@ -55,7 +55,7 @@ export const getSocialSetup = createServerFn({ method: "POST" })
   });
 
 export const listMySocial = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.parse(i))
+  .validator((i: unknown) => Base.parse(i))
   .handler(async ({ data }) => {
     const { caller, db } = await ctx(data.adminToken);
     if (caller.scope !== "agent" || !caller.profile) return { rows: [], today: { replies: 0, leads: 0, entries: 0 } };
@@ -80,7 +80,7 @@ const Activity = Base.extend({
 });
 
 export const logSocialActivity = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Activity.parse(i))
+  .validator((i: unknown) => Activity.parse(i))
   .handler(async ({ data }) => {
     const { db, agentId } = await agentCtx(data.adminToken);
     await requireActivePage(db, data.pageId);
@@ -93,7 +93,7 @@ export const logSocialActivity = createServerFn({ method: "POST" })
   });
 
 export const voidSocialActivity = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({ id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => Base.extend({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
     const { db, agentId } = await agentCtx(data.adminToken);
     const { data: row } = await db.from("social_activity_logs").select("agent_id, voided_at").eq("id", data.id).maybeSingle();
@@ -119,7 +119,7 @@ export const SOCIAL_LEAD_SOURCE: Record<SocialKind, string> = {
 
 /** Buyer shared a number: create (or match) the lead — always unassigned, LeadHub routes it. */
 export const convertSocialToLead = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     Activity.extend({ name: z.string().trim().min(1).max(120), phone: z.string().trim().min(6).max(40) }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -159,7 +159,7 @@ export function summariseSocial(
 }
 
 export const socialReport = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({ range: z.enum(["today", "month"]).default("today") }).parse(i))
+  .validator((i: unknown) => Base.extend({ range: z.enum(["today", "month"]).default("today") }).parse(i))
   .handler(async ({ data }) => {
     const { db } = await authorityCtx(data.adminToken);
     let since = dhakaDayStart();
@@ -191,7 +191,7 @@ export type SocialLeadEvent = { at: string; label: string; from: string | null; 
 
 /** HQ/IT: filtered social work log (agent + Dhaka date range) with source page/group and real lead outcomes. */
 export const socialLog = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({
+  .validator((i: unknown) => Base.extend({
     agentId: z.string().uuid().nullable().optional(),
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -263,7 +263,7 @@ export function socialLogCsv(rows: SocialLogRow[]): string {
 }
 
 export const saveSocialPage = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({
+  .validator((i: unknown) => Base.extend({
     id: z.string().uuid().nullable().optional(), name: z.string().trim().min(1).max(120),
     kind: z.enum(["page", "group"]), url: Link.nullable().optional().or(z.literal("").transform(() => null)), active: z.boolean().default(true),
   }).parse(i))
@@ -300,7 +300,7 @@ export const saveSocialPage = createServerFn({ method: "POST" })
   });
 
 export const saveSocialTemplate = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({
+  .validator((i: unknown) => Base.extend({
     id: z.string().uuid().nullable().optional(), title: z.string().trim().min(1).max(120),
     body: z.string().trim().min(1).max(2000), active: z.boolean().default(true),
   }).parse(i))
@@ -319,7 +319,7 @@ export type SocialPageAuditRow = {
 
 /** HQ/IT: who changed a page/group's name, link or active state, and when (append-only audit_logs). */
 export const socialPageAudit = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.parse(i))
+  .validator((i: unknown) => Base.parse(i))
   .handler(async ({ data }): Promise<SocialPageAuditRow[]> => {
     const { db } = await authorityCtx(data.adminToken);
     const { data: rows, error } = await db.from("audit_logs")
@@ -343,7 +343,7 @@ export type SocialPageSummary = {
 
 /** HQ/IT: per page/group — work logged, leads made, site visits, bookings and conversion (real rows only). */
 export const socialPageSummary = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({
+  .validator((i: unknown) => Base.extend({
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   }).parse(i))
   .handler(async ({ data }): Promise<SocialPageSummary[]> => {
@@ -387,7 +387,7 @@ export type SocialPageDaily = { pageId: string; name: string; points: SocialPage
 
 /** HQ/IT: per page/group, per Dhaka date — leads made and conversion (booked ÷ leads) for trend charts. */
 export const socialPageDaily = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({
+  .validator((i: unknown) => Base.extend({
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   }).parse(i))
   .handler(async ({ data }): Promise<SocialPageDaily[]> => {

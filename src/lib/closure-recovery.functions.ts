@@ -11,7 +11,7 @@ const input = z.object({ adminToken: z.string().nullable().optional(), from: day
  * verified call attempts. Nothing is reopened, reassigned or saved.
  */
 export const readClosureRecoveryQueue = createServerFn({ method: "POST" })
-  .inputValidator((value: unknown) => input.parse(value))
+  .validator((value: unknown) => input.parse(value))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("./access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

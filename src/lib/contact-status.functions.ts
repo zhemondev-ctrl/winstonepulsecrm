@@ -6,7 +6,7 @@ import { z } from "zod";
 import { resolveCaller } from "@/lib/access.server";
 
 export const leadContactStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: object) => z.object({ leadId: z.string().uuid() }).parse(data))
+  .validator((data: object) => z.object({ leadId: z.string().uuid() }).parse(data))
   .handler(async ({ data }) => {
     const caller = await resolveCaller(null);
     if (!caller.profile || (caller.scope !== "agent" && caller.scope !== "authority")) throw new Error("লগইন প্রয়োজন");

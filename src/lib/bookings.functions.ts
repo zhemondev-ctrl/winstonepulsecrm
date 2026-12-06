@@ -11,7 +11,7 @@ export const BOOKING_STATUSES = ["booked", "completed", "cancelled"] as const;
 const Token = z.string().nullable().optional();
 
 export const listBookings = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken).catch(() => null);
@@ -47,7 +47,7 @@ export const listBookings = createServerFn({ method: "POST" })
   });
 
 export const createBooking = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({
         adminToken: Token,
@@ -107,7 +107,7 @@ export const createBooking = createServerFn({ method: "POST" })
   });
 
 export const setBookingStatus = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({ adminToken: Token, id: z.string().uuid(), status: z.enum(BOOKING_STATUSES) })
       .parse(i),
@@ -138,7 +138,7 @@ export const setBookingStatus = createServerFn({ method: "POST" })
 
 /** Set the area on a canonical lead. Agents only for their own leads. */
 export const setLeadArea = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({
         adminToken: Token,
@@ -164,7 +164,7 @@ export const setLeadArea = createServerFn({ method: "POST" })
 
 /** Read-only: pitch events (lead + day) for the pitch → booking funnel. Scope-filtered. */
 export const listPitchLeads = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken).catch(() => null);
@@ -190,7 +190,7 @@ export const listPitchLeads = createServerFn({ method: "POST" })
  * event on approval). Decisions are final and audited.
  */
 export const listBookingReviews = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken ?? null));
@@ -240,7 +240,7 @@ export const listBookingReviews = createServerFn({ method: "POST" })
   });
 
 export const reviewBooking = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({
         adminToken: Token,
@@ -290,7 +290,7 @@ export const reviewBooking = createServerFn({ method: "POST" })
  * display names only — no customer names, phones, amounts or notes.
  */
 export const bookingPipeline = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken ?? null));

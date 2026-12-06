@@ -3,7 +3,7 @@ import { z } from "zod";
 const Base = z.object({ adminToken: z.string().nullable().optional() });
 
 export const inventorySheetStatus = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.parse(i ?? {}))
+  .validator((i: unknown) => Base.parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const caller = await siCaller(data.adminToken);
@@ -12,7 +12,7 @@ export const inventorySheetStatus = createServerFn({ method: "POST" })
   });
 
 export const saveInventorySheetSource = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.extend({ link: z.string().max(400), tab: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} _.-]+$/u) }).parse(i))
+  .validator((i: unknown) => Base.extend({ link: z.string().max(400), tab: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} _.-]+$/u) }).parse(i))
   .handler(async ({ data }) => {
     const { siCaller, requireAdminWriter } = await import("@/lib/sales-intel.server");
     const caller = await siCaller(data.adminToken);
@@ -26,7 +26,7 @@ export const saveInventorySheetSource = createServerFn({ method: "POST" })
   });
 
 export const refreshInventorySheet = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Base.parse(i ?? {}))
+  .validator((i: unknown) => Base.parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller, requireAdminWriter } = await import("@/lib/sales-intel.server");
     const caller = await siCaller(data.adminToken);

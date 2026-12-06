@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /** HQ/IT (authority) read-only: one Dhaka day's call-log match counts per agent and team. */
 export const getCallLogMatchSummary = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: z.string().nullable().optional(),
       day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),

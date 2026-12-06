@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /** Authority-only system notices for the IT Console and Executive HQ. */
 export const getSystemNotices = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}),
   )
   .handler(async ({ data }) => {

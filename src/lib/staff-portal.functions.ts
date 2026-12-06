@@ -39,7 +39,7 @@ export type PortalScore = {
  * assigned leads. Requires the HQ/IT authority PIN; never writes anything.
  */
 export const staffPortal = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ adminToken: z.string().nullable().optional(), agentId: z.string().uuid().nullable().optional() })
       .parse(input),

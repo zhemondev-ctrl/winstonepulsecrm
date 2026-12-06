@@ -19,7 +19,7 @@ const SIGN_IN_FAILED = "সাইন ইন ব্যর্থ — আইডি 
  * returned to an unauthenticated browser. Returns session tokens only.
  */
 export const signInWithIdentifier = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         identifier: z.string().trim().min(3).max(160),
@@ -89,7 +89,7 @@ export const signInWithIdentifier = createServerFn({ method: "POST" })
  */
 export const registerMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         name: z.string().trim().min(2).max(80),
@@ -169,7 +169,7 @@ export const registerMyAccount = createServerFn({ method: "POST" })
 
 /** Who am I? Drives the role-aware shell, nav and landing redirect. */
 export const getMyAccount = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional(), view: z.enum(["default", "agent"]).optional() }).parse(input ?? {}),
   )
   .handler(async ({ data }) => {
@@ -203,7 +203,7 @@ export const getMyAccount = createServerFn({ method: "POST" })
 /** Agents keep their own profile up to date (name, phone, avatar colour). */
 export const updateMyProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         name: z.string().trim().min(2).max(80),
@@ -224,7 +224,7 @@ export const updateMyProfile = createServerFn({ method: "POST" })
 
 /** Pending sign-ups, for the IT Console / HQ approval list. */
 export const listAccountRequests = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string() }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string() }).parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken));
@@ -242,7 +242,7 @@ export const listAccountRequests = createServerFn({ method: "POST" })
 
 /** Approve as agent or reject. Coordinator accounts are retired. */
 export const decideAccount = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string(),
@@ -306,7 +306,7 @@ function fallbackEmail(employeeId: string | null, phone: string | null) {
 
 /** Staff roster for the IT Console table: name, Agent ID, phone, live status. */
 export const listStaffAccounts = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -344,7 +344,7 @@ export const listStaffAccounts = createServerFn({ method: "POST" })
  * number or Agent ID plus this password.
  */
 export const createStaffAccount = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),
@@ -425,7 +425,7 @@ export const createStaffAccount = createServerFn({ method: "POST" })
 
 /** Edit name / Agent ID / phone / password, or deactivate a desk account. */
 export const updateStaffAccount = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),
@@ -520,7 +520,7 @@ async function notifyAgentSecurity(profileId: string, title: string, body: strin
  * flagged so the agent must set a new password before using the desk.
  */
 export const issuePasswordResetLink = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),

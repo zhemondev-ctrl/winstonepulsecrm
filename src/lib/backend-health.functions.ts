@@ -36,7 +36,7 @@ async function timed(
  * authentication and storage connectivity without touching any setting or row.
  */
 export const backendHealth = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }): Promise<BackendHealth> => {

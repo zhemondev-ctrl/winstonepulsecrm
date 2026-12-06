@@ -25,7 +25,7 @@ async function pageAll<T>(fetchPage: (a: number, b: number) => PromiseLike<{ dat
 const REPORT_COLUMNS = "id, lead_id, agent_id, category, customer_response, next_action, requirement, submitted_at, created_at, connected, recording_id, status, connection_verified, duration_source, duration_seconds, channel";
 
 export const getCommandCenterFeed = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input ?? {}))
+  .validator((input: unknown) => Input.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

@@ -8,7 +8,7 @@ import { z } from "zod";
  */
 
 export const driveKnowledge = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -23,7 +23,7 @@ export const driveKnowledge = createServerFn({ method: "POST" })
   });
 
 export const refreshDriveKnowledge = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),
@@ -58,7 +58,7 @@ const SUMMARY_PROMPT = `তুমি Winstone Pulse-এর অনুমোদি
 
 /** HQ/IT-only: one indexed Drive document summarized from its stored extract. */
 export const summarizeDriveDoc = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),

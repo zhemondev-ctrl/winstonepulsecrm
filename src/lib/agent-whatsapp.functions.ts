@@ -41,7 +41,7 @@ export const getMyWhatsAppAlerts = createServerFn({ method: "POST" }).handler(as
 });
 
 export const setMyWhatsAppAlerts = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ number: z.string().max(20).optional(), optedIn: z.boolean() }).strict().parse(input))
+  .validator((input: unknown) => z.object({ number: z.string().max(20).optional(), optedIn: z.boolean() }).strict().parse(input))
   .handler(async ({ data }) => {
     const me = await agentCaller();
     const { normalizeAgentWhatsApp } = await import("@/lib/agent-whatsapp");
@@ -98,7 +98,7 @@ async function requireFullIt(token: string | null) {
 
 /** IT overview: master switch, Meta template review state and aggregate alert counts (no numbers, no names). */
 export const getAgentWhatsAppAdmin = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenInput.parse(input))
+  .validator((input: unknown) => tokenInput.parse(input))
   .handler(async ({ data }) => {
     await requireFullIt(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -121,7 +121,7 @@ export const getAgentWhatsAppAdmin = createServerFn({ method: "POST" })
   });
 
 export const setAgentWhatsAppEnabled = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenInput.extend({ enabled: z.boolean() }).strict().parse(input))
+  .validator((input: unknown) => tokenInput.extend({ enabled: z.boolean() }).strict().parse(input))
   .handler(async ({ data }) => {
     await requireFullIt(data.adminToken);
     const { setAlertsEnabled } = await import("@/lib/agent-whatsapp.server");
@@ -132,7 +132,7 @@ export const setAgentWhatsAppEnabled = createServerFn({ method: "POST" })
   });
 
 export const setAgentWhatsAppHqNumber = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenInput.extend({ number: z.string().max(20).nullable() }).strict().parse(input))
+  .validator((input: unknown) => tokenInput.extend({ number: z.string().max(20).nullable() }).strict().parse(input))
   .handler(async ({ data }) => {
     await requireFullIt(data.adminToken);
     const { setHqNumber } = await import("@/lib/agent-whatsapp.server");

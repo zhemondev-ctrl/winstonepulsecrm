@@ -54,7 +54,7 @@ function hms(total: number) {
 }
 
 export const dayCallExport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -178,7 +178,7 @@ const RecentInput = z.object({
  * with no stored audio report their real recording state instead of a link.
  */
 export const recentSyncedCalls = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => RecentInput.parse(input))
+  .validator((input: unknown) => RecentInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

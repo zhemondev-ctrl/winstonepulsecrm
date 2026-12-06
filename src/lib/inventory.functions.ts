@@ -9,7 +9,7 @@ import { z } from "zod";
 const Base = z.object({ adminToken: z.string().nullable().optional() });
 
 export const listInventory = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ includeInactive: z.boolean().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -29,7 +29,7 @@ export const listInventory = createServerFn({ method: "POST" })
   });
 
 export const saveInventory = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       id: z.string().uuid().nullable().optional(),
       label: z.string().trim().min(2).max(60).optional(),

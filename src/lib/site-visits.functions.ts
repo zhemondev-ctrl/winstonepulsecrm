@@ -20,7 +20,7 @@ async function assertAgentEntered(db: Awaited<typeof import("@/integrations/supa
 }
 
 export const listSiteVisits = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     // Signed-out / no-scope viewers simply see no visits instead of a crash.
@@ -39,7 +39,7 @@ export const listSiteVisits = createServerFn({ method: "POST" })
   });
 
 export const createSiteVisit = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token,
       leadId: z.string().uuid(),
@@ -69,7 +69,7 @@ export const createSiteVisit = createServerFn({ method: "POST" })
   });
 
 export const setSiteVisitStatus = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({ adminToken: Token, id: z.string().uuid(), status: z.enum(SITE_VISIT_STATUSES) }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -91,7 +91,7 @@ export const setSiteVisitStatus = createServerFn({ method: "POST" })
  * most once (event id stored on the row). No customer phone number is sent.
  */
 export const addSiteVisitToTeamCalendar = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token, id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ adminToken: Token, id: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken);

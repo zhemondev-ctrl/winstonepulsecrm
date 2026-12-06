@@ -20,7 +20,7 @@ async function hqWriter(adminToken: string | null | undefined) {
 }
 
 export const listAgentTargets = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken));
@@ -35,7 +35,7 @@ export const listAgentTargets = createServerFn({ method: "POST" })
 
 /** Appends a new target row (history is immutable); applies from today's next hand-out. */
 export const setAgentTarget = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => SetTargetInput.parse(input))
+  .validator((input: unknown) => SetTargetInput.parse(input))
   .handler(async ({ data }) => {
     await hqWriter(data.adminToken);
     const { activeAgents, dhakaToday } = await import("@/lib/lead-pool.server");

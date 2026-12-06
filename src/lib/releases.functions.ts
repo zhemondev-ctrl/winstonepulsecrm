@@ -21,7 +21,7 @@ function decodeBase64(input: string): Uint8Array {
 }
 
 export const listAppReleases = createServerFn({ method: "GET" })
-  .inputValidator((input: { adminToken?: string | null }) => input)
+  .validator((input: { adminToken?: string | null }) => input)
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken);
@@ -56,7 +56,7 @@ export const listAppReleases = createServerFn({ method: "GET" })
   });
 
 export const publishAppRelease = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (input: {
       adminToken?: string | null;
       versionCode: number;

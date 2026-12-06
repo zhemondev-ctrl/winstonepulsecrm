@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 
 export const leadFollowUpHistory = createServerFn({ method: 'POST' })
-  .inputValidator((input: unknown) => z.object({ leadId: z.string().uuid(), adminToken: z.string().nullable().optional() }).parse(input))
+  .validator((input: unknown) => z.object({ leadId: z.string().uuid(), adminToken: z.string().nullable().optional() }).parse(input))
   .handler(async ({ data }) => {
     const caller = await (await import('@/lib/access.server')).resolveCaller(data.adminToken ?? null);
     if (caller.scope === 'none') throw new Error('Sign in required');

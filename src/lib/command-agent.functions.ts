@@ -32,7 +32,7 @@ const AskInput = z.object({
 });
 
 export const askCommandAgent = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => AskInput.parse(input))
+  .validator((input: unknown) => AskInput.parse(input))
   .handler(async ({ data }): Promise<CommandAnswer> => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -79,7 +79,7 @@ function num(
 }
 
 export const runCommandAgentAction = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => RunInput.parse(input))
+  .validator((input: unknown) => RunInput.parse(input))
   .handler(async ({ data }): Promise<{ ok: boolean; message: string }> => {
     const { resolveCaller, requireAuthority, requireDispatch, requireWrite } =
       await import("@/lib/access.server");

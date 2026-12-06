@@ -24,7 +24,7 @@ async function callerOf(adminToken: string | null) {
 
 /** Move a lead into a working day. The lead itself stays where it always was. */
 export const setLeadWorkDate = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ leadId: z.string().uuid(), workDate: DATE }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -70,7 +70,7 @@ export const setLeadWorkDate = createServerFn({ method: "POST" })
 
 /** Everything one year holds, for the IT council's own storage. */
 export const yearArchiveExport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ year: z.number().int().min(2020).max(2100) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -118,7 +118,7 @@ export const yearArchiveExport = createServerFn({ method: "POST" })
 
 /** The archive record itself: where the year was stored, and by whom. */
 export const recordYearArchive = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       year: z.number().int().min(2020).max(2100),
       storageLocation: z.string().trim().min(3, "কোথায় সংরক্ষণ করলেন লিখুন"),
@@ -163,7 +163,7 @@ export const recordYearArchive = createServerFn({ method: "POST" })
 
 /** Which years the council has already put into its own storage. */
 export const listYearArchives = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input))
+  .validator((input: unknown) => Base.parse(input))
   .handler(async ({ data }) => {
     const caller = await callerOf(data.adminToken ?? null);
     if (caller.scope === "agent") throw new Error("এই কাজটি শুধু আইটি কনসোলের");
@@ -184,7 +184,7 @@ export const listYearArchives = createServerFn({ method: "POST" })
  * "very short", never dropped, because attempt count is part of the day's work.
  */
 export const myDayPerformance = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ day: DATE }).parse(input))
+  .validator((input: unknown) => Base.extend({ day: DATE }).parse(input))
   .handler(async ({ data }) => {
     // Read-only panel: an expired or unapproved session gets "no data" (shown
     // as —) instead of an error that blanks the whole desk.

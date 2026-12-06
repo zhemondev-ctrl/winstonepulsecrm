@@ -8,7 +8,7 @@ import { z } from "zod";
  */
 
 export const askWebsite = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),
@@ -38,7 +38,7 @@ export const askWebsite = createServerFn({ method: "POST" })
   });
 
 export const websiteKnowledge = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -53,7 +53,7 @@ export const websiteKnowledge = createServerFn({ method: "POST" })
   });
 
 export const refreshWebsiteKnowledge = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),

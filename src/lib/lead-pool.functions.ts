@@ -65,7 +65,7 @@ export type HeadLeadResult =
  * own queue. Duplicate protection and phone normalisation are server-side.
  */
 export const addHeadLead = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => HeadLeadInput.parse(input))
+  .validator((input: unknown) => HeadLeadInput.parse(input))
   .handler(async ({ data }): Promise<HeadLeadResult> => {
     const caller = await deckReader(data.adminToken);
     const { intakeLead, InvalidLeadPhoneError } = await import("@/lib/lead-intake.server");
@@ -137,7 +137,7 @@ const SearchInput = z.object({
 
 /** Lead search across the deck: reference, serial, phone or name, plus filters. */
 export const searchDeckLeads = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => SearchInput.parse(input))
+  .validator((input: unknown) => SearchInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await deckReader(data.adminToken);
     const scope = data.scope;
@@ -188,7 +188,7 @@ export const searchDeckLeads = createServerFn({ method: "GET" })
 
 /** What is in the database right now, and what each agent already holds. */
 export const leadPoolStatus = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -284,7 +284,7 @@ const DistributeInput = z.object({
 
 /** Hands the same number of database leads to every active agent. */
 export const distributeLeadPool = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => DistributeInput.parse(input))
+  .validator((input: unknown) => DistributeInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await dispatcher(data.adminToken);
 
@@ -306,7 +306,7 @@ export const distributeLeadPool = createServerFn({ method: "POST" })
 
 /** Changes only the daily automatic amount, without handing leads out now. */
 export const setDailyLeadPlan = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({ perAgent: z.number().int().min(1).max(MAX_DAILY_LEADS_PER_AGENT) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -328,7 +328,7 @@ const ExtraInput = z.object({
  * Coordinator Deck. The person's default daily quota is not changed.
  */
 export const grantExtraLeadPool = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ExtraInput.parse(input))
+  .validator((input: unknown) => ExtraInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await dispatcher(data.adminToken);
     const { grantExtraLeads } = await import("@/lib/lead-pool.server");
@@ -343,7 +343,7 @@ export const grantExtraLeadPool = createServerFn({ method: "POST" })
 
 /** Base quota vs extra leads for today, per agent. */
 export const quotaOverview = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const { activeAgents, dailyPlan, extraGrantsToday, dhakaToday, agentDailyTargets } = await import(
@@ -393,7 +393,7 @@ const BD_MOBILE = /^(?:\+?88)?01[3-9]\d{8}$/;
  * Agents are refused server-side.
  */
 export const listLeadStore = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => StoreInput.parse(input))
+  .validator((input: unknown) => StoreInput.parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const assignment = data.assignment;
@@ -471,7 +471,7 @@ export const listLeadStore = createServerFn({ method: "GET" })
 
 /** Coordinator Deck dashboard numbers — live counts, never demo values. */
 export const deckKpis = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -531,7 +531,7 @@ const ManualAssignInput = z.object({
  * (assigned_to IS NULL guard) so a lead can never reach two agents.
  */
 export const assignSelectedLeads = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ManualAssignInput.parse(input))
+  .validator((input: unknown) => ManualAssignInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await dispatcher(data.adminToken);
     const { assertDistributionDay } = await import("@/lib/business-day");
@@ -586,7 +586,7 @@ export const assignSelectedLeads = createServerFn({ method: "POST" })
 
 /** Import batch history for the Coordinator Deck. */
 export const importHistory = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -615,7 +615,7 @@ export const importHistory = createServerFn({ method: "GET" })
  * if it ran now. Nothing is assigned, parked or saved.
  */
 export const previewDailyDistribution = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.extend({ target: z.enum(["auto", "today", "next", "date"]).default("auto"), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).parse(input))
+  .validator((input: unknown) => TokenInput.extend({ target: z.enum(["auto", "today", "next", "date"]).default("auto"), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -707,7 +707,7 @@ export const previewDailyDistribution = createServerFn({ method: "POST" })
 
 /** LeadHub, read-only: who actually received leads from the morning run on a saved Dhaka day. */
 export const readHandoutResults = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.extend({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input))
+  .validator((input: unknown) => TokenInput.extend({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -749,7 +749,7 @@ export const readHandoutResults = createServerFn({ method: "POST" })
 
 /** LeadHub, read-only: hand-out counts per Dhaka day and agent over a range (max 62 days). */
 export const readHandoutHistory = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.extend({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
+  .validator((input: unknown) => TokenInput.extend({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
     .refine((v) => v.from <= v.to, "Start date must be on or before end date")
     .refine((v) => Date.parse(v.to) - Date.parse(v.from) < 62 * 864e5, "Choose at most 62 days").parse(input))
   .handler(async ({ data }) => {
@@ -777,7 +777,7 @@ export const readHandoutHistory = createServerFn({ method: "POST" })
 
 /** LeadHub, read-only: how often the dry run was opened, by chosen date, weekday and blocked state. */
 export const readDryRunUsage = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.extend({ days: z.number().int().min(1).max(90).default(30) }).parse(input))
+  .validator((input: unknown) => TokenInput.extend({ days: z.number().int().min(1).max(90).default(30) }).parse(input))
   .handler(async ({ data }) => {
     await deckReader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /** Executive HQ "ask anything" — returns an insight plus a chart spec. */
 export const askHq = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),

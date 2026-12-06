@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ fail: false }));
 vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => ({ inputValidator: () => ({ handler: (fn: any) => fn }) }),
+  createServerFn: () => ({ validator: () => ({ handler: (fn: any) => fn }) }),
 }));
 vi.mock("@/lib/admin-gate.server", () => ({ requireAdminToken: () => {} }));
 vi.mock("@/integrations/supabase/client.server", () => ({

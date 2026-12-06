@@ -32,7 +32,7 @@ const toRecord = (row: RecordRow): MetaVerificationRecord => ({
 
 /** Staff read of the evidence log; newest first, bounded. */
 export const listMetaVerification = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -58,7 +58,7 @@ export const listMetaVerification = createServerFn({ method: "POST" })
  * validated so no access token can be stored as evidence. Append-only.
  */
 export const recordMetaVerification = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       track: z.enum(TRACK_IDS),
       outcome: z.enum(["verified", "failed"]),

@@ -4,7 +4,7 @@ const state = vi.hoisted(() => ({ scope: "authority" as string, readOnly: true, 
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     const chain = {
-      inputValidator: (_v: unknown) => chain,
+      validator: (_v: unknown) => chain,
       handler: (fn: (i: unknown) => unknown) => fn,
     };
     return chain;

@@ -4,7 +4,7 @@ import { PhoneTestReportSchema, failedCount } from "@/lib/phone-test-report";
 
 /** Saves an agent's APK pass/fail report. Touches only phone_test_reports — never leads, calls or scores. */
 export const submitPhoneTestReport = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => PhoneTestReportSchema.parse(i))
+  .validator((i: unknown) => PhoneTestReportSchema.parse(i))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const me = await resolveCaller(null);
@@ -32,7 +32,7 @@ export const getMyPhoneTestReports = createServerFn({ method: "GET" }).handler(a
 
 /** IT inbox: reports agents chose to send to IT. Full IT PIN only. */
 export const getItPhoneTestReports = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: z.string().min(1).max(4000) }).parse(i))
+  .validator((i: unknown) => z.object({ adminToken: z.string().min(1).max(4000) }).parse(i))
   .handler(async ({ data }) => {
     const { adminTokenScope } = await import("@/lib/admin-gate.server");
     if (adminTokenScope(data.adminToken) !== "full") throw new Error("Full IT PIN required");

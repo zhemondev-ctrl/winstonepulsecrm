@@ -12,7 +12,7 @@ export const getAgentFeedbackStatus = createServerFn({ method: "GET" }).handler(
   return { required: await feedbackRequired(me.id), expiresAt: FEEDBACK_END };
 });
 export const submitAgentFeedback = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => agentFeedbackSchema.parse(input))
+  .validator((input: unknown) => agentFeedbackSchema.parse(input))
   .handler(async ({ data }) => {
     const me = await agent();
     if (!feedbackWindow()) throw new Error("আজকের মতামত জমার সময় শেষ হয়েছে — সকাল ৯:৩০ ঢাকা");

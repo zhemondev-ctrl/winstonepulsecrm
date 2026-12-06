@@ -123,7 +123,7 @@ vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (v: unknown) =
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     const chain = {
-      inputValidator: (v: (i: unknown) => unknown) => ({
+      validator: (v: (i: unknown) => unknown) => ({
         handler: (fn: (a: { data: unknown }) => unknown) => (a: { data: unknown }) =>
           fn({ data: v(a.data) }),
       }),

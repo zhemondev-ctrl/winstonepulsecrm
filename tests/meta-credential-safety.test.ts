@@ -3,7 +3,7 @@ const guard = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/admin-gate.server", () => ({ requireAdminToken: guard }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({
-    inputValidator: (validate: (input: unknown) => unknown) => ({
+    validator: (validate: (input: unknown) => unknown) => ({
       handler: (handler: (input: { data: unknown }) => unknown) => (data: unknown) =>
         handler({ data: validate(data) }),
     }),

@@ -11,7 +11,7 @@ async function agent(adminToken?: string | null) {
 }
 
 export const getMyBriefingStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -29,7 +29,7 @@ export const getMyBriefingStatus = createServerFn({ method: "POST" })
   });
 
 export const acknowledgeMyBriefing = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const me = await agent(data.adminToken);
     const { acknowledgeAgentBriefing } = await import("@/lib/agent-briefing.server");

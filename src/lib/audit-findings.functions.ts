@@ -23,7 +23,7 @@ async function authority(adminToken: string | null | undefined) {
 }
 
 export const getAuditRecords = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const a = await authority(data.adminToken);
     if (!a) return { allowed: false as const, persisted: [], events: [] };
@@ -39,7 +39,7 @@ export const getAuditRecords = createServerFn({ method: "POST" })
 
 /** Snapshots the current documented findings permanently (idempotent). */
 export const persistAuditFindings = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const a = await authority(data.adminToken);
     if (!a) throw new Error("শুধু HQ/IT ফাইন্ডিং স্থায়ী করতে পারে");
@@ -58,7 +58,7 @@ export const persistAuditFindings = createServerFn({ method: "POST" })
   });
 
 export const addRemediationEvent = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token,
       itemNo: z.string().min(1).max(10),

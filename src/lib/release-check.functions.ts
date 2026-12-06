@@ -31,7 +31,7 @@ async function readStored(): Promise<Stored | null> {
 
 /** Last stored live verification. The "published version" is only what the live site actually shows. */
 export const getReleaseStatus = createServerFn({ method: "GET" })
-  .inputValidator((i: unknown) => TokenInput.parse(i))
+  .validator((i: unknown) => TokenInput.parse(i))
   .handler(async ({ data }) => {
     await guard(data.adminToken);
     const { MANUAL_VERSION } = await import("@/lib/system-manual");
@@ -40,7 +40,7 @@ export const getReleaseStatus = createServerFn({ method: "GET" })
 
 /** Fetch live /manual, check markers, store result. Never marks deployed unless all markers pass. */
 export const runLiveReleaseCheck = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => TokenInput.parse(i))
+  .validator((i: unknown) => TokenInput.parse(i))
   .handler(async ({ data }) => {
     await guard(data.adminToken);
     const { MANUAL_VERSION } = await import("@/lib/system-manual");

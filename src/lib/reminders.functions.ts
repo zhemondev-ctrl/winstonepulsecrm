@@ -15,7 +15,7 @@ async function agentOf(adminToken: string | null) {
 }
 
 export const myReminders = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input))
+  .validator((input: unknown) => Base.parse(input))
   .handler(async ({ data }) => {
     // A signed-out or pending visitor simply has no reminders; the bell stays quiet.
     const { resolveCaller } = await import("@/lib/access.server");
@@ -27,7 +27,7 @@ export const myReminders = createServerFn({ method: "POST" })
 
 /** Stores this browser's Firebase token so reminders arrive with the tab closed. */
 export const registerReminderDevice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ token: z.string().min(20).max(500), label: z.string().max(80).nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {

@@ -63,7 +63,7 @@ async function activeAgentNames() {
 
 /** Reads a doc/xlsx/pdf/image/text upload and returns a decorated summary grouped by agent name. */
 export const summarizeDocument = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => DocSummaryInput.parse(input))
+  .validator((input: unknown) => DocSummaryInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

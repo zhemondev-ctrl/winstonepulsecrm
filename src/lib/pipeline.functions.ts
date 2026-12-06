@@ -72,7 +72,7 @@ const PIPELINE_FILTERS = [
 ] as const;
 
 export const recordingPipeline = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Input.extend({
       filter: z.enum(PIPELINE_FILTERS).default("all"),
       days: z.number().int().min(1).max(30).default(7),
@@ -322,7 +322,7 @@ export const recordingPipeline = createServerFn({ method: "POST" })
  *  - Transcription/AI returns "completed" without re-billing a finished row.
  */
 export const retryPipelineItem = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Input.extend({
       recordingId: z.string().uuid(),
       step: z.enum(["drive", "analysis"]),
@@ -381,7 +381,7 @@ export const retryPipelineItem = createServerFn({ method: "POST" })
 
 /** Restore a missing file on the original recording, never create a new call/report. */
 export const recoverRecordingAudio = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.extend({ recordingId: z.string().uuid(), audioBase64: z.string().min(1).max(33_554_440), extension: z.string().max(8) }).parse(input))
+  .validator((input: unknown) => Input.extend({ recordingId: z.string().uuid(), audioBase64: z.string().min(1).max(33_554_440), extension: z.string().max(8) }).parse(input))
   .handler(async ({ data }) => {
     const caller = await requireSupervisor(data.adminToken ?? null, true);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -411,7 +411,7 @@ export const recoverRecordingAudio = createServerFn({ method: "POST" })
  * DRIVE_VERIFICATION_FAILED.
  */
 export const verifyDriveBackups = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Input.extend({ limit: z.number().int().min(1).max(100).default(25) }).parse(input),
   )
   .handler(async ({ data }) => {

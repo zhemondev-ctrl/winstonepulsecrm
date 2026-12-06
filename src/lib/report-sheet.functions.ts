@@ -12,7 +12,7 @@ async function requireSupervisor(adminToken: string | null) {
 }
 
 export const reportSheet = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Input.extend({ limit: z.number().int().min(10).max(500).default(200) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -37,7 +37,7 @@ export const reportSheet = createServerFn({ method: "POST" })
   });
 
 export const pushReportSheet = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const caller = await requireSupervisor(data.adminToken ?? null);
     const { syncReportsToSheet } = await import("@/lib/report-sheet.server");

@@ -17,7 +17,7 @@ async function logAccess(action: string, detail: Record<string, unknown>) {
 }
 
 export const listCrmBackups = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.parse(i))
+  .validator((i: unknown) => Token.parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const m = await import("@/lib/crm-backup.server");
@@ -25,7 +25,7 @@ export const listCrmBackups = createServerFn({ method: "POST" })
   });
 
 export const runCrmBackupNow = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.parse(i))
+  .validator((i: unknown) => Token.parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const m = await import("@/lib/crm-backup.server");
@@ -35,7 +35,7 @@ export const runCrmBackupNow = createServerFn({ method: "POST" })
   });
 
 export const downloadCrmBackup = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.extend({ date: DateStr }).parse(i))
+  .validator((i: unknown) => Token.extend({ date: DateStr }).parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const m = await import("@/lib/crm-backup.server");
@@ -45,7 +45,7 @@ export const downloadCrmBackup = createServerFn({ method: "POST" })
   });
 
 export const diffCrmRecord = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.extend({ date: DateStr, table: Table, id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => Token.extend({ date: DateStr, table: Table, id: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const m = await import("@/lib/crm-backup.server");
@@ -53,7 +53,7 @@ export const diffCrmRecord = createServerFn({ method: "POST" })
   });
 
 export const restoreCrmRecord = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     Token.extend({ date: DateStr, table: Table, id: z.string().uuid(), fields: z.array(z.string().max(64)).min(1).max(40) }).parse(i))
   .handler(async ({ data }) => {
     const c = await authority(data.adminToken);
@@ -75,7 +75,7 @@ const AuditQuery = Token.extend({
 
 /** Authority sees everything; a signed-in staff member sees only changes they made. */
 export const listRecordAudit = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => AuditQuery.parse(i))
+  .validator((i: unknown) => AuditQuery.parse(i))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const c = await resolveCaller(data.adminToken ?? null);

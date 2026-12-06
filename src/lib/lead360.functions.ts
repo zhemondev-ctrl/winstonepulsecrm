@@ -161,14 +161,14 @@ async function runLead360Search(data: z.infer<typeof SearchInput>) {
 }
 
 export const searchLead360 = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => SearchInput.parse(i))
+  .validator((i: unknown) => SearchInput.parse(i))
   .handler(async ({ data }) => runLead360Search(data));
 
 const FILTER_LABELS: Record<string, string> = { q: "Search", agentId: "Agent", source: "Source", followUpStatus: "Follow-up", from: "From", to: "To", requirement: "Requirement", reason: "Reason", eventKind: "Event type" };
 
 /** Server-built CSV + print-ready HTML of every HQ-filtered result, with filters and generated-at stamp. */
 export const exportLead360Search = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => SearchInput.parse(i))
+  .validator((i: unknown) => SearchInput.parse(i))
   .handler(async ({ data }) => {
     const rows: import("@/lib/lead360-export").ExportRow[] = [];
     for (let c: number | null = 0; c !== null; ) {
@@ -193,7 +193,7 @@ export const exportLead360Search = createServerFn({ method: "POST" })
   });
 
 export const getLead360 = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({ adminToken: z.string().nullable().optional(), leadId: z.string().uuid() }).parse(i),
   )
   .handler(async ({ data }) => {

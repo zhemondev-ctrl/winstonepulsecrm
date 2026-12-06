@@ -131,7 +131,7 @@ async function runAiTurn(conversationId: string, customerName: string | null) {
 }
 
 export const startSupportConversation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         name: z.string().trim().max(120).optional(),
@@ -175,7 +175,7 @@ export const startSupportConversation = createServerFn({ method: "POST" })
   });
 
 export const getSupportThread = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenInput.parse(input))
+  .validator((input: unknown) => tokenInput.parse(input))
   .handler(async ({ data }) => {
     const { conversationByToken } = await import("@/lib/support.server");
     const conversation = await conversationByToken(data.token);
@@ -189,7 +189,7 @@ export const getSupportThread = createServerFn({ method: "POST" })
   });
 
 export const sendSupportMessage = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     tokenInput
       .extend({
         body: z.string().trim().min(1).max(4000),
@@ -300,7 +300,7 @@ async function replyWithinBudget(
 }
 
 export const requestHumanSupport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenInput.parse(input))
+  .validator((input: unknown) => tokenInput.parse(input))
   .handler(async ({ data }) => {
     const { conversationByToken, escalateConversation, listMessages } = await import(
       "@/lib/support.server"
@@ -320,7 +320,7 @@ export const requestHumanSupport = createServerFn({ method: "POST" })
   });
 
 export const submitSupportCsat = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     tokenInput
       .extend({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(600).optional() })
       .parse(input),
@@ -344,7 +344,7 @@ export const submitSupportCsat = createServerFn({ method: "POST" })
 
 /** Signed download links for attachments on a thread the token owns. */
 export const getSupportAttachmentUrl = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     tokenInput.extend({ path: z.string().min(3).max(400) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -381,7 +381,7 @@ const ALLOWED_ATTACHMENT_TYPES: Record<string, (b: Buffer) => boolean> = {
 };
 
 export const uploadSupportAttachment = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     tokenInput
       .extend({
         name: z.string().trim().min(1).max(180),
@@ -435,7 +435,7 @@ export const listPublishedArticles = createServerFn({ method: "GET" }).handler(a
 });
 
 export const getPublishedArticle = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ slug: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ slug: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Public read only: anonymous callers never write. view_count is no

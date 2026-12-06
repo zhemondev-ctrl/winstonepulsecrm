@@ -13,7 +13,7 @@ async function itCaller(token: string | null | undefined, write: boolean) {
 
 /** Last 7 days of failed Android sign-ins and lockouts (never passwords). */
 export const getLoginFailures = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => tokenSchema.parse(i ?? {}))
+  .validator((i: unknown) => tokenSchema.parse(i ?? {}))
   .handler(async ({ data }) => {
     await itCaller(data.adminToken, false);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -48,7 +48,7 @@ export const getLoginFailures = createServerFn({ method: "POST" })
   });
 
 export const saveMonthlySummary = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     tokenSchema.extend({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional() }).parse(i ?? {}),
   )
   .handler(async ({ data }) => {

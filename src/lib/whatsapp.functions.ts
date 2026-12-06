@@ -20,7 +20,7 @@ const HandoffInput = z.object({
  * NOT a delivery claim: the message travels through the agent's own WhatsApp.
  */
 export const logWhatsappHandoff = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => HandoffInput.parse(input))
+  .validator((input: unknown) => HandoffInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -56,7 +56,7 @@ export const logWhatsappHandoff = createServerFn({ method: "POST" })
  * is not configured.
  */
 export const sendWhatsappMessage = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => WhatsappTemplateInput.parse(input))
+  .validator((input: unknown) => WhatsappTemplateInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller, requireWrite } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);

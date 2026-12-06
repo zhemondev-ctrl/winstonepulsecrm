@@ -56,7 +56,7 @@ function stripFence(text: string): string {
 
 /** Reads a CSV/doc/image/PDF upload into reviewable lead rows. */
 export const parseLeadFile = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ParseInput.parse(input))
+  .validator((input: unknown) => ParseInput.parse(input))
   .handler(async ({ data }) => {
     const { collectionActor, readCollection } = await import("./lead-collection.server");
     const agent = await collectionActor(true);
@@ -166,7 +166,7 @@ const ImportInput = z.object({
 
 /** Saves reviewed rows unassigned with a verified collector receipt. */
 export const importMyLeads = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ImportInput.parse(input))
+  .validator((input: unknown) => ImportInput.parse(input))
   .handler(async ({ data }) => {
     const { collectionActor, submitCollection } = await import("./lead-collection.server");
     const { CollectedLeadInput } = await import("./lead-collection");

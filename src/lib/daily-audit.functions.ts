@@ -9,7 +9,7 @@ const Input = z.object({ adminToken: z.string().nullable().optional(), day: z.st
  * review. Nothing is written — no reviews are created from this page.
  */
 export const getDailyAgentAudit = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Input.parse(v))
+  .validator((v: unknown) => Input.parse(v))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

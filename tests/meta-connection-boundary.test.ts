@@ -5,7 +5,7 @@ vi.mock("@/lib/admin-gate.server", () => ({ requireAdminToken: guard }));
 vi.mock("@/lib/meta-connection-test.server", () => ({ testMetaConnection: testConnection }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({
-    inputValidator: (validate: (input: unknown) => unknown) => ({
+    validator: (validate: (input: unknown) => unknown) => ({
       handler: (handler: (input: { data: unknown }) => unknown) => (data: unknown) =>
         handler({ data: validate(data) }),
     }),

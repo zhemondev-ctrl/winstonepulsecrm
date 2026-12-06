@@ -10,7 +10,7 @@ const lead = "22222222-2222-4222-8222-222222222222";
 const other = "33333333-3333-4333-8333-333333333333";
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
-    const b = { inputValidator: () => b, handler: (fn: unknown) => fn };
+    const b = { validator: () => b, handler: (fn: unknown) => fn };
     return b;
   },
 }));

@@ -31,7 +31,7 @@ async function buildInsight(transcript: string): Promise<RecorderInsight> {
 }
 
 export const listRecorderHistory = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.parse(input ?? {}))
+  .validator((input: unknown) => Token.parse(input ?? {}))
   .handler(async ({ data }) => {
     const me = await workCaller(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -99,7 +99,7 @@ export const listRecorderHistory = createServerFn({ method: "POST" })
   });
 
 export const saveVoiceNote = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Token.extend({
       audioBase64: z.string().min(64).max(20_000_000),
       mimeType: z.string().max(60),
@@ -120,7 +120,7 @@ export const saveVoiceNote = createServerFn({ method: "POST" })
   });
 
 export const retryVoiceNoteFn = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.extend({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Token.extend({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const me = await workCaller(data.adminToken);
     const { requireWrite } = await import("@/lib/access.server");
@@ -133,7 +133,7 @@ export const retryVoiceNoteFn = createServerFn({ method: "POST" })
   });
 
 export const buildCallInsight = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.extend({ recordingId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Token.extend({ recordingId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const me = await workCaller(data.adminToken);
     const { requireWrite } = await import("@/lib/access.server");
@@ -170,7 +170,7 @@ export const buildCallInsight = createServerFn({ method: "POST" })
   });
 
 export const getRecorderPlayback = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.extend({ id: z.string().uuid(), kind: z.enum(["call", "voice"]) }).parse(input))
+  .validator((input: unknown) => Token.extend({ id: z.string().uuid(), kind: z.enum(["call", "voice"]) }).parse(input))
   .handler(async ({ data }) => {
     const me = await workCaller(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

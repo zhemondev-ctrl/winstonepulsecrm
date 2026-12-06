@@ -12,7 +12,7 @@ const Input = z.object({
  * for their own briefing. A client-supplied id is never proof of identity.
  */
 export const getCoachBriefing = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.token ?? null);

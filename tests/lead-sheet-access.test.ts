@@ -3,7 +3,7 @@ const s = vi.hoisted(() => ({ allowed: true, reads: 0 }));
 const APPROVED = "approved_report_workbook_123456";
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
-    const chain = { inputValidator: () => chain, handler: (fn: unknown) => fn };
+    const chain = { validator: () => chain, handler: (fn: unknown) => fn };
     return chain;
   },
 }));

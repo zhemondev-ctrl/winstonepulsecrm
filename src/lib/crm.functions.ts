@@ -49,7 +49,7 @@ async function pageAll(build: (from: number, to: number) => PromiseLike<{ data: 
  * decides when nobody is signed in.
  */
 export const getCrmSnapshot = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => SnapshotScope.parse(input ?? {}))
+  .validator((input: unknown) => SnapshotScope.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveSnapshotCaller } = await import("@/lib/crm-snapshot-scope.server");
@@ -136,7 +136,7 @@ export const getCrmSnapshot = createServerFn({ method: "POST" })
 
 /** Verifies the master PIN and returns an opaque token the browser keeps locally. */
 export const unlockAdmin = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         pin: z.string().min(1).max(32),
@@ -152,7 +152,7 @@ export const unlockAdmin = createServerFn({ method: "POST" })
 
 /** Lets the browser confirm a stored token is still valid (e.g. after a secret rotation). */
 export const checkAdminToken = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ token: z.string() }).parse(input))
+  .validator((input: unknown) => z.object({ token: z.string() }).parse(input))
   .handler(async ({ data }) => {
     const { adminTokenValid } = await import("@/lib/admin-gate.server");
     return { valid: adminTokenValid(data.token) };
@@ -165,7 +165,7 @@ const AudioInput = z.object({
 
 /** Short-lived playback link for a stored call recording. */
 export const getAudioUrl = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => AudioInput.parse(input))
+  .validator((input: unknown) => AudioInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -211,7 +211,7 @@ export const getAudioUrl = createServerFn({ method: "POST" })
 
 /** Splits every unassigned lead evenly across the active agents. Coordinator or PIN. */
 export const autoDistributeLeads = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: OptionalToken }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: OptionalToken }).parse(input))
   .handler(async () => {
     // Retired: LeadHub Nexus is the only assignment path.
     throw new Error("এই পথ বন্ধ — লিড বণ্টন শুধু LeadHub Nexus থেকে হয়");
@@ -228,7 +228,7 @@ const ImportRow = z.object({
 
 /** Bulk-inserts leads from a CSV (parsed in the browser). Skips numbers already in the pipeline. */
 export const importLeads = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: OptionalToken,
@@ -374,7 +374,7 @@ const ManualCallInput = z.object({
 
 /** Manual log: upload a recording by hand and run the AI analysis on it. */
 export const uploadCallRecording = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ManualCallInput.parse(input))
+  .validator((input: unknown) => ManualCallInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireDispatch, requireWrite } = await import("@/lib/access.server");
     const mutator = await resolveCaller(data.adminToken ?? null);
@@ -398,7 +398,7 @@ const ManualMessageInput = z.object({
 
 /** Manual log: record a WhatsApp message against a lead. */
 export const logWhatsappMessage = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ManualMessageInput.parse(input))
+  .validator((input: unknown) => ManualMessageInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireDispatch, requireWrite } = await import("@/lib/access.server");
     const mutator = await resolveCaller(data.adminToken ?? null);
@@ -420,7 +420,7 @@ const ReanalyzeInput = z.object({ adminToken: AdminToken, recordingId: z.string(
 
 /** Re-runs transcription and AI analysis for one recording. Admin PIN required. */
 export const reanalyzeRecording = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ReanalyzeInput.parse(input))
+  .validator((input: unknown) => ReanalyzeInput.parse(input))
   .handler(async ({ data }) => {
     const { requireAdminToken } = await import("@/lib/admin-gate.server");
     requireAdminToken(data.adminToken);
@@ -444,7 +444,7 @@ const AssignInput = z.object({
 
 /** Coordinator dispatcher: push a batch of pending leads under one agent. */
 export const assignLeadsToAgent = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => AssignInput.parse(input))
+  .validator((input: unknown) => AssignInput.parse(input))
   .handler(async () => {
     // Retired: LeadHub Nexus is the only assignment path.
     throw new Error("এই পথ বন্ধ — লিড বণ্টন শুধু LeadHub Nexus থেকে হয়");

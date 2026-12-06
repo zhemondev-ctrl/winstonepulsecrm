@@ -6,7 +6,7 @@ const TokenInput = z.object({ adminToken: z.string().nullable().optional() });
 
 /** Agent: own accountability state for today (evaluates yesterday lazily). */
 export const myAccountability = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -31,7 +31,7 @@ export const myAccountability = createServerFn({ method: "POST" })
 
 /** HQ + IT: review queue. Both may read; nobody else. */
 export const listAccountabilityReviews = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({ days: z.number().int().min(1).max(90).optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -63,7 +63,7 @@ export const listAccountabilityReviews = createServerFn({ method: "POST" })
 
 /** Verified HQ or full IT PIN: review and next-day unlock, never lead assignment. */
 export const reviewAccountability = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({
       id: z.string().uuid(),
       action: z.enum(["approve", "hold", "note"]),
@@ -121,7 +121,7 @@ export const reviewAccountability = createServerFn({ method: "POST" })
 
 /** HQ or full IT PIN: approve waiting reviews through the same audited path. */
 export const approveAllAccountability = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.extend({ days: z.number().int().min(1).max(90).optional() }).parse(input))
+  .validator((input: unknown) => TokenInput.extend({ days: z.number().int().min(1).max(90).optional() }).parse(input))
   .handler(async ({ data }) => {
     const { adminTokenScope } = await import("@/lib/admin-gate.server");
     const by = accountabilityReviewer(adminTokenScope(data.adminToken ?? null));

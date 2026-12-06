@@ -67,7 +67,7 @@ async function requireCustomerAccess(
 }
 
 export const listSupportInbox = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput
       .extend({
         status: z.enum(["all", ...CONVERSATION_STATUSES]).default("open"),
@@ -130,7 +130,7 @@ export const listSupportInbox = createServerFn({ method: "POST" })
   });
 
 export const getSupportConversation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput.extend({ conversationId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -219,7 +219,7 @@ export const getSupportConversation = createServerFn({ method: "POST" })
   });
 
 export const sendSupportReply = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput
       .extend({
         conversationId: z.string().uuid(),
@@ -268,7 +268,7 @@ export const sendSupportReply = createServerFn({ method: "POST" })
   });
 
 export const updateSupportConversation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput
       .extend({
         conversationId: z.string().uuid(),
@@ -354,7 +354,7 @@ export const updateSupportConversation = createServerFn({ method: "POST" })
   });
 
 export const escalateSupportConversation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput
       .extend({
         conversationId: z.string().uuid(),
@@ -389,7 +389,7 @@ export const escalateSupportConversation = createServerFn({ method: "POST" })
   });
 
 export const addSupportNote = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput
       .extend({
         conversationId: z.string().uuid().optional(),
@@ -450,7 +450,7 @@ export const addSupportNote = createServerFn({ method: "POST" })
 
 /** AI summary + draft reply for the agent. Nothing is sent to the customer. */
 export const assistSupportConversation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput.extend({ conversationId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -488,7 +488,7 @@ export const assistSupportConversation = createServerFn({ method: "POST" })
   });
 
 export const listSupportTickets = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput
       .extend({
         status: z.enum(["all", ...TICKET_STATUSES]).default("open"),
@@ -535,7 +535,7 @@ export const listSupportTickets = createServerFn({ method: "POST" })
   });
 
 export const listSupportCustomers = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput.extend({ search: z.string().trim().max(120).optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -595,7 +595,7 @@ export const listSupportCustomers = createServerFn({ method: "POST" })
   });
 
 export const updateSupportCustomer = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     staffInput
       .extend({
         customerId: z.string().uuid(),

@@ -61,7 +61,7 @@ vi.mock("@/lib/maintenance.server", () => ({
 vi.mock("@/lib/agent-feedback.server", () => ({ feedbackRequired: async () => mocks.feedback }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
-    const chain = { inputValidator: () => chain, handler: (fn: unknown) => fn };
+    const chain = { validator: () => chain, handler: (fn: unknown) => fn };
     return chain;
   },
 }));

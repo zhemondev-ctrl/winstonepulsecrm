@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ scope: "agent", readOnly: true }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
-    const chain = { inputValidator: () => chain, handler: (fn: unknown) => fn };
+    const chain = { validator: () => chain, handler: (fn: unknown) => fn };
     return chain;
   },
 }));

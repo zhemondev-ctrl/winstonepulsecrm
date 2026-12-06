@@ -9,7 +9,7 @@ const MAX_BYTES = 1_500_000;
 /** A signed-in staff member uploads their own current photo (square JPEG). */
 export const uploadMyPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ dataUrl: z.string().startsWith("data:image/jpeg;base64,").max(2_200_000) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -33,7 +33,7 @@ export const uploadMyPhoto = createServerFn({ method: "POST" })
 
 /** Short-lived links for staff photos. Signed-in staff only; profile ids only. */
 export const staffPhotoUrls = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional(), profileIds: z.array(z.string().uuid()).max(300) }).parse(input),
   )
   .handler(async ({ data }) => {

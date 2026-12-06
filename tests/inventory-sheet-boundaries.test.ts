@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   audit: vi.fn(),
 }));
 vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }),
+  createServerFn: () => ({ validator: () => ({ handler: (fn: unknown) => fn }) }),
 }));
 vi.mock("@/lib/sales-intel.server", () => ({
   siCaller: mocks.caller,

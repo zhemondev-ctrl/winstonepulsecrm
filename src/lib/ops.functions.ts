@@ -20,7 +20,7 @@ async function requireSupervisor(adminToken: string | null, write = false) {
 }
 
 export const callOpsSummary = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     await requireSupervisor(data.adminToken ?? null);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -188,7 +188,7 @@ export const callOpsSummary = createServerFn({ method: "POST" })
  * revoking an already revoked device keeps the first timestamp.
  */
 export const revokeAgentDevice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.extend({ deviceId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Input.extend({ deviceId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const caller = await requireSupervisor(data.adminToken ?? null, true);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -221,7 +221,7 @@ export const revokeAgentDevice = createServerFn({ method: "POST" })
 
 /** Assign / reassign audit trail, newest first. */
 export const assignmentHistory = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Input.extend({ limit: z.number().int().min(1).max(200).default(50) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -238,7 +238,7 @@ export const assignmentHistory = createServerFn({ method: "POST" })
 
 /** Kicks the transcription / AI queue by hand from the IT Console. */
 export const runAnalysisSweep = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     await requireSupervisor(data.adminToken ?? null, true);
     const { analyzePending } = await import("@/lib/analysis-queue.server");
@@ -248,7 +248,7 @@ export const runAnalysisSweep = createServerFn({ method: "POST" })
 
 /** Acknowledges a persisted critical alert. */
 export const acknowledgeAlert = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.extend({ alertId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Input.extend({ alertId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const caller = await requireSupervisor(data.adminToken ?? null, true);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -273,7 +273,7 @@ export const acknowledgeAlert = createServerFn({ method: "POST" })
 
 /** Immutable audit history for the IT Console (newest first, paginated). */
 export const auditTrail = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Input.extend({
       search: z.string().trim().max(120).optional(),
       action: z.string().trim().max(60).optional(),

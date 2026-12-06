@@ -10,7 +10,7 @@ const s = vi.hoisted(() => ({
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     const c: Record<string, unknown> = {};
-    Object.assign(c, { inputValidator: () => c, handler: (fn: unknown) => fn });
+    Object.assign(c, { validator: () => c, handler: (fn: unknown) => fn });
     return c;
   },
 }));

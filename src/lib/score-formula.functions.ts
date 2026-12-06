@@ -14,7 +14,7 @@ async function gate(adminToken: string | null | undefined, write: boolean) {
 }
 
 export const readScoreFormula = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => token.parse(v))
+  .validator((v: unknown) => token.parse(v))
   .handler(async ({ data }) => {
     await gate(data.adminToken, false);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -26,7 +26,7 @@ export const readScoreFormula = createServerFn({ method: "POST" })
   });
 
 export const saveScoreFormula = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => token.extend({ formula: scoreFormulaSchema }).parse(v))
+  .validator((v: unknown) => token.extend({ formula: scoreFormulaSchema }).parse(v))
   .handler(async ({ data }) => {
     const caller = await gate(data.adminToken, true);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -44,7 +44,7 @@ export const saveScoreFormula = createServerFn({ method: "POST" })
 
 const dayInput = token.extend({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 export const readScoreVersions = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => token.parse(v))
+  .validator((v: unknown) => token.parse(v))
   .handler(async ({ data }) => {
     await gate(data.adminToken, false);
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
@@ -54,7 +54,7 @@ export const readScoreVersions = createServerFn({ method: "POST" })
   });
 /** Read-only daily scores for every agent on one Dhaka day, using the saved formula. */
 export const readDailyScores = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => dayInput.parse(v))
+  .validator((v: unknown) => dayInput.parse(v))
   .handler(async ({ data }) => {
     await gate(data.adminToken, false);
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");

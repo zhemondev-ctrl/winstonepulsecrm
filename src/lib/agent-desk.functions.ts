@@ -23,7 +23,7 @@ const NewLeadInput = z.object({
 
 /** Agents (and supervisors) add a lead; agents keep it in their own queue. */
 export const submitMyLead = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => NewLeadInput.parse(input))
+  .validator((input: unknown) => NewLeadInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller, requireWrite } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -48,7 +48,7 @@ const OpenLeadsInput = z.object({
 
 /** Leads nobody has taken yet — an agent may pull these into their own queue. */
 export const listOpenLeads = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => OpenLeadsInput.parse(input))
+  .validator((input: unknown) => OpenLeadsInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -74,7 +74,7 @@ export const SELF_CLAIM_RETIRED = true;
 
 /** The agent takes an untaken lead into their own account. No app needed. */
 export const claimLead = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ClaimInput.parse(input))
+  .validator((input: unknown) => ClaimInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -119,7 +119,7 @@ const MyMessageInput = z.object({
 
 /** Retired manual text path; actual phone history is ingested by device sync. */
 export const logMyWhatsappMessage = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => MyMessageInput.parse(input))
+  .validator((input: unknown) => MyMessageInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller, requireWrite } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -141,7 +141,7 @@ const TriageInput = z.object({
  * other desk action — an agent may only triage a lead assigned to them.
  */
 export const triageMyLead = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TriageInput.parse(input))
+  .validator((input: unknown) => TriageInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller, requireWrite } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -223,7 +223,7 @@ const FollowUpResolveInput = z.object({
 
 /** Resolve the task, never the lead. All transitions use the same atomic path. */
 export const resolveMyFollowUp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => FollowUpResolveInput.parse(input))
+  .validator((input: unknown) => FollowUpResolveInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);

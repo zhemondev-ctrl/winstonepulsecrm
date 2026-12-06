@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ callerScope: "authority", reads: 0 }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({
-    inputValidator: (validate: (v: unknown) => unknown) => ({
+    validator: (validate: (v: unknown) => unknown) => ({
       handler: (fn: (v: unknown) => unknown) => (args: { data: unknown }) =>
         fn({ data: validate(args.data) }),
     }),

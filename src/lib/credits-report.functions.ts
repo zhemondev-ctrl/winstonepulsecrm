@@ -50,7 +50,7 @@ function monthBounds(month: string): { start: string; end: string; label: string
 }
 
 export const getCreditsReport = createServerFn({ method: "POST" })
-  .inputValidator((input: { adminToken?: string | null; month?: string }) => input)
+  .validator((input: { adminToken?: string | null; month?: string }) => input)
   .handler(async ({ data }): Promise<CreditsReport> => {
     const { resolveCaller, requireAuthority } = await import("./access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

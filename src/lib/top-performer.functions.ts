@@ -14,7 +14,7 @@ export const topPerformerToday = createServerFn({ method: "GET" }).handler(async
 
 /** Public history is an explicit aggregate projection, never raw source records. */
 export const topPerformerOnDate = createServerFn({ method: "GET" })
-  .inputValidator((input: { date: string }) => {
+  .validator((input: { date: string }) => {
     if (!input || typeof input.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error("Invalid performance date");
     return { date: input.date };
   })

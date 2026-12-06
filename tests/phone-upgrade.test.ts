@@ -12,7 +12,7 @@ const identity = vi.hoisted(() => ({
 vi.mock("@/lib/maintenance.server", () => identity);
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({
-    inputValidator: (validate: (input: unknown) => unknown) => ({
+    validator: (validate: (input: unknown) => unknown) => ({
       handler: (handler: (input: { data: unknown }) => unknown) => (data: unknown) =>
         handler({ data: validate(data) }),
     }),

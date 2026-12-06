@@ -31,7 +31,7 @@ export const listPublishedDocs = createServerFn({ method: "GET" }).handler(async
 });
 
 export const readPublishedDoc = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ slug: z.string().min(1).max(160) }).parse(input))
+  .validator((input: unknown) => z.object({ slug: z.string().min(1).max(160) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: page, error } = await supabaseAdmin
@@ -46,7 +46,7 @@ export const readPublishedDoc = createServerFn({ method: "POST" })
 
 /** Every page, any status — IT Console only. */
 export const listAllDocs = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: Token }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: Token }).parse(input))
   .handler(async ({ data }) => {
     await requireEditor(data.adminToken ?? null);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -59,7 +59,7 @@ export const listAllDocs = createServerFn({ method: "POST" })
   });
 
 export const readDocForEdit = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: Token, slug: z.string().min(1).max(160) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -92,7 +92,7 @@ const SaveInput = z.object({
 
 /** Create or update one page; publishing stamps published_at. */
 export const saveDoc = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => SaveInput.parse(input))
+  .validator((input: unknown) => SaveInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await requireEditor(data.adminToken ?? null, true);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

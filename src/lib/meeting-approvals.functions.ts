@@ -38,7 +38,7 @@ async function addEvent(row: { request_id: string; item_id?: string | null; acti
 }
 
 export const listMeetingApprovals = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.parse(v))
+  .validator((v: unknown) => Token.parse(v))
   .handler(async ({ data }) => {
     const scope = await requireReader(data.adminToken);
     const sb = await db();
@@ -68,7 +68,7 @@ export const listMeetingApprovals = createServerFn({ method: "POST" })
   });
 
 export const getMeetingApproval = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.extend({ id: Id }).parse(v))
+  .validator((v: unknown) => Token.extend({ id: Id }).parse(v))
   .handler(async ({ data }) => {
     const scope = await requireReader(data.adminToken);
     const sb = await db();
@@ -100,7 +100,7 @@ const CreateInput = Token.extend({
 });
 
 export const createMeetingApproval = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => CreateInput.parse(v))
+  .validator((v: unknown) => CreateInput.parse(v))
   .handler(async ({ data }) => {
     await requireIt(data.adminToken);
     const sb = await db();
@@ -122,7 +122,7 @@ export const createMeetingApproval = createServerFn({ method: "POST" })
   });
 
 export const logMeetingLinkShared = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.extend({ id: Id, via: z.enum(["copy", "whatsapp"]) }).parse(v))
+  .validator((v: unknown) => Token.extend({ id: Id, via: z.enum(["copy", "whatsapp"]) }).parse(v))
   .handler(async ({ data }) => {
     await requireIt(data.adminToken);
     await addEvent({ request_id: data.id, action: "link_shared", actor: "IT Console", details: { via: data.via } });
@@ -130,7 +130,7 @@ export const logMeetingLinkShared = createServerFn({ method: "POST" })
   });
 
 export const decideMeetingItem = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     Token.extend({ itemId: Id, decision: z.enum(MEETING_DECISIONS), mdDecisionDate: z.string().optional(), comment: z.string().trim().max(2000).optional() }).parse(v),
   )
   .handler(async ({ data }) => {
@@ -153,7 +153,7 @@ export const decideMeetingItem = createServerFn({ method: "POST" })
   });
 
 export const finalizeMeetingApproval = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.extend({ id: Id, signer: z.string().trim().min(2).max(120), note: z.string().trim().max(2000).optional() }).parse(v))
+  .validator((v: unknown) => Token.extend({ id: Id, signer: z.string().trim().min(2).max(120), note: z.string().trim().max(2000).optional() }).parse(v))
   .handler(async ({ data }) => {
     await requireHq(data.adminToken);
     const sb = await db();
@@ -172,7 +172,7 @@ export const finalizeMeetingApproval = createServerFn({ method: "POST" })
   });
 
 export const withdrawMeetingApproval = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.extend({ id: Id, reason: z.string().trim().min(3).max(1000) }).parse(v))
+  .validator((v: unknown) => Token.extend({ id: Id, reason: z.string().trim().min(3).max(1000) }).parse(v))
   .handler(async ({ data }) => {
     await requireIt(data.adminToken);
     const sb = await db();
@@ -189,7 +189,7 @@ export const withdrawMeetingApproval = createServerFn({ method: "POST" })
 
 /** Every meeting decision across all meetings, with where it stands before any CRM rule change. */
 export const listMeetingDecisions = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.parse(v))
+  .validator((v: unknown) => Token.parse(v))
   .handler(async ({ data }) => {
     const scope = await requireReader(data.adminToken);
     const sb = await db();
@@ -230,7 +230,7 @@ export const listMeetingDecisions = createServerFn({ method: "POST" })
   });
 
 export const markMeetingItemImplemented = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.extend({ itemId: Id, note: z.string().trim().min(5).max(2000) }).parse(v))
+  .validator((v: unknown) => Token.extend({ itemId: Id, note: z.string().trim().min(5).max(2000) }).parse(v))
   .handler(async ({ data }) => {
     await requireIt(data.adminToken);
     const sb = await db();

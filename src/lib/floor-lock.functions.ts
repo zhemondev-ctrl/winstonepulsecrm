@@ -120,7 +120,7 @@ async function releaseDueGrants(state: FloorLockState): Promise<FloorLockState> 
 
 /** What this device must show: the blocking board, the red HQ notice, or nothing. */
 export const getFloorLock = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}),
   )
   .handler(async ({ data }) => {
@@ -166,7 +166,7 @@ export const getFloorLock = createServerFn({ method: "POST" })
 
 /** HQ board: who is locked out and who has been cleared. */
 export const floorLockAdmin = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}),
   )
   .handler(async ({ data }) => {
@@ -177,7 +177,7 @@ export const floorLockAdmin = createServerFn({ method: "POST" })
 
 /** HQ approval / revoke for a restricted employee, plus the master switch. */
 export const setFloorLock = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),

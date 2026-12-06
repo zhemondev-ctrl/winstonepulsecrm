@@ -38,7 +38,7 @@ async function clock() {
 }
 
 export const getMyContributionStatus = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Input.parse(i))
+  .validator((i: unknown) => Input.parse(i))
   .handler(async ({ data }) => {
     const profile = await me(data.adminToken);
     const c = await clock();
@@ -60,7 +60,7 @@ export const getMyContributionStatus = createServerFn({ method: "POST" })
   });
 
 export const submitMyContribution = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Input.extend({ summary: z.string().max(1500) }).parse(i))
+  .validator((i: unknown) => Input.extend({ summary: z.string().max(1500) }).parse(i))
   .handler(async ({ data }) => {
     const profile = await me(data.adminToken);
     if (!profile) throw new Error("Agent account required");
@@ -104,7 +104,7 @@ async function authority(adminToken?: string | null) {
 }
 
 export const listContributionReports = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => ListInput.parse(i))
+  .validator((i: unknown) => ListInput.parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -167,7 +167,7 @@ export const listContributionReports = createServerFn({ method: "POST" })
   });
 
 export const reviewContributionReport = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),

@@ -79,7 +79,7 @@ async function gate(adminToken: string | null | undefined) {
 export type TableChunk = { rowsJson: string; nextAfterCursor: string | null };
 
 export const getExportCounts = createServerFn({ method: "POST" })
-  .inputValidator((input: { adminToken?: string | null }) => input)
+  .validator((input: { adminToken?: string | null }) => input)
   .handler(async ({ data }) => {
     const caller = await gate(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -104,7 +104,7 @@ export const getExportCounts = createServerFn({ method: "POST" })
   });
 
 export const exportTableChunk = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (input: { adminToken?: string | null; table: string; afterCursor?: string | null }) => {
       if (!(EXPORT_TABLES as readonly string[]).includes(input.table))
         throw new Error("Unknown table");

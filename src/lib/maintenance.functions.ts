@@ -18,7 +18,7 @@ async function itCaller(adminToken: string | null | undefined) {
 
 /** Public-safe status for badges, banners and the lock screen. */
 export const getMaintenanceStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.parse(input ?? {}))
+  .validator((input: unknown) => Token.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { maintenanceAccess } = await import("@/lib/maintenance.server");
     const { adminTokenScope } = await import("@/lib/admin-gate.server");
@@ -52,7 +52,7 @@ export const getMaintenanceStatus = createServerFn({ method: "POST" })
 
 /** Agent / Executive "Payment / Unlock request": only notifies IT Console. */
 export const requestPaymentHelp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.extend({ note: z.string().trim().max(300).optional() }).parse(input))
+  .validator((input: unknown) => Token.extend({ note: z.string().trim().max(300).optional() }).parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null, { skipMaintenance: true });
@@ -79,7 +79,7 @@ export const requestPaymentHelp = createServerFn({ method: "POST" })
   });
 
 export const itMaintenance = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.parse(input))
+  .validator((input: unknown) => Token.parse(input))
   .handler(async ({ data }) => {
     await itCaller(data.adminToken);
     const { maintenanceAccess, maintenanceHistory } = await import("@/lib/maintenance.server");
@@ -89,7 +89,7 @@ export const itMaintenance = createServerFn({ method: "POST" })
 
 /** IT submits a real reference only; verification belongs to the System Architect. */
 export const submitMaintenancePayment = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Token.extend({ paymentRef: z.string().trim().min(3).max(120), note: z.string().trim().max(300).optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -100,7 +100,7 @@ export const submitMaintenancePayment = createServerFn({ method: "POST" })
 
 /** Customer (via IT Console) accepts the invoice. Not a payment; never unlocks. */
 export const approveMaintenanceInvoice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.parse(input))
+  .validator((input: unknown) => Token.parse(input))
   .handler(async ({ data }) => {
     const { label } = await itCaller(data.adminToken);
     const { approveInvoice } = await import("@/lib/maintenance.server");
@@ -108,7 +108,7 @@ export const approveMaintenanceInvoice = createServerFn({ method: "POST" })
   });
 
 export const withdrawMaintenancePayment = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.extend({ reason: z.string().trim().max(300).optional() }).parse(input))
+  .validator((input: unknown) => Token.extend({ reason: z.string().trim().max(300).optional() }).parse(input))
   .handler(async ({ data }) => {
     const { label } = await itCaller(data.adminToken);
     const { withdrawPayment } = await import("@/lib/maintenance.server");
@@ -116,7 +116,7 @@ export const withdrawMaintenancePayment = createServerFn({ method: "POST" })
   });
 
 export const setMaintenanceLockAt = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Token.extend({ lockAt: z.string().datetime() }).parse(input))
+  .validator((input: unknown) => Token.extend({ lockAt: z.string().datetime() }).parse(input))
   .handler(async ({ data }) => {
     const { label } = await itCaller(data.adminToken);
     const { setLockAt } = await import("@/lib/maintenance.server");
@@ -124,7 +124,7 @@ export const setMaintenanceLockAt = createServerFn({ method: "POST" })
   });
 
 export const requestSystemUnlock = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Token.extend({ hours: z.number().int().min(1).max(24), reason: z.string().trim().max(300).optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -147,7 +147,7 @@ export const architectIdentity = createServerFn({ method: "POST" }).handler(asyn
 
 /** Step 2: server-side credential check with rate limiting. */
 export const architectLogin = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ credential: z.string().min(1).max(200) }).parse(input))
+  .validator((input: unknown) => z.object({ credential: z.string().min(1).max(200) }).parse(input))
   .handler(async ({ data }) => {
     const m = await import("@/lib/maintenance.server");
     const who = await m.architectFromRequest();
@@ -174,7 +174,7 @@ async function architect(session: string) {
 }
 
 export const architectOverview = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ session: z.string().min(10) }).parse(input))
+  .validator((input: unknown) => z.object({ session: z.string().min(10) }).parse(input))
   .handler(async ({ data }) => {
     await architect(data.session);
     const { maintenanceAccess, maintenanceHistory } = await import("@/lib/maintenance.server");
@@ -183,7 +183,7 @@ export const architectOverview = createServerFn({ method: "POST" })
   });
 
 export const architectDecision = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         session: z.string().min(10),
@@ -208,7 +208,7 @@ export const architectDecision = createServerFn({ method: "POST" })
 
 /** Architect-only: verify or reject the submitted payment reference (audit reason required). */
 export const architectPaymentDecision = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ session: z.string().min(10), approve: z.boolean(), reason: z.string().trim().min(3).max(300) }).parse(input),
   )
   .handler(async ({ data }) => {

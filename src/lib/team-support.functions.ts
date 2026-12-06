@@ -24,7 +24,7 @@ const CreateInput = z.object({
 
 /** An agent opens a support request; it routes to the Sales Team Admin role. */
 export const submitSupportRequest = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => CreateInput.parse(input))
+  .validator((input: unknown) => CreateInput.parse(input))
   .handler(async ({ data }) => {
     const me = await caller(null);
     if (!me.profile) throw new Error("সাইন ইন করা দরকার");
@@ -45,7 +45,7 @@ export const submitSupportRequest = createServerFn({ method: "POST" })
 
 /** The signed-in agent's own requests. */
 export const mySupportRequests = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     const me = await caller(data.adminToken);
     if (!me.profile) return { tickets: [], replies: [] };
@@ -56,7 +56,7 @@ export const mySupportRequests = createServerFn({ method: "GET" })
 
 /** The Sales Team Admin inbox (also readable by IT/HQ authority and coordinators). */
 export const supportInbox = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     // The inbox polls every 15s: an expired PIN, a dropped request or a brief
     // backend hiccup must come back as a typed "unavailable", not a 500.
@@ -81,7 +81,7 @@ export const supportInbox = createServerFn({ method: "GET" })
 
 /** True when this account owns the Sales Team Admin inbox. */
 export const mySupportRole = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     const me = await caller(data.adminToken);
     const { supportAccess } = await import("@/lib/team-support-access.server");
@@ -102,7 +102,7 @@ async function requireInboxOwner(adminToken: string | null | undefined) {
 }
 
 export const setSupportTicketStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({
       ticketId: z.string().uuid(),
       status: z.enum(["open", "acknowledged", "in_progress", "resolved", "closed"]),
@@ -123,7 +123,7 @@ export const setSupportTicketStatus = createServerFn({ method: "POST" })
 
 /** Escalation / de-escalation. Re-alerts the desk owners when urgency changes. */
 export const setSupportTicketPriority = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({
       ticketId: z.string().uuid(),
       priority: z.enum(["low", "normal", "high", "critical"]),
@@ -141,7 +141,7 @@ export const setSupportTicketPriority = createServerFn({ method: "POST" })
   });
 
 export const openSupportTicket = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({ ticketId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -159,7 +159,7 @@ export const openSupportTicket = createServerFn({ method: "POST" })
   });
 
 export const replyToSupportTicket = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({
       ticketId: z.string().uuid(),
       body: z.string().trim().min(1).max(4000),
@@ -185,7 +185,7 @@ export const replyToSupportTicket = createServerFn({ method: "POST" })
 
 /** Registers this browser for support push notifications. */
 export const registerWebPushToken = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     TokenInput.extend({
       token: z.string().trim().min(20).max(400),
       label: z.string().trim().max(120).nullable().optional(),

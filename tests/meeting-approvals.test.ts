@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({
-    inputValidator: (validate: (v: unknown) => unknown) => ({
+    validator: (validate: (v: unknown) => unknown) => ({
       handler: (fn: (v: unknown) => unknown) => (args: { data: unknown }) =>
         fn({ data: validate(args.data) }),
     }),
