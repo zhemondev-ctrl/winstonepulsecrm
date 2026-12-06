@@ -385,8 +385,8 @@ function DeskPage() {
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {t({
-                    bn: "এজেন্ট ও কোঅর্ডিনেটর নিজের ইমেইল ও পাসওয়ার্ড ব্যবহার করবেন।",
-                    en: "Agents and coordinators should use their own email and password.",
+                    bn: "এজেন্টরা নিজের ইমেইল ও পাসওয়ার্ড ব্যবহার করবেন।",
+                    en: "Agents should use their own email and password.",
                   })}
                 </p>
               </div>

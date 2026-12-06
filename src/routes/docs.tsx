@@ -26,7 +26,7 @@ export const Route = createFileRoute("/docs")({
       { property: "og:title", content: "Winstone Pulse ডকুমেন্টেশন" },
       {
         property: "og:description",
-        content: "এজেন্ট, কোঅর্ডিনেটর ও এইচকিউ-এর জন্য ধাপে ধাপে নির্দেশিকা।",
+        content: "এজেন্ট, টিম লিডার ও এইচকিউ-এর জন্য ধাপে ধাপে নির্দেশিকা।",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -92,7 +92,7 @@ function InventoryPage() {
             </Button>
           </form>
         ) : list.isSuccess ? (
-          <p className="text-sm text-muted-foreground">শুধু HQ / কোঅর্ডিনেটর তালিকা বদলাতে পারেন।</p>
+          <p className="text-sm text-muted-foreground">শুধু HQ (IT Console) তালিকা বদলাতে পারেন।</p>
         ) : null}
         {list.isLoading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : null}
         {list.error ? (

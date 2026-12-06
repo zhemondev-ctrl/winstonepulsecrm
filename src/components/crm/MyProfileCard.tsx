@@ -85,7 +85,7 @@ export function MyProfileCard() {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{profile.name}</p>
             <p className="truncate text-xs text-muted-foreground">
-              {profile.role === "team_leader" ? "Coordinator" : "Sales agent"}
+              {profile.role === "team_leader" ? "Team Leader" : "Sales agent"}
               {profile.employee_id ? ` · ${profile.employee_id}` : ""}
               {profile.email ? ` · ${profile.email}` : ""}
             </p>
@@ -214,7 +214,9 @@ export function MyProfileCard() {
           </div>
           <div className="sm:col-span-2">
             <Button
-              disabled={pw0.length === 0 || pw1.length < 6 || pw1 !== pw2 || changePassword.isPending}
+              disabled={
+                pw0.length === 0 || pw1.length < 6 || pw1 !== pw2 || changePassword.isPending
+              }
               onClick={() => changePassword.mutate()}
             >
               {changePassword.isPending ? (

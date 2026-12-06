@@ -14,8 +14,8 @@ export const recordingDocSync = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
-    if (caller.scope !== "authority" && caller.scope !== "coordinator") {
-      throw new Error("শুধুমাত্র HQ বা কোঅর্ডিনেটর এই ডকুমেন্ট তৈরি করতে পারবেন");
+    if (caller.scope !== "authority") {
+      throw new Error("শুধুমাত্র HQ (IT Console) এই ডকুমেন্ট তৈরি করতে পারবেন");
     }
 
     const { syncRecordingDoc } = await import("@/lib/recording-doc.server");

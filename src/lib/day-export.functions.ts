@@ -58,8 +58,9 @@ export const dayCallExport = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
-    if (caller.scope !== "authority" && caller.scope !== "coordinator") {
-      throw new Error("শুধুমাত্র HQ বা কোঅর্ডিনেটর এই এক্সপোর্ট নিতে পারবেন");
+    if (caller.scope !== "authority") {
+      // The old message named a coordinator role that deckAccess() can never grant.
+      throw new Error("শুধুমাত্র HQ (IT Console) এই এক্সপোর্ট নিতে পারবেন");
     }
 
     const [y, m, d] = data.dateKey.split("-").map(Number);
@@ -182,8 +183,8 @@ export const recentSyncedCalls = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
-    if (caller.scope !== "authority" && caller.scope !== "coordinator") {
-      throw new Error("শুধুমাত্র HQ বা কোঅর্ডিনেটর এই তালিকা দেখতে পারবেন");
+    if (caller.scope !== "authority") {
+      throw new Error("শুধুমাত্র HQ (IT Console) এই তালিকা দেখতে পারবেন");
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

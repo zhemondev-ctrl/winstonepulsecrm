@@ -26,11 +26,7 @@ type Turn = {
 };
 
 const SUGGESTIONS: Record<Surface, string[]> = {
-  desk: [
-    "আজ আমার কী কী বাকি আছে?",
-    "কোন লিডগুলো এখনো শ্রেণিবিন্যাস হয়নি?",
-    "আজকের ফলো-আপ কখন কখন?",
-  ],
+  desk: ["আজ আমার কী কী বাকি আছে?", "কোন লিডগুলো এখনো শ্রেণিবিন্যাস হয়নি?", "আজকের ফলো-আপ কখন কখন?"],
   dispatch: [
     "অমীমাংসিত লিডগুলো এজেন্টদের মধ্যে ভাগ করে দাও",
     "কার কাছে সবচেয়ে বেশি অমীমাংসিত লিড?",
@@ -50,7 +46,9 @@ const SUGGESTIONS: Record<Surface, string[]> = {
 
 const TITLE: Record<Surface, string> = {
   desk: "Winstone AI · আমার ডেস্ক",
-  dispatch: "Winstone AI · কোঅর্ডিনেটর",
+  // Unused today: only desk, hq and system are mounted. Named "Team Leader"
+  // rather than "Coordinator" so the vocabulary matches the database role.
+  dispatch: "Winstone AI · টিম লিডার",
   hq: "Winstone AI · এক্সিকিউটিভ",
   system: "Winstone AI · আইটি কনসোল",
 };
@@ -182,8 +180,8 @@ export function CommandAgentPanel({ surface }: { surface: Surface }) {
         </Button>
         {turns.length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            সাধারণ বাংলায় লিখুন — উত্তর আসবে শুধু লাইভ তথ্য থেকে, আর করার মতো কাজ থাকলে বোতাম
-            হিসেবে দেখাবে। কোনো কাজ নিজে নিজে চলে না।
+            সাধারণ বাংলায় লিখুন — উত্তর আসবে শুধু লাইভ তথ্য থেকে, আর করার মতো কাজ থাকলে বোতাম হিসেবে
+            দেখাবে। কোনো কাজ নিজে নিজে চলে না।
           </p>
         ) : (
           <div className="max-h-[26rem] space-y-4 overflow-y-auto pr-1">

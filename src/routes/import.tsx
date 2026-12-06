@@ -51,7 +51,7 @@ function ImportPage() {
         allow={["authority", "coordinator"]}
         icon={<FileUp className="size-7" />}
         title="লিড ইমপোর্ট"
-        description="CSV ফাইল থেকে লিড যোগ করা। কোঅর্ডিনেটর একাউন্ট বা মাস্টার পিন দরকার।"
+        description="CSV ফাইল থেকে লিড যোগ করা। মাস্টার পিন দরকার।"
       >
         <ImportScreen />
       </RoleGate>
