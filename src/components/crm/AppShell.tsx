@@ -14,7 +14,6 @@ import { InstallAppButton } from "@/components/crm/InstallAppButton";
 import { AgentSelector } from "@/components/crm/AgentSelector";
 import { OfflineSyncBar } from "@/components/crm/OfflineSyncBar";
 
-
 import { Button } from "@/components/ui/button";
 import { useCrmRealtime } from "@/hooks/use-crm-realtime";
 import { setAdminToken, useAdminToken, useLeadHubToken } from "@/lib/local-session";
@@ -23,44 +22,68 @@ import { NAV_LABELS, setLang, useLang, useT } from "@/lib/i18n";
 import { filterNavForSurface } from "@/lib/nav-surface";
 
 // Overlays, dialogs and gates load on demand so the shared page frame stays small on phones.
-const CommandPalette = lazy(() => import("@/components/crm/CommandPalette").then((m) => ({ default: m.CommandPalette })));
-const AboutLegalModal = lazy(() => import("@/components/crm/AboutLegalModal").then((m) => ({ default: m.AboutLegalModal })));
-const AnyNumberCallDialog = lazy(() => import("@/components/crm/AnyNumberCallDialog").then((m) => ({ default: m.AnyNumberCallDialog })));
-const PostCallReportGate = lazy(() => import("@/components/crm/PostCallReportGate").then((m) => ({ default: m.PostCallReportGate })));
-const AgentBriefingGate = lazy(() => import("@/components/crm/AgentBriefingGate").then((m) => ({ default: m.AgentBriefingGate })));
-const AgentContributionGate = lazy(() => import("@/components/crm/AgentContributionGate").then((m) => ({ default: m.AgentContributionGate })));
-const AgentFeedbackGate = lazy(() => import("@/components/crm/AgentFeedbackGate").then((m) => ({ default: m.AgentFeedbackGate })));
-const CopilotDrawer = lazy(() => import("@/components/crm/CopilotDrawer").then((m) => ({ default: m.CopilotDrawer })));
-const RuntimeAlertWatcher = lazy(() => import("@/components/crm/RuntimeAlertWatcher").then((m) => ({ default: m.RuntimeAlertWatcher })));
-const WorkedLeadWarningBell = lazy(() => import("@/components/crm/WorkedLeadWarningBell").then((m) => ({ default: m.WorkedLeadWarningBell })));
+const CommandPalette = lazy(() =>
+  import("@/components/crm/CommandPalette").then((m) => ({ default: m.CommandPalette })),
+);
+const AboutLegalModal = lazy(() =>
+  import("@/components/crm/AboutLegalModal").then((m) => ({ default: m.AboutLegalModal })),
+);
+const AnyNumberCallDialog = lazy(() =>
+  import("@/components/crm/AnyNumberCallDialog").then((m) => ({ default: m.AnyNumberCallDialog })),
+);
+const PostCallReportGate = lazy(() =>
+  import("@/components/crm/PostCallReportGate").then((m) => ({ default: m.PostCallReportGate })),
+);
+const AgentBriefingGate = lazy(() =>
+  import("@/components/crm/AgentBriefingGate").then((m) => ({ default: m.AgentBriefingGate })),
+);
+const AgentContributionGate = lazy(() =>
+  import("@/components/crm/AgentContributionGate").then((m) => ({
+    default: m.AgentContributionGate,
+  })),
+);
+const AgentFeedbackGate = lazy(() =>
+  import("@/components/crm/AgentFeedbackGate").then((m) => ({ default: m.AgentFeedbackGate })),
+);
+const CopilotDrawer = lazy(() =>
+  import("@/components/crm/CopilotDrawer").then((m) => ({ default: m.CopilotDrawer })),
+);
+const RuntimeAlertWatcher = lazy(() =>
+  import("@/components/crm/RuntimeAlertWatcher").then((m) => ({ default: m.RuntimeAlertWatcher })),
+);
+const WorkedLeadWarningBell = lazy(() =>
+  import("@/components/crm/WorkedLeadWarningBell").then((m) => ({
+    default: m.WorkedLeadWarningBell,
+  })),
+);
 
 // Latest build is streamed from the backend; the bundled asset stays as a fallback.
 const APK_URL = "/api/public/download/apk";
 
-type Scope = "authority" | "coordinator" | "agent" | "none";
+type Scope = "authority" | "agent" | "none";
 
 export const NAV = [
-  { to: "/", label: "Home", scopes: ["authority", "coordinator", "agent", "none"] },
-  { to: "/desk", label: "My Desk", scopes: ["coordinator", "agent"] },
-  { to: "/recorder", label: "Recorder", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/coach", label: "AI Coach", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/leadhub", label: "LeadHub Nexus", scopes: ["authority", "coordinator", "agent", "none"] },
+  { to: "/", label: "Home", scopes: ["authority", "agent", "none"] },
+  { to: "/desk", label: "My Desk", scopes: ["agent"] },
+  { to: "/recorder", label: "Recorder", scopes: ["authority", "agent"] },
+  { to: "/coach", label: "AI Coach", scopes: ["authority", "agent"] },
+  { to: "/leadhub", label: "LeadHub Nexus", scopes: ["authority", "agent", "none"] },
   { to: "/hq", label: "Executive HQ", scopes: ["authority"] },
   { to: "/contributions", label: "Agent Contributions", scopes: ["authority"] },
   { to: "/audit-log", label: "Audit Log & Backups", scopes: ["authority"] },
   { to: "/staff-portal", label: "Staff Portal", scopes: ["authority"] },
-  { to: "/live-leads", label: "Live Leads", scopes: ["authority", "coordinator"] },
+  { to: "/live-leads", label: "Live Leads", scopes: ["authority"] },
   { to: "/booking-review", label: "Booking Review", scopes: ["authority"] },
   { to: "/sales-intel", label: "Sales Intelligence", scopes: ["authority", "agent"] },
   { to: "/news", label: "Market News", scopes: ["authority", "agent"] },
   { to: "/site-visits", label: "Site Visits", scopes: ["authority", "agent"] },
-  { to: "/projects", label: "Projects", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/inventory", label: "Inventory", scopes: ["authority", "coordinator"] },
-  { to: "/unit-board", label: "Unit Board", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/qualify", label: "WhatsApp Qualify", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/reports", label: "Reports", scopes: ["authority", "coordinator", "agent"] },
+  { to: "/projects", label: "Projects", scopes: ["authority", "agent"] },
+  { to: "/inventory", label: "Inventory", scopes: ["authority"] },
+  { to: "/unit-board", label: "Unit Board", scopes: ["authority", "agent"] },
+  { to: "/qualify", label: "WhatsApp Qualify", scopes: ["authority", "agent"] },
+  { to: "/reports", label: "Reports", scopes: ["authority", "agent"] },
   { to: "/facebook-ads", label: "Facebook Ads Reports", scopes: ["authority"] },
-  { to: "/integrations", label: "Integration Status", scopes: ["authority", "coordinator", "agent", "none"] },
+  { to: "/integrations", label: "Integration Status", scopes: ["authority", "agent", "none"] },
   { to: "/release-status", label: "Release Status", scopes: ["authority"] },
   { to: "/meta-control-center", label: "Meta Control Center", scopes: ["authority"] },
   { to: "/system", label: "IT Console", scopes: ["authority"] },
@@ -71,21 +94,20 @@ export const NAV = [
   { to: "/ingest", label: "Ingest Check", scopes: ["authority"] },
   { to: "/migration", label: "Migration Checklist", scopes: ["authority"] },
   { to: "/migration-export", label: "Migration Export", scopes: ["authority"] },
-  { to: "/security", label: "PIN & Access", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/docs", label: "Docs", scopes: ["authority", "coordinator", "agent", "none"] },
-  { to: "/docs-admin", label: "Docs Admin", scopes: ["authority", "coordinator"] },
-  { to: "/messenger", label: "Messenger", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/inbox", label: "Support Inbox", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/tickets", label: "Tickets", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/customers", label: "Customers", scopes: ["authority", "coordinator", "agent"] },
-  { to: "/support-admin", label: "Support Admin", scopes: ["authority", "coordinator"] },
-  { to: "/help", label: "Help Centre", scopes: ["authority", "coordinator", "agent", "none"] },
-  { to: "/walkthrough", label: "CRM Walkthrough", scopes: ["authority", "coordinator", "agent", "none"] },
+  { to: "/security", label: "PIN & Access", scopes: ["authority", "agent"] },
+  { to: "/docs", label: "Docs", scopes: ["authority", "agent", "none"] },
+  { to: "/docs-admin", label: "Docs Admin", scopes: ["authority"] },
+  { to: "/messenger", label: "Messenger", scopes: ["authority", "agent"] },
+  { to: "/inbox", label: "Support Inbox", scopes: ["authority", "agent"] },
+  { to: "/tickets", label: "Tickets", scopes: ["authority", "agent"] },
+  { to: "/customers", label: "Customers", scopes: ["authority", "agent"] },
+  { to: "/support-admin", label: "Support Admin", scopes: ["authority"] },
+  { to: "/help", label: "Help Centre", scopes: ["authority", "agent", "none"] },
+  { to: "/walkthrough", label: "CRM Walkthrough", scopes: ["authority", "agent", "none"] },
 ] as const satisfies ReadonlyArray<{ to: string; label: string; scopes: readonly Scope[] }>;
 
 /** Screens whose actions the server refuses for read-only Executive HQ sessions. */
 export const READ_ONLY_HIDDEN: readonly string[] = ["/system", "/docs-admin"];
-
 
 export function AppShell({ children }: { children: ReactNode }) {
   useCrmRealtime();
@@ -95,7 +117,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     const header = headerRef.current;
     const shell = shellRef.current;
     if (!header || !shell) return;
-    const measure = () => shell.style.setProperty("--shell-header-height", `${header.getBoundingClientRect().height}px`);
+    const measure = () =>
+      shell.style.setProperty(
+        "--shell-header-height",
+        `${header.getBoundingClientRect().height}px`,
+      );
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(header);
@@ -115,8 +141,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
   const path = useRouterState({ select: (st) => st.location.pathname });
   const nav = filterNavForSurface(
-    NAV.filter((item) => (item.scopes as readonly Scope[]).includes(scope as Scope))
-      .filter((item) => !(account?.readOnly && READ_ONLY_HIDDEN.includes(item.to))),
+    NAV.filter((item) => (item.scopes as readonly Scope[]).includes(scope as Scope)).filter(
+      (item) => !(account?.readOnly && READ_ONLY_HIDDEN.includes(item.to)),
+    ),
     path,
   ).map((item) => ({
     ...item,
@@ -146,11 +173,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-
           <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-start gap-2 border-t border-border pt-2 sm:ml-auto sm:justify-end sm:border-0 sm:pt-0 [&>*]:shrink-0">
-            {scope !== "none" && <Suspense fallback={null}><CommandPalette items={nav} icons={NAV_ICONS} /></Suspense>}
+            {scope !== "none" && (
+              <Suspense fallback={null}>
+                <CommandPalette items={nav} icons={NAV_ICONS} />
+              </Suspense>
+            )}
 
-            <div role="group" aria-label="Language" className="inline-flex h-8 items-center rounded-full border border-border bg-card p-0.5 text-[11px] font-semibold">
+            <div
+              role="group"
+              aria-label="Language"
+              className="inline-flex h-8 items-center rounded-full border border-border bg-card p-0.5 text-[11px] font-semibold"
+            >
               {(["bn", "en"] as const).map((l) => (
                 <button
                   key={l}
@@ -169,17 +203,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             {scope !== "none" && <ReminderBell />}
 
             {scope !== "none" && <NoticeBoardBell />}
-            {(scope === "agent" || scope === "authority") && <Suspense fallback={null}><WorkedLeadWarningBell /></Suspense>}
+            {(scope === "agent" || scope === "authority") && (
+              <Suspense fallback={null}>
+                <WorkedLeadWarningBell />
+              </Suspense>
+            )}
 
             {scope === "agent" && <VisitRequestBell />}
 
-            {scope !== "none" && <Suspense fallback={null}><AnyNumberCallDialog /></Suspense>}
+            {scope !== "none" && (
+              <Suspense fallback={null}>
+                <AnyNumberCallDialog />
+              </Suspense>
+            )}
 
             <InstallAppButton />
 
             <button
               type="button"
-              aria-label={adminToken ? t({ bn: "অথরিটি খোলা", en: "Authority unlocked" }) : t({ bn: "মাস্টার পিন", en: "Master PIN" })}
+              aria-label={
+                adminToken
+                  ? t({ bn: "অথরিটি খোলা", en: "Authority unlocked" })
+                  : t({ bn: "মাস্টার পিন", en: "Master PIN" })
+              }
               onClick={() => {
                 if (adminToken) {
                   setAdminToken(null);
@@ -196,7 +242,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               {adminToken ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
               <span className="hidden lg:inline">
-                {adminToken ? t({ bn: "অথরিটি খোলা", en: "Authority unlocked" }) : t({ bn: "মাস্টার পিন", en: "Master PIN" })}
+                {adminToken
+                  ? t({ bn: "অথরিটি খোলা", en: "Authority unlocked" })
+                  : t({ bn: "মাস্টার পিন", en: "Master PIN" })}
               </span>
             </button>
 
@@ -228,7 +276,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
-                toast.info(t({ bn: "ডাউনলোডের অনুরোধ করা হয়েছে; ফাইল ও স্বাক্ষর IT দিয়ে যাচাই করুন।", en: "Download requested; ask IT to verify the file and signature." }));
+                toast.info(
+                  t({
+                    bn: "ডাউনলোডের অনুরোধ করা হয়েছে; ফাইল ও স্বাক্ষর IT দিয়ে যাচাই করুন।",
+                    en: "Download requested; ask IT to verify the file and signature.",
+                  }),
+                );
               }}
             >
               <Smartphone className="size-3.5" />
@@ -241,25 +294,31 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-live" />
               </span>
-              <span className="text-[11px] font-semibold text-live">{t({ bn: "লাইভ", en: "Live" })}</span>
+              <span className="text-[11px] font-semibold text-live">
+                {t({ bn: "লাইভ", en: "Live" })}
+              </span>
             </div>
           </div>
         </div>
-
       </header>
 
       <div className="mx-auto flex w-full max-w-[1600px]">
         {path !== "/desk" && <NavSidebar items={nav} />}
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 animate-rise px-3 py-5 sm:px-6 sm:py-6 focus:outline-none">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 animate-rise px-3 py-5 sm:px-6 sm:py-6 focus:outline-none"
+        >
           <OfflineSyncBar />
           {children}
         </main>
       </div>
 
-
       <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground sm:px-6">
         <p>© 2026 TrendFlux Digital. All Rights Reserved.</p>
-        <p className="mt-1">Developed &amp; Powered by <span className="font-bold">Zahid Hasan Emon</span>.</p>
+        <p className="mt-1">
+          Developed &amp; Powered by <span className="font-bold">Zahid Hasan Emon</span>.
+        </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <Link
             to="/privacy"
@@ -277,33 +336,57 @@ export function AppShell({ children }: { children: ReactNode }) {
             Terms of Service
           </Link>
           <span className="hidden sm:inline">·</span>
-          <Suspense fallback={null}><AboutLegalModal /></Suspense>
+          <Suspense fallback={null}>
+            <AboutLegalModal />
+          </Suspense>
         </div>
       </footer>
 
       {adminToken && (
         <div className="fixed bottom-5 right-5 z-40">
-          <Suspense fallback={null}><CopilotDrawer
-            trigger={
-              <Button
-                size="lg"
-                className="gap-2 rounded-full shadow-md transition-all duration-300 hover:shadow-lg"
-              >
-                <Sparkles className="size-4" /> AI Copilot
-              </Button>
-            }
-          /></Suspense>
+          <Suspense fallback={null}>
+            <CopilotDrawer
+              trigger={
+                <Button
+                  size="lg"
+                  className="gap-2 rounded-full shadow-md transition-all duration-300 hover:shadow-lg"
+                >
+                  <Sparkles className="size-4" /> AI Copilot
+                </Button>
+              }
+            />
+          </Suspense>
         </div>
       )}
 
       {/* The mandatory post-call report follows the agent across every page, not
           just the desk: a call that ended anywhere must be reported. */}
-      {scope !== "none" && <Suspense fallback={null}><PostCallReportGate /></Suspense>}
-      {scope === "agent" && <Suspense fallback={null}><AgentBriefingGate /></Suspense>}
-      {scope === "agent" && <Suspense fallback={null}><AgentContributionGate /></Suspense>}
-      {account?.profile?.role === "agent" && <Suspense fallback={null}><AgentFeedbackGate /></Suspense>}
+      {scope !== "none" && (
+        <Suspense fallback={null}>
+          <PostCallReportGate />
+        </Suspense>
+      )}
+      {scope === "agent" && (
+        <Suspense fallback={null}>
+          <AgentBriefingGate />
+        </Suspense>
+      )}
+      {scope === "agent" && (
+        <Suspense fallback={null}>
+          <AgentContributionGate />
+        </Suspense>
+      )}
+      {account?.profile?.role === "agent" && (
+        <Suspense fallback={null}>
+          <AgentFeedbackGate />
+        </Suspense>
+      )}
 
-      {scope === "authority" && <Suspense fallback={null}><RuntimeAlertWatcher /></Suspense>}
+      {scope === "authority" && (
+        <Suspense fallback={null}>
+          <RuntimeAlertWatcher />
+        </Suspense>
+      )}
       <AdminPinDialog open={pinOpen} onOpenChange={setPinOpen} />
     </div>
   );

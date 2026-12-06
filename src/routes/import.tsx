@@ -48,7 +48,7 @@ function ImportPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator"]}
+        allow={["authority"]}
         icon={<FileUp className="size-7" />}
         title="লিড ইমপোর্ট"
         description="CSV ফাইল থেকে লিড যোগ করা। মাস্টার পিন দরকার।"

@@ -26,7 +26,13 @@ const DESK_SECTIONS = PAGE_SECTIONS["/desk"];
  * already see, a My Desk section, or one of the agent's/coordinator's own
  * leads by name or phone.
  */
-export function CommandPalette({ items, icons }: { items: readonly Item[]; icons: Record<string, LucideIcon> }) {
+export function CommandPalette({
+  items,
+  icons,
+}: {
+  items: readonly Item[];
+  icons: Record<string, LucideIcon>;
+}) {
   const t = useT();
   const navigate = useNavigate();
   const { account, scope } = useMyAccount();
@@ -46,7 +52,7 @@ export function CommandPalette({ items, icons }: { items: readonly Item[]; icons
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const showLeads = (scope === "agent" || scope === "coordinator") && snapshot.leads.length > 0;
+  const showLeads = scope === "agent" && snapshot.leads.length > 0;
 
   const leadMatches = useMemo(() => {
     if (!showLeads) return [];
@@ -55,7 +61,9 @@ export function CommandPalette({ items, icons }: { items: readonly Item[]; icons
     const mine = profileId ? snapshot.leads.filter((l) => leadOwner(l) === profileId) : [];
     const pool = mine.length > 0 ? mine : snapshot.leads;
     const filtered = q
-      ? pool.filter((l) => l.name.toLowerCase().includes(q) || l.phone_number.toLowerCase().includes(q))
+      ? pool.filter(
+          (l) => l.name.toLowerCase().includes(q) || l.phone_number.toLowerCase().includes(q),
+        )
       : pool;
     return filtered.slice(0, 8);
   }, [showLeads, query, account, snapshot.leads]);
@@ -108,7 +116,9 @@ export function CommandPalette({ items, icons }: { items: readonly Item[]; icons
                 <CommandItem
                   key={`desk-${sec.key}`}
                   value={`desk-section-${sec.key}-${sec.en}`}
-                  onSelect={() => go(() => void navigate({ to: "/desk", search: { s: sec.key } as never }))}
+                  onSelect={() =>
+                    go(() => void navigate({ to: "/desk", search: { s: sec.key } as never }))
+                  }
                 >
                   <PhoneCall />
                   <span>{t({ bn: `আমার ডেস্ক · ${sec.label}`, en: `My Desk · ${sec.en}` })}</span>
@@ -122,12 +132,20 @@ export function CommandPalette({ items, icons }: { items: readonly Item[]; icons
                   key={lead.id}
                   value={`lead-${lead.id}-${lead.name}-${lead.phone_number}`}
                   onSelect={() =>
-                    go(() => void navigate({ to: "/desk", search: { s: "today", lead: lead.id } as never }))
+                    go(
+                      () =>
+                        void navigate({
+                          to: "/desk",
+                          search: { s: "today", lead: lead.id } as never,
+                        }),
+                    )
                   }
                 >
                   <User />
                   <span className="truncate">{lead.name}</span>
-                  <span className="ml-auto shrink-0 text-xs text-muted-foreground">{lead.phone_number}</span>
+                  <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                    {lead.phone_number}
+                  </span>
                 </CommandItem>
               ))}
             </CommandGroup>

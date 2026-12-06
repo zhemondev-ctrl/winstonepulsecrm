@@ -14,7 +14,7 @@ export function requireSupportWrite(caller: Caller) {
 
 /** Support lead / admin: knowledge base, canned replies, analytics. */
 export function requireSupportLead(caller: Caller) {
-  if (caller.scope !== "authority" && caller.scope !== "coordinator") {
+  if (caller.scope !== "authority") {
     throw new Error("Support lead access required");
   }
   return caller;

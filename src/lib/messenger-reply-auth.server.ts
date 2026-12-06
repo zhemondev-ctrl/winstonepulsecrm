@@ -10,7 +10,7 @@
 import { leadOwnerId, type LeadOwnerRow } from "@/lib/lead-access.server";
 
 export type ReplyActor = {
-  scope: "authority" | "coordinator" | "agent" | "none";
+  scope: "authority" | "agent" | "none";
   readOnly: boolean;
   userId: string | null;
   profileId: string | null;
@@ -28,7 +28,7 @@ export type ReplyAuthResult =
   | { ok: true; threadId: string; leadId: string; psid: string }
   | { ok: false; code: "UNAUTHENTICATED" | "FORBIDDEN" | "THREAD_NOT_FOUND" };
 
-const REPLY_SCOPES = new Set(["agent", "coordinator"]);
+const REPLY_SCOPES = new Set(["agent"]);
 
 /** Role check only — runs before any database read. */
 export function replyActorBlock(actor: ReplyActor): "UNAUTHENTICATED" | "FORBIDDEN" | null {

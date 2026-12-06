@@ -4,7 +4,7 @@
  * rbac.server.ts and are the only thing that actually enforces access.
  */
 
-export type RoleKey = "authority" | "coordinator" | "agent" | "sales_team_admin" | "guest";
+export type RoleKey = "authority" | "agent" | "sales_team_admin" | "guest";
 
 export type RoleSurface = {
   /** Bengali label shown to people. */
@@ -27,11 +27,6 @@ export const ROLE_SURFACES: Record<RoleKey, RoleSurface> = {
       "সার্ভিস বিল যাচাই ও পেআউট",
     ],
   },
-  coordinator: {
-    label: "পুরোনো টিম লিডার (এজেন্ট অ্যাক্সেস)",
-    routes: ["/", "/desk", "/reports"],
-    powers: ["নিজের লিড ও কল", "নিজের রিপোর্ট"],
-  },
   agent: {
     label: "এজেন্ট",
     routes: ["/", "/desk", "/coach", "/reports"],
@@ -40,10 +35,7 @@ export const ROLE_SURFACES: Record<RoleKey, RoleSurface> = {
   sales_team_admin: {
     label: "সেল টিম অ্যাডমিন",
     routes: ["/", "/desk", "/coach", "/reports"],
-    powers: [
-      "এজেন্টের সব কাজ (দৈনিক কোটা সবার মতো)",
-      "টিম সাপোর্ট ইনবক্স — পড়া, উত্তর, গুরুত্ব বদল",
-    ],
+    powers: ["এজেন্টের সব কাজ (দৈনিক কোটা সবার মতো)", "টিম সাপোর্ট ইনবক্স — পড়া, উত্তর, গুরুত্ব বদল"],
   },
   guest: {
     label: "সাইন-ইন করা হয়নি",
@@ -53,7 +45,7 @@ export const ROLE_SURFACES: Record<RoleKey, RoleSurface> = {
 };
 
 /** Roles that may open the shared team-support inbox. */
-export const INBOX_ROLES: RoleKey[] = ["authority", "coordinator", "sales_team_admin"];
+export const INBOX_ROLES: RoleKey[] = ["authority", "sales_team_admin"];
 
 /** Roles that may dispatch leads. Support-inbox access never implies this. */
 export const DISPATCH_ROLES: RoleKey[] = ["authority"];

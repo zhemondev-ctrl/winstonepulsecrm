@@ -207,7 +207,7 @@ function DiagnosticsPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator", "agent"]}
+        allow={["authority", "agent"]}
         icon={<Activity className="size-7" />}
         title="পেজ-লোড ডায়াগনস্টিক্স"
         description="শুধু স্টাফদের জন্য — সাইন ইন করুন।"

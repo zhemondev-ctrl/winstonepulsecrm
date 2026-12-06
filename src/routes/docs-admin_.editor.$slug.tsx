@@ -51,7 +51,7 @@ function EditorPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator"]}
+        allow={["authority"]}
         icon={<ShieldCheck className="size-7" />}
         title="পাতা সম্পাদনা"
         description="নির্দেশিকা লিখতে IT Console বা এইচকিউ অ্যাকাউন্ট লাগবে।"

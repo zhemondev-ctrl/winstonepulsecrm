@@ -38,7 +38,9 @@ export function CoordinatorDeckGate({ children, deck }: { children: ReactNode; d
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setEmail(session?.user.email ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) =>
+      setEmail(session?.user.email ?? null),
+    );
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -54,7 +56,7 @@ export function CoordinatorDeckGate({ children, deck }: { children: ReactNode; d
   }, [status.data]);
 
   if (isPending || email === undefined) return <SnapshotSkeleton />;
-  if (scope === "authority" || scope === "coordinator") return <>{children}</>;
+  if (scope === "authority") return <>{children}</>;
   if (coordToken && email) {
     if (status.isPending) return <SnapshotSkeleton />;
     if (status.data?.deck === "full") {
@@ -95,7 +97,9 @@ export function CoordinatorDeckGate({ children, deck }: { children: ReactNode; d
           <KeyRound className="size-6" />
         </span>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Lead Distribution Console</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+            Lead Distribution Console
+          </p>
           <h1 className="text-xl font-bold">Coordinator Deck</h1>
           <p className="mt-1 text-xs text-muted-foreground">
             Gmail দিয়ে সাইন ইন করুন, তারপর Coordinator PIN দিন।
@@ -106,7 +110,9 @@ export function CoordinatorDeckGate({ children, deck }: { children: ReactNode; d
             size="lg"
             className="w-full"
             onClick={() =>
-              void lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/dispatch` })
+              void lovable.auth.signInWithOAuth("google", {
+                redirect_uri: `${window.location.origin}/dispatch`,
+              })
             }
           >
             Gmail দিয়ে সাইন ইন

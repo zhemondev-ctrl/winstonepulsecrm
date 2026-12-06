@@ -95,8 +95,11 @@ function json(body: unknown, status = 200): Response {
  * offered to them, on the server side, so a tampered APK gains nothing.
  */
 function allowedRolesFor(role: string | null): string[] {
-  if (role === "admin") return ["agent", "coordinator", "executive", "it_console"];
-  if (role === "team_leader") return ["agent", "coordinator"];
+  // "coordinator" is deliberately absent. The web server never grants a
+  // coordinator scope (deckAccess returns "none"), so offering the desk here only
+  // showed a card that failed on every action. Team leaders now reach the same
+  // powers through the IT/Executive PIN, as on the web.
+  if (role === "admin") return ["agent", "executive", "it_console"];
   return ["agent"];
 }
 

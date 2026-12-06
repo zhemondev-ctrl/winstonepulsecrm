@@ -60,7 +60,7 @@ export const listKbArticles = createServerFn({ method: "POST" })
     return {
       articles: articles ?? [],
       categories: categories ?? [],
-      canEdit: (me.scope === "authority" || me.scope === "coordinator") && !me.readOnly,
+      canEdit: me.scope === "authority" && !me.readOnly,
     };
   });
 
@@ -294,7 +294,10 @@ export const supportAnalytics = createServerFn({ method: "POST" })
       );
     const resolutionMinutes = resolved
       .filter((row) => row.resolved_at)
-      .map((row) => (new Date(row.resolved_at!).getTime() - new Date(row.created_at).getTime()) / 60000);
+      .map(
+        (row) =>
+          (new Date(row.resolved_at!).getTime() - new Date(row.created_at).getTime()) / 60000,
+      );
     const slaBreaches = rows.filter(
       (row) =>
         row.sla_due_at &&
@@ -354,7 +357,9 @@ export const supportAnalytics = createServerFn({ method: "POST" })
         csatAverage: average(ratings),
         csatResponses: ratings.length,
       },
-      byDay: [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, value]) => ({ day, ...value })),
+      byDay: [...byDay.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([day, value]) => ({ day, ...value })),
       byCategory: [...byCategory.entries()]
         .sort((a, b) => b[1] - a[1])
         .map(([category, count]) => ({ category, count })),

@@ -31,25 +31,28 @@ async function writer(adminToken?: string | null) {
 /** Agents see their own + unassigned work; leads and admins see everything. */
 /** Strips PostgREST filter syntax (commas, parens, dots, wildcards) from free-text search. */
 function safeSearch(value: string) {
-  return value.replace(/[,()*%\\.:"']/g, " ").replace(/\s+/g, " ").trim();
+  return value
+    .replace(/[,()*%\\.:"']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function canTouch(
-  scope: "authority" | "coordinator" | "agent" | "none",
+  scope: "authority" | "agent" | "none",
   profileId: string | null,
   assignee: string | null,
 ) {
-  if (scope === "authority" || scope === "coordinator") return true;
+  if (scope === "authority") return true;
   return scope === "agent" && Boolean(profileId) && (!assignee || assignee === profileId);
 }
 
 /** Inbox listing: agents see only conversations assigned to them; leads/admins see all. */
 export function inboxVisible(
-  scope: "authority" | "coordinator" | "agent" | "none",
+  scope: "authority" | "agent" | "none",
   profileId: string | null,
   assignee: string | null,
 ) {
-  if (scope === "authority" || scope === "coordinator") return true;
+  if (scope === "authority") return true;
   return scope === "agent" && Boolean(profileId) && assignee === profileId;
 }
 
@@ -58,11 +61,14 @@ async function requireCustomerAccess(
   me: Awaited<ReturnType<typeof caller>>,
   customerId: string,
 ) {
-  if (me.scope === "authority" || me.scope === "coordinator") return;
+  if (me.scope === "authority") return;
   if (!me.profile?.id) throw new Error("This customer is not available to you");
-  const { data, error } = await db.from("support_conversations")
-    .select("id").eq("customer_id", customerId)
-    .or(`assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile.id}`).limit(1);
+  const { data, error } = await db
+    .from("support_conversations")
+    .select("id")
+    .eq("customer_id", customerId)
+    .or(`assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile.id}`)
+    .limit(1);
   if (error || !data?.length) throw new Error("This customer is not available to you");
 }
 
@@ -105,7 +111,9 @@ export const listSupportInbox = createServerFn({ method: "POST" })
     const customerById = new Map((customers ?? []).map((c) => [c.id, c]));
 
     // Sales Agent inbox lists only conversations assigned to the signed-in agent.
-    const visible = (rows ?? []).filter((row) => inboxVisible(me.scope, me.profile?.id ?? null, row.assignee_profile_id));
+    const visible = (rows ?? []).filter((row) =>
+      inboxVisible(me.scope, me.profile?.id ?? null, row.assignee_profile_id),
+    );
 
     const { data: staff } = await supabaseAdmin
       .from("profiles")
@@ -190,7 +198,10 @@ export const getSupportConversation = createServerFn({ method: "POST" })
       .neq("id", conversation.id)
       .order("created_at", { ascending: false })
       .limit(8);
-    if (me.scope === "agent") historyQuery = historyQuery.or(`assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile?.id}`);
+    if (me.scope === "agent")
+      historyQuery = historyQuery.or(
+        `assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile?.id}`,
+      );
     const { data: history, error: historyError } = await historyQuery;
     if (historyError) throw new Error("Customer history unavailable");
 
@@ -282,9 +293,8 @@ export const updateSupportConversation = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const me = await writer(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { conversationStatusPatch, ticketForConversation, logTicketEvent } = await import(
-      "@/lib/support.server"
-    );
+    const { conversationStatusPatch, ticketForConversation, logTicketEvent } =
+      await import("@/lib/support.server");
     const { actorLabel } = await import("@/lib/support-access.server");
 
     const { data: conversation } = await supabaseAdmin
@@ -366,12 +376,22 @@ export const escalateSupportConversation = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const me = await writer(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: conversation, error } = await supabaseAdmin.from("support_conversations")
-      .select("assignee_profile_id").eq("id", data.conversationId).maybeSingle();
-    if (error || !conversation || !canTouch(me.scope, me.profile?.id ?? null, conversation.assignee_profile_id)) {
+    const { data: conversation, error } = await supabaseAdmin
+      .from("support_conversations")
+      .select("assignee_profile_id")
+      .eq("id", data.conversationId)
+      .maybeSingle();
+    if (
+      error ||
+      !conversation ||
+      !canTouch(me.scope, me.profile?.id ?? null, conversation.assignee_profile_id)
+    ) {
       throw new Error("This conversation belongs to another agent");
     }
-    if (me.scope === "agent" && (!me.profile?.id || conversation.assignee_profile_id !== me.profile.id)) {
+    if (
+      me.scope === "agent" &&
+      (!me.profile?.id || conversation.assignee_profile_id !== me.profile.id)
+    ) {
       throw new Error("You must own this conversation before escalating it");
     }
     const { escalateConversation } = await import("@/lib/support.server");
@@ -383,7 +403,9 @@ export const escalateSupportConversation = createServerFn({ method: "POST" })
       createdByKind: "agent",
       actorProfileId: me.profile?.id ?? null,
       actorLabel: actorLabel(me),
-      ...(me.scope === "agent" && me.profile?.id ? { requiredAssigneeProfileId: me.profile.id } : {}),
+      ...(me.scope === "agent" && me.profile?.id
+        ? { requiredAssigneeProfileId: me.profile.id }
+        : {}),
     });
     return { ref: ticket.ref };
   });
@@ -521,14 +543,17 @@ export const listSupportTickets = createServerFn({ method: "POST" })
     );
     const customerIds = [...new Set(visible.map((t) => t.customer_id).filter(Boolean))] as string[];
     const { data: customers } = customerIds.length
-      ? await supabaseAdmin.from("support_customers").select("id, name, email").in("id", customerIds)
+      ? await supabaseAdmin
+          .from("support_customers")
+          .select("id, name, email")
+          .in("id", customerIds)
       : { data: [] };
     const byId = new Map((customers ?? []).map((c) => [c.id, c]));
 
     return {
       tickets: visible.map((ticket) => ({
         ...ticket,
-        customer: ticket.customer_id ? byId.get(ticket.customer_id) ?? null : null,
+        customer: ticket.customer_id ? (byId.get(ticket.customer_id) ?? null) : null,
       })),
       me: { scope: me.scope, readOnly: me.readOnly },
     };
@@ -545,8 +570,10 @@ export const listSupportCustomers = createServerFn({ method: "POST" })
     let visibleCustomerIds: string[] | null = null;
     if (me.scope === "agent") {
       if (!me.profile?.id) throw new Error("Sign in required");
-      const { data: accessible, error } = await supabaseAdmin.from("support_conversations")
-        .select("customer_id").or(`assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile.id}`);
+      const { data: accessible, error } = await supabaseAdmin
+        .from("support_conversations")
+        .select("customer_id")
+        .or(`assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile.id}`);
       if (error) throw new Error("Customer access unavailable");
       visibleCustomerIds = [...new Set((accessible ?? []).map((row) => row.customer_id))];
       if (!visibleCustomerIds.length) return { customers: [] };
@@ -569,12 +596,17 @@ export const listSupportCustomers = createServerFn({ method: "POST" })
 
     const ids = (customers ?? []).map((c) => c.id);
     let conversationsQuery = supabaseAdmin
-          .from("support_conversations")
-          .select("id, customer_id, status, subject, last_message_at")
-          .in("customer_id", ids)
-          .order("last_message_at", { ascending: false });
-    if (me.scope === "agent") conversationsQuery = conversationsQuery.or(`assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile?.id}`);
-    const { data: conversations, error: conversationsError } = ids.length ? await conversationsQuery : { data: [], error: null };
+      .from("support_conversations")
+      .select("id, customer_id, status, subject, last_message_at")
+      .in("customer_id", ids)
+      .order("last_message_at", { ascending: false });
+    if (me.scope === "agent")
+      conversationsQuery = conversationsQuery.or(
+        `assignee_profile_id.is.null,assignee_profile_id.eq.${me.profile?.id}`,
+      );
+    const { data: conversations, error: conversationsError } = ids.length
+      ? await conversationsQuery
+      : { data: [], error: null };
     if (conversationsError) throw new Error("Customer history unavailable");
 
     const grouped = new Map<string, { open: number; total: number; lastSubject: string | null }>();

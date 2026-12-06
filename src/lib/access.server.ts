@@ -5,7 +5,12 @@ import type { Database } from "@/integrations/supabase/types";
 import { PROFILE_SAFE_COLUMNS, type SafeProfile } from "@/lib/profile-columns";
 
 export type Profile = SafeProfile;
-export type Scope = "authority" | "coordinator" | "agent" | "none";
+/**
+ * Account scope. `"coordinator"` was removed: resolveCallerInner could never
+ * produce it (team leaders sign in as "agent"), so every branch on it was dead.
+ * "Coordinator Deck" still exists as a screen name, unlocked by PIN = "authority".
+ */
+export type Scope = "authority" | "agent" | "none";
 
 export type Caller = {
   /** authority = HQ / IT master PIN, coordinator = approved team leader account. */
@@ -56,8 +61,12 @@ async function userIdFromRequest(): Promise<{ userId: string; executiveHq: boole
   const { data, error } = await client.auth.getClaims(token);
   if (error || !data?.claims?.sub) return null;
   const userId = String(data.claims.sub);
-  const { data: grant, error: grantError } = await client.from("workspace_role_grants")
-    .select("role").eq("user_id", userId).eq("role", "executive_hq").maybeSingle();
+  const { data: grant, error: grantError } = await client
+    .from("workspace_role_grants")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "executive_hq")
+    .maybeSingle();
   if (grantError) throw new Error("Account permissions unavailable");
   return { userId, executiveHq: Boolean(grant) };
 }
@@ -115,15 +124,21 @@ async function resolveCallerInner(adminToken?: string | null): Promise<Caller> {
     return { scope: "none", profile, userId, approval, readOnly: true };
   }
 
-  const { data: adminRole, error: roleError } = await supabaseAdmin.from("user_roles")
-    .select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  const { data: adminRole, error: roleError } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
   if (roleError) throw new Error("Account permissions unavailable");
   const isAdmin = Boolean(adminRole);
 
   return {
-    scope:
-      isAdmin || identity.executiveHq ? "authority" : "agent",
-    profile: { ...profile, role: isAdmin ? "admin" : profile.role === "admin" ? "agent" : profile.role },
+    scope: isAdmin || identity.executiveHq ? "authority" : "agent",
+    profile: {
+      ...profile,
+      role: isAdmin ? "admin" : profile.role === "admin" ? "agent" : profile.role,
+    },
     userId,
     approval,
     readOnly: identity.executiveHq && !isAdmin,
@@ -148,7 +163,11 @@ export const SELL_TEAM_ADMIN_IDS = ["WIN2607"] as const;
 
 export function isSellTeamAdmin(caller: Pick<Caller, "scope" | "profile" | "readOnly">) {
   const id = (caller.profile?.employee_id ?? "").toUpperCase().replace(/\s+/g, "");
-  return caller.scope === "agent" && !caller.readOnly && (SELL_TEAM_ADMIN_IDS as readonly string[]).includes(id);
+  return (
+    caller.scope === "agent" &&
+    !caller.readOnly &&
+    (SELL_TEAM_ADMIN_IDS as readonly string[]).includes(id)
+  );
 }
 
 /**
@@ -174,7 +193,8 @@ export function requireDispatch(caller: Caller) {
   // The old message said "Coordinator access required", but no coordinator
   // account can ever satisfy this — only a writable IT/admin session can. Telling
   // an IT reader to find a coordinator sent them looking for the wrong person.
-  if (!canDispatch(caller)) throw new Error("IT Console (writable) access required to dispatch leads");
+  if (!canDispatch(caller))
+    throw new Error("IT Console (writable) access required to dispatch leads");
 }
 
 export function requireAuthority(caller: Caller) {
@@ -204,7 +224,12 @@ export async function resolveWorkCaller(adminToken?: string | null): Promise<Cal
   // Keep rejected/inactive identities denied rather than falling back to a PIN.
   const sessionCaller = await resolveCaller(null);
   const caller = sessionCaller.userId ? sessionCaller : await resolveCaller(adminToken);
-  if (caller.scope === "authority" && caller.readOnly && caller.userId && caller.profile?.role === "agent") {
+  if (
+    caller.scope === "authority" &&
+    caller.readOnly &&
+    caller.userId &&
+    caller.profile?.role === "agent"
+  ) {
     const ownCaller = { ...caller, scope: "agent" as const, readOnly: false };
     await requireMorningFeedback(ownCaller);
     return ownCaller;
@@ -214,9 +239,17 @@ export async function resolveWorkCaller(adminToken?: string | null): Promise<Cal
 }
 
 async function requireMorningFeedback(caller: Caller) {
-  if (!caller.userId || caller.scope === "none" || caller.profile?.role !== "agent" || !caller.profile.is_active || caller.approval !== "approved") return;
+  if (
+    !caller.userId ||
+    caller.scope === "none" ||
+    caller.profile?.role !== "agent" ||
+    !caller.profile.is_active ||
+    caller.approval !== "approved"
+  )
+    return;
   const { feedbackRequired } = await import("@/lib/agent-feedback.server");
-  if (await feedbackRequired(caller.profile.id)) throw new Error("আজকের সিস্টেম সমস্যা ও চাহিদার ফর্ম জমা দিন — সকাল ৯:৩০ ঢাকা পর্যন্ত বাধ্যতামূলক");
+  if (await feedbackRequired(caller.profile.id))
+    throw new Error("আজকের সিস্টেম সমস্যা ও চাহিদার ফর্ম জমা দিন — সকাল ৯:৩০ ঢাকা পর্যন্ত বাধ্যতামূলক");
 }
 
 /** Genuine HQ PIN booking review is an existing exception, unlike supplemental oversight. */

@@ -44,7 +44,7 @@ export type CommandAnswer = {
 
 const CONNECTED = 30;
 
-function scopeLabel(caller: Caller): "agent" | "coordinator" | "authority" | "none" {
+function scopeLabel(caller: Caller): "agent" | "authority" | "none" {
   return caller.scope;
 }
 
@@ -61,8 +61,6 @@ export function allowedActions(caller: Caller): CommandActionType[] {
         "acknowledge_alert",
         "retry_failed_recordings",
       ];
-    case "coordinator":
-      return ["generate_shift_summary", "acknowledge_alert"];
     case "agent":
       return [];
     default:

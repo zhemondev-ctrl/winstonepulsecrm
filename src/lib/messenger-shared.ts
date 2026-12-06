@@ -4,7 +4,7 @@
  * no stored message. Everything shown in the UI is labelled demo sample data.
  */
 
-export type MessengerScope = "authority" | "coordinator" | "agent" | "none";
+export type MessengerScope = "authority" | "agent" | "none";
 
 export type MessengerView = {
   /** Can open the inbox at all. */
@@ -23,14 +23,35 @@ export type MessengerView = {
 /** One role rule for UI and server. Never grants anything the server does not re-check. */
 export function messengerView(caller: { scope: MessengerScope; readOnly: boolean }): MessengerView {
   if (caller.scope === "none") {
-    return { canOpen: false, ownOnly: true, canSeeUnassigned: false, canAssign: false, canReply: false, readOnly: true };
+    return {
+      canOpen: false,
+      ownOnly: true,
+      canSeeUnassigned: false,
+      canAssign: false,
+      canReply: false,
+      readOnly: true,
+    };
   }
   if (caller.scope === "authority") {
     const write = !caller.readOnly;
-    return { canOpen: true, ownOnly: false, canSeeUnassigned: true, canAssign: write, canReply: false, readOnly: caller.readOnly };
+    return {
+      canOpen: true,
+      ownOnly: false,
+      canSeeUnassigned: true,
+      canAssign: write,
+      canReply: false,
+      readOnly: caller.readOnly,
+    };
   }
   // agent + legacy coordinator accounts work as agents: own conversations only.
-  return { canOpen: true, ownOnly: true, canSeeUnassigned: false, canAssign: false, canReply: !caller.readOnly, readOnly: caller.readOnly };
+  return {
+    canOpen: true,
+    ownOnly: true,
+    canSeeUnassigned: false,
+    canAssign: false,
+    canReply: !caller.readOnly,
+    readOnly: caller.readOnly,
+  };
 }
 
 export type DemoThread = {
@@ -55,7 +76,12 @@ export function withinMessagingWindow(lastInboundMinutesAgo: number) {
 /** Demo-only samples. Never persisted, never sent anywhere, always labelled. */
 export const DEMO_THREADS: readonly DemoThread[] = [
   {
-    id: "demo-1", customer: "নমুনা ক্রেতা ১", preview: "প্লটের দাম জানতে চাই", assignedTo: "me", unread: 2, status: "open",
+    id: "demo-1",
+    customer: "নমুনা ক্রেতা ১",
+    preview: "প্লটের দাম জানতে চাই",
+    assignedTo: "me",
+    unread: 2,
+    status: "open",
     lastInboundMinutesAgo: 12,
     messages: [
       { from: "customer", text: "আসসালামু আলাইকুম, প্লটের দাম জানতে চাই।", minutesAgo: 14 },
@@ -63,7 +89,12 @@ export const DEMO_THREADS: readonly DemoThread[] = [
     ],
   },
   {
-    id: "demo-2", customer: "নমুনা ক্রেতা ২", preview: "ধন্যবাদ, পরে জানাব", assignedTo: "me", unread: 0, status: "pending",
+    id: "demo-2",
+    customer: "নমুনা ক্রেতা ২",
+    preview: "ধন্যবাদ, পরে জানাব",
+    assignedTo: "me",
+    unread: 0,
+    status: "pending",
     lastInboundMinutesAgo: 60 * 30,
     messages: [
       { from: "customer", text: "ব্রোশিওর পাঠাবেন?", minutesAgo: 60 * 31 },
@@ -72,12 +103,22 @@ export const DEMO_THREADS: readonly DemoThread[] = [
     ],
   },
   {
-    id: "demo-3", customer: "নমুনা ক্রেতা ৩", preview: "কিস্তির সুবিধা আছে?", assignedTo: null, unread: 1, status: "open",
+    id: "demo-3",
+    customer: "নমুনা ক্রেতা ৩",
+    preview: "কিস্তির সুবিধা আছে?",
+    assignedTo: null,
+    unread: 1,
+    status: "open",
     lastInboundMinutesAgo: 5,
     messages: [{ from: "customer", text: "কিস্তির সুবিধা আছে?", minutesAgo: 5 }],
   },
   {
-    id: "demo-4", customer: "নমুনা ক্রেতা ৪", preview: "লোকেশন পাঠান", assignedTo: "other", unread: 0, status: "open",
+    id: "demo-4",
+    customer: "নমুনা ক্রেতা ৪",
+    preview: "লোকেশন পাঠান",
+    assignedTo: "other",
+    unread: 0,
+    status: "open",
     lastInboundMinutesAgo: 90,
     messages: [{ from: "customer", text: "লোকেশন পাঠান প্লিজ।", minutesAgo: 90 }],
   },
@@ -89,15 +130,29 @@ export function visibleThreads(view: MessengerView, threads: readonly DemoThread
   if (view.ownOnly) return threads.filter((t) => t.assignedTo === "me");
   return threads.slice();
 }
-export function unassignedThreads(view: MessengerView, threads: readonly DemoThread[] = DEMO_THREADS) {
+export function unassignedThreads(
+  view: MessengerView,
+  threads: readonly DemoThread[] = DEMO_THREADS,
+) {
   return view.canSeeUnassigned ? threads.filter((t) => t.assignedTo === null) : [];
 }
 
 /** Filters only after role scoping; searching never widens ownership. */
-export function filterDemoThreads(view: MessengerView, options: { queue: "mine" | "unassigned"; search: string; status: "all" | DemoThread["status"] }, threads: readonly DemoThread[] = DEMO_THREADS) {
-  const scoped = options.queue === "unassigned" ? unassignedThreads(view, threads) : visibleThreads(view, threads);
+export function filterDemoThreads(
+  view: MessengerView,
+  options: { queue: "mine" | "unassigned"; search: string; status: "all" | DemoThread["status"] },
+  threads: readonly DemoThread[] = DEMO_THREADS,
+) {
+  const scoped =
+    options.queue === "unassigned"
+      ? unassignedThreads(view, threads)
+      : visibleThreads(view, threads);
   const search = options.search.trim().toLocaleLowerCase();
-  return scoped.filter((thread) => (options.status === "all" || thread.status === options.status) && (!search || `${thread.customer} ${thread.preview}`.toLocaleLowerCase().includes(search)));
+  return scoped.filter(
+    (thread) =>
+      (options.status === "all" || thread.status === options.status) &&
+      (!search || `${thread.customer} ${thread.preview}`.toLocaleLowerCase().includes(search)),
+  );
 }
 
 export const NOT_CONNECTED = {

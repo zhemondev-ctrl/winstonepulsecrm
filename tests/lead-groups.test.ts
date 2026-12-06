@@ -103,10 +103,10 @@ describe("reschedule permission (IDOR)", () => {
     expect(canReschedule(agent, "other")).toBe(false);
     expect(canReschedule(agent, null)).toBe(false);
   });
-  it("coordinator/HQ may, read-only and anonymous may not", () => {
-    expect(canReschedule({ scope: "coordinator", profileId: "c", readOnly: false }, "x")).toBe(
-      true,
-    );
+  it("HQ may, read-only and anonymous may not", () => {
+    // The "coordinator" scope is gone: resolveCallerInner never produced it, so
+    // this case only ever proved a branch that no real session could reach.
+    expect(canReschedule({ scope: "authority", profileId: null, readOnly: false }, "x")).toBe(true);
     expect(canReschedule({ scope: "authority", profileId: null, readOnly: true }, "x")).toBe(false);
     expect(canReschedule({ scope: "none", profileId: null, readOnly: false }, "x")).toBe(false);
   });

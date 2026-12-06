@@ -308,7 +308,9 @@ describe("support access follows own or unassigned conversations", () => {
     expect(state.escalations).toBe(1);
   });
   it("preserves support lead escalation of unassigned conversations", async () => {
-    state.caller.scope = "coordinator";
+    // Was "coordinator" — a scope the server can no longer produce. Support lead
+    // escalation is carried by authority now.
+    state.caller.scope = "authority";
     state.assignee = null;
     await invoke(escalateSupportConversation, {
       conversationId: "conversation-a",

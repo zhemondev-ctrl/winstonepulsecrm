@@ -51,7 +51,7 @@ function DocsAdminPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator"]}
+        allow={["authority"]}
         icon={<ShieldCheck className="size-7" />}
         title="ডকুমেন্টেশন ব্যবস্থাপনা"
         description="নির্দেশিকা লিখতে ও প্রকাশ করতে IT Console বা এইচকিউ অ্যাকাউন্ট লাগবে।"

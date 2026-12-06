@@ -44,7 +44,7 @@ function ReportsPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator", "agent"]}
+        allow={["authority", "agent"]}
         icon={<BarChart3 className="size-7" />}
         title="Reports"
         description="Performance charts, filters and exports. Sign in to your desk or enter the master PIN."

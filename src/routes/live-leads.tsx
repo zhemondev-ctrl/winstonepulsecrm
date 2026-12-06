@@ -44,7 +44,7 @@ function Page() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator", "agent"]}
+        allow={["authority", "agent"]}
         icon={<Activity className="size-7" />}
         title="লাইভ লিড ড্যাশবোর্ড"
         description="HQ, LeadHub ও টিম লিডারদের জন্য।"

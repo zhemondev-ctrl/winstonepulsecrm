@@ -88,7 +88,7 @@ export const mySupportRole = createServerFn({ method: "GET" })
     const access = await supportAccess(me);
     return {
       isTeamAdmin: access.via === "team_admin",
-      isAuthority: access.via === "authority" || access.via === "coordinator",
+      isAuthority: access.via === "authority",
       canManage: access.manage,
     };
   });
@@ -141,9 +141,7 @@ export const setSupportTicketPriority = createServerFn({ method: "POST" })
   });
 
 export const openSupportTicket = createServerFn({ method: "POST" })
-  .validator((input: unknown) =>
-    TokenInput.extend({ ticketId: z.string().uuid() }).parse(input),
-  )
+  .validator((input: unknown) => TokenInput.extend({ ticketId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const me = await caller(data.adminToken);
     // The side is decided by the server from the caller's own rights, never by

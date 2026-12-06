@@ -52,7 +52,7 @@ function SecurityPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator", "agent"]}
+        allow={["authority", "agent"]}
         icon={<ShieldCheck className="size-7" />}
         title="পিন ও অ্যাক্সেস"
         description="কে কোন বোর্ড খুলতে পারে আর পিন কীভাবে রক্ষণাবেক্ষণ হয় — নিজের অংশটুকু দেখতে সাইন ইন করুন।"
@@ -86,8 +86,7 @@ function SecurityViews() {
 function SecurityBoard() {
   const { scope } = useMyAccount();
   // Everyone sees their own part only; authority sees all three boards.
-  const allowed: PinRoleKey[] =
-    scope === "authority" ? ["hq", "it", "agent"] : scope === "coordinator" ? ["agent"] : ["agent"];
+  const allowed: PinRoleKey[] = scope === "authority" ? ["hq", "it", "agent"] : ["agent"];
   const views = PIN_ROLE_VIEWS.filter((view) => allowed.includes(view.key));
   const [active, setActive] = useState<PinRoleKey>(views[0]?.key ?? "agent");
   const view = views.find((item) => item.key === active) ?? views[0];

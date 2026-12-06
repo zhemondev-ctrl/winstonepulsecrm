@@ -14,8 +14,9 @@ describe("Sales Agent support inbox shows only own assigned conversations", () =
   it("agent without a profile sees nothing", () => {
     expect(inboxVisible("agent", null, null)).toBe(false);
   });
-  it("admins and coordinators still see every conversation", () => {
+  it("admins still see every conversation", () => {
+    // The "coordinator" scope was removed: it never reached a real session.
     expect(inboxVisible("authority", null, null)).toBe(true);
-    expect(inboxVisible("coordinator", "x", "agent-b")).toBe(true);
+    expect(inboxVisible("authority", "x", "agent-b")).toBe(true);
   });
 });

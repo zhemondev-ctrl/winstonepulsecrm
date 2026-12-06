@@ -35,17 +35,21 @@ export const listRecorderHistory = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const me = await workCaller(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const own = me.scope === "agent" || me.scope === "coordinator";
+    const own = me.scope === "agent";
     if (own && !me.profile?.id) throw new Error("Your staff profile is not ready yet");
 
     let calls = supabaseAdmin
       .from("call_recordings")
-      .select("id, agent_id, phone_number, call_direction, duration_seconds, transcription_text, ai_summary, recorder_source, created_at, storage_path, audio_url")
+      .select(
+        "id, agent_id, phone_number, call_direction, duration_seconds, transcription_text, ai_summary, recorder_source, created_at, storage_path, audio_url",
+      )
       .order("created_at", { ascending: false })
       .limit(60);
     let notes = supabaseAdmin
       .from("recorder_insights")
-      .select("id, agent_id, source, recording_id, duration_seconds, title, transcript, summary, takeaways, action_items, status, error_message, created_at")
+      .select(
+        "id, agent_id, source, recording_id, duration_seconds, title, transcript, summary, takeaways, action_items, status, error_message, created_at",
+      )
       .order("created_at", { ascending: false })
       .limit(120);
     if (own) {
@@ -55,7 +59,9 @@ export const listRecorderHistory = createServerFn({ method: "POST" })
     const [c, n] = await Promise.all([calls, notes]);
     if (c.error || n.error) throw new Error("Recorder history is unavailable");
 
-    const byRecording = new Map((n.data ?? []).filter((r) => r.recording_id).map((r) => [r.recording_id!, r]));
+    const byRecording = new Map(
+      (n.data ?? []).filter((r) => r.recording_id).map((r) => [r.recording_id!, r]),
+    );
     const items = [
       ...(c.data ?? []).map((r) => {
         const ins = byRecording.get(r.id);
@@ -76,24 +82,26 @@ export const listRecorderHistory = createServerFn({ method: "POST" })
           insightReady: Boolean(ins),
         };
       }),
-      ...(n.data ?? []).filter((r) => r.source === "voice").map((r) => ({
-        id: r.id,
-        kind: "voice" as const,
-        createdAt: r.created_at,
-        durationSeconds: r.duration_seconds,
-        title: r.title || "Voice note",
-        phone: null as string | null,
-        direction: null as string | null,
-        hasAudio: true,
-        source: "mic",
-        transcript: r.transcript,
-        summary: r.summary,
-        takeaways: (r.takeaways as string[]) ?? [],
-        actionItems: (r.action_items as string[]) ?? [],
-        insightReady: r.status === "ready",
-        stage: voiceNoteStage(r),
-        error: r.error_message,
-      })),
+      ...(n.data ?? [])
+        .filter((r) => r.source === "voice")
+        .map((r) => ({
+          id: r.id,
+          kind: "voice" as const,
+          createdAt: r.created_at,
+          durationSeconds: r.duration_seconds,
+          title: r.title || "Voice note",
+          phone: null as string | null,
+          direction: null as string | null,
+          hasAudio: true,
+          source: "mic",
+          transcript: r.transcript,
+          summary: r.summary,
+          takeaways: (r.takeaways as string[]) ?? [],
+          actionItems: (r.action_items as string[]) ?? [],
+          insightReady: r.status === "ready",
+          stage: voiceNoteStage(r),
+          error: r.error_message,
+        })),
     ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     return { items, readOnly: me.readOnly };
   });
@@ -145,7 +153,8 @@ export const buildCallInsight = createServerFn({ method: "POST" })
       .eq("id", data.recordingId)
       .maybeSingle();
     if (error || !rec) throw new Error("Recording not found");
-    if (me.scope !== "authority" && rec.agent_id !== me.profile?.id) throw new Error("This recording belongs to another agent");
+    if (me.scope !== "authority" && rec.agent_id !== me.profile?.id)
+      throw new Error("This recording belongs to another agent");
     if (!rec.agent_id) throw new Error("This recording has no agent");
     const transcript = rec.transcription_text?.trim();
     if (!transcript) throw new Error("No transcript yet — the call audio has not been transcribed");
@@ -170,19 +179,35 @@ export const buildCallInsight = createServerFn({ method: "POST" })
   });
 
 export const getRecorderPlayback = createServerFn({ method: "POST" })
-  .validator((input: unknown) => Token.extend({ id: z.string().uuid(), kind: z.enum(["call", "voice"]) }).parse(input))
+  .validator((input: unknown) =>
+    Token.extend({ id: z.string().uuid(), kind: z.enum(["call", "voice"]) }).parse(input),
+  )
   .handler(async ({ data }) => {
     const me = await workCaller(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const q =
       data.kind === "voice"
-        ? await supabaseAdmin.from("recorder_insights").select("agent_id, storage_path").eq("id", data.id).maybeSingle()
-        : await supabaseAdmin.from("call_recordings").select("agent_id, lead_id, storage_path, audio_url").eq("id", data.id).maybeSingle();
-    const row = q.data as { agent_id: string; lead_id?: string | null; storage_path: string | null; audio_url?: string | null } | null;
+        ? await supabaseAdmin
+            .from("recorder_insights")
+            .select("agent_id, storage_path")
+            .eq("id", data.id)
+            .maybeSingle()
+        : await supabaseAdmin
+            .from("call_recordings")
+            .select("agent_id, lead_id, storage_path, audio_url")
+            .eq("id", data.id)
+            .maybeSingle();
+    const row = q.data as {
+      agent_id: string;
+      lead_id?: string | null;
+      storage_path: string | null;
+      audio_url?: string | null;
+    } | null;
     if (!row) throw new Error("Recording not found");
     const { hasFullRecordingAccess } = await import("@/lib/recording-access");
     const mustOwn = !hasFullRecordingAccess(me);
-    if (mustOwn && row.agent_id !== me.profile?.id) throw new Error("This recording belongs to another agent");
+    if (mustOwn && row.agent_id !== me.profile?.id)
+      throw new Error("This recording belongs to another agent");
     // Call audio also needs the lead to still be this agent's (moved lead = no access).
     if (mustOwn && data.kind === "call") {
       const { assertAssignedLead } = await import("@/lib/assigned-lead-scope.server");
@@ -190,7 +215,9 @@ export const getRecorderPlayback = createServerFn({ method: "POST" })
     }
     const path = data.kind === "call" ? row.audio_url || row.storage_path : row.storage_path;
     if (!path) throw new Error("This recording has no audio");
-    const { data: signed, error } = await supabaseAdmin.storage.from("call-audio").createSignedUrl(path, 2 * 60);
+    const { data: signed, error } = await supabaseAdmin.storage
+      .from("call-audio")
+      .createSignedUrl(path, 2 * 60);
     if (error || !signed) throw new Error("Could not create playback link");
     return { url: signed.signedUrl };
   });
