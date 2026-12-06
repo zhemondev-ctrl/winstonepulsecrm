@@ -23,13 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-          # Caches Bun's global package cache keyed on bun.lock, so repeat
-          # runs skip re-downloading dependencies.
-          cache: true
+          # setup-bun has no `cache` input; passing one only produced a warning.
+          # Dependency caching is handled by the step below.
+          no-cache: false
       - name: Install dependencies
         run: bun install --frozen-lockfile
       # A failing type check used to be an opaque "exit 127"/"exit 1" with no
