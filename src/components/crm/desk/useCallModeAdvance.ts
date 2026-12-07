@@ -14,7 +14,7 @@ import { useEffect, useRef } from "react";
 import { matchCallShortcut, pickNextEligible } from "@/lib/call-shortcuts";
 import { useT } from "@/lib/i18n";
 import { toast } from "sonner";
-import type { Lead } from "@/lib/crm-types";
+import type { Lead } from "@/lib/crm-data";
 
 /** Fired by the call report dialog once a report is stored. */
 export const REPORT_SUBMITTED_EVENT = "winstone:report-submitted";
