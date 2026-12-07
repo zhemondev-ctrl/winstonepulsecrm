@@ -36,16 +36,31 @@ jobs:
       # diagnostics. Run the same script, but capture the first 30 errors into the
       # run summary so the failure is actionable without the (often unavailable)
       # raw job log.
+      # The type checker needs more heap than the default 4 GB runner gives a Node
+      # process once the whole src tree (~975 files, ~140k lines) is in the program.
+      # It was dying with a silent OOM kill, which surfaces as a bare "exit 1" with no
+      # diagnostic — indistinguishable from a real type error. Give it explicit heap,
+      # and say which of the two happened.
       - name: Type check
+        env:
+          NODE_OPTIONS: --max-old-space-size=7168
         run: |
           set -o pipefail
           if bun run typecheck 2>&1 | tee /tmp/typecheck.log; then
             exit 0
           fi
+          status=${PIPESTATUS[0]}
           {
-            echo "### Type check failed"
+            echo "### Type check failed (exit $status)"
             echo '```'
-            grep -m 30 "error TS" /tmp/typecheck.log || tail -30 /tmp/typecheck.log
+            if grep -q "error TS" /tmp/typecheck.log; then
+              grep -m 30 "error TS" /tmp/typecheck.log
+            elif grep -qiE "heap out of memory|Killed|allocation failure" /tmp/typecheck.log; then
+              echo "Out of memory, not a type error. Raise NODE_OPTIONS or split the program."
+              tail -20 /tmp/typecheck.log
+            else
+              tail -30 /tmp/typecheck.log
+            fi
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
