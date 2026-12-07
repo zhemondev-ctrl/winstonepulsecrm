@@ -429,7 +429,7 @@ export function DeskCommandCenter({
     selectedId: selectedId,
     doneIds,
     setDoneIds,
-    setSelectedId: (id: string) => setSelectedId(id),
+    setSelectedId,
     callMode,
   });
   const stepLead = (dir: 1 | -1) => {
@@ -665,7 +665,10 @@ export function DeskCommandCenter({
             <EmptyState
               compact
               icon={<CalendarClock />}
-              title={t({ bn: "আগামী ৭ দিনে কিছু বাকি নেই।", en: "Nothing due in the next 7 days." })}
+              title={t({
+                bn: "আগামী ৭ দিনে কিছু বাকি নেই।",
+                en: "Nothing due in the next 7 days.",
+              })}
             />
           )}
         </div>
@@ -1279,7 +1282,10 @@ export function DeskCommandCenter({
                     phone={selected.phone_number}
                     label={t({ bn: "কল", en: "Call" })}
                     className="h-10 flex-1"
-                    ariaLabel={t({ bn: `${selected.name}-কে কল করুন`, en: `Call ${selected.name}` })}
+                    ariaLabel={t({
+                      bn: `${selected.name}-কে কল করুন`,
+                      en: `Call ${selected.name}`,
+                    })}
                   />
                   <WhatsAppAction
                     phone={selected.phone_number}
