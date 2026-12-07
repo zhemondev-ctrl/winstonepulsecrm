@@ -53,3 +53,34 @@ describe("deploy workflow", () => {
     expect(doc).toMatch(/rollback/i);
   });
 });
+
+describe("deploy prerequisites found by dry run", () => {
+  it("writes the wrangler config the deploy step points at", () => {
+    // `wrangler deploy --config .output/wrangler.json` used to fail with ENOENT:
+    // nitro emits the bundle but not the config. Reproduced with --dry-run.
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(pkg.scripts["build:cf"]).toMatch(/write-wrangler-config\.mjs/);
+    expect(pkg.scripts["build"]).toBe("vite build"); // Lovable's pipeline stays untouched
+    expect(existsSync("scripts/deploy/write-wrangler-config.mjs")).toBe(true);
+    const script = readFileSync("scripts/deploy/write-wrangler-config.mjs", "utf8");
+    expect(script).toContain('assets: { directory: "public" }');
+    expect(script).toContain("nodejs_compat");
+  });
+
+  it("dry-runs before publishing", () => {
+    expect(wf.indexOf("--dry-run")).toBeLessThan(wf.indexOf("wrangler@4 deploy \\"));
+  });
+
+  it("shows the runbook's verification steps are all in it", () => {
+    const doc = readFileSync("docs/RUNBOOK_LIVE_2026-12-07.md", "utf8");
+    for (const needle of [
+      "INACTIVE", // the real blocker is stated
+      "Redirect URLs", // auth redirect, or sign-in bounces
+      "CNAME", // DNS record type
+      "DNS only", // SSL first
+      "rollback", // undo path
+    ]) {
+      expect(doc.toLowerCase()).toContain(needle.toLowerCase());
+    }
+  });
+});

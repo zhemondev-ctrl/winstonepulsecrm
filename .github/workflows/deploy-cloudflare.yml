@@ -66,8 +66,16 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set -o pipefail
-          timeout 900 npm run build 2>&1 | tee /tmp/build.log | tail -5
+          timeout 900 npm run build:cf 2>&1 | tee /tmp/build.log | tail -5
           exit "${PIPESTATUS[0]}"
+
+      # Fails without credentials and without a bundle, but proves the artefact is
+      # deployable before anything is published. The first version of this workflow
+      # pointed --config at .output/wrangler.json, which the build did not create:
+      # `wrangler deploy --dry-run` reproduced the ENOENT locally, which is why the
+      # build now writes that file.
+      - name: Dry run (is the artefact deployable?)
+        run: npx wrangler@4 deploy --config .output/wrangler.json --dry-run 2>&1 | tail -6
 
       - name: Deploy
         env:

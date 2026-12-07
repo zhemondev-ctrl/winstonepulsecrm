@@ -20,7 +20,8 @@
     "manual:check": "node scripts/manual/manual-meta.mjs check",
     "scan:sensitive": "bun scripts/scan-sensitive-files.ts",
     "android:release": "bash scripts/build-signed-apk.sh",
-    "build:node": "NITRO_PRESET=node-server vite build"
+    "build:node": "NITRO_PRESET=node-server vite build",
+    "build:cf": "vite build && node scripts/deploy/write-wrangler-config.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",
