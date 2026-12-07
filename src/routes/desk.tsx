@@ -85,13 +85,13 @@ export const Route = createFileRoute("/desk")({
   validateSearch: sectionSearch,
   head: () => ({
     meta: [
-      { title: "Agent Dashboard — Daily Leads | Winstone Pulse" },
+      { title: "Agent Dashboard — Daily Leads | WinFlux" },
       {
         name: "description",
         content:
           "Today's handout, remaining company allowance, self-registrations and secure phone-number entry in the Winstone Pulse agent dashboard.",
       },
-      { property: "og:title", content: "Agent Dashboard — Daily Leads | Winstone Pulse" },
+      { property: "og:title", content: "Agent Dashboard — Daily Leads | WinFlux" },
       {
         property: "og:description",
         content:

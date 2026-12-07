@@ -15,13 +15,13 @@ export const Route = createFileRoute("/facebook-ads")({
   ),
   head: () => ({
     meta: [
-      { title: "Facebook Ads Reporting Preparation — Winstone Pulse" },
+      { title: "Facebook Ads Reporting Preparation — WinFlux" },
       {
         name: "description",
         content:
           "Disconnected Windsor.ai read-only Facebook Ads reporting preparation for Winstone Pulse.",
       },
-      { property: "og:title", content: "Facebook Ads Reporting Preparation — Winstone Pulse" },
+      { property: "og:title", content: "Facebook Ads Reporting Preparation — WinFlux" },
       {
         property: "og:description",
         content:

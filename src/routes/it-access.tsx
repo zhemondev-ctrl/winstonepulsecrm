@@ -25,12 +25,12 @@ export const Route = createFileRoute("/it-access")({
     typeof search["step"] === "string" ? { step: search["step"] } : {},
   head: () => ({
     meta: [
-      { title: "IT access — Winstone Pulse" },
+      { title: "IT access — WinFlux" },
       {
         name: "description",
-        content: "IT PIN verification and operator sign-in for Winstone Pulse.",
+        content: "IT PIN verification and operator sign-in for WinFlux.",
       },
-      { property: "og:title", content: "IT access — Winstone Pulse" },
+      { property: "og:title", content: "IT access — WinFlux" },
       { property: "og:description", content: "Restricted operator and System Architect access." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

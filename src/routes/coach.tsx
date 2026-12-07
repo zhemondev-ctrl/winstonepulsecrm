@@ -37,13 +37,13 @@ export const Route = createFileRoute("/coach")({
   ),
   head: () => ({
     meta: [
-      { title: "AI Sales Coach — Winstone Pulse" },
+      { title: "AI Sales Coach — WinFlux" },
       {
         name: "description",
         content:
           "Real-time coaching built from each agent's own call transcripts and WhatsApp logs: what is working, what is slipping and the next calls to make.",
       },
-      { property: "og:title", content: "AI Sales Coach — Winstone Pulse" },
+      { property: "og:title", content: "AI Sales Coach — WinFlux" },
       {
         property: "og:description",
         content:

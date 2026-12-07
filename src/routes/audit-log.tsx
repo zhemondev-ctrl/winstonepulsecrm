@@ -44,13 +44,13 @@ export const Route = createFileRoute("/audit-log")({
   ),
   head: () => ({
     meta: [
-      { title: "Audit log & backups — Winstone Pulse" },
+      { title: "Audit log & backups — WinFlux" },
       {
         name: "description",
         content:
           "Who created, edited or archived each CRM record, plus daily backups and safe single-record restore.",
       },
-      { property: "og:title", content: "Audit log & backups — Winstone Pulse" },
+      { property: "og:title", content: "Audit log & backups — WinFlux" },
       {
         property: "og:description",
         content: "CRM change history, daily backups and safe restore.",

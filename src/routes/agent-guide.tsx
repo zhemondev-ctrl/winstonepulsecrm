@@ -20,13 +20,13 @@ export const Route = createFileRoute("/agent-guide")({
   ),
   head: () => ({
     meta: [
-      { title: "ব্যবহার নির্দেশিকা — Winstone Pulse" },
+      { title: "ব্যবহার নির্দেশিকা — WinFlux" },
       {
         name: "description",
         content:
           "এজেন্ট ও টিম লিডারের জন্য বাংলায় সংক্ষিপ্ত নির্দেশিকা — দিনের কাজ, কল রিপোর্ট, ফলো-আপ ও স্ক্রিনের বার্তার অর্থ।",
       },
-      { property: "og:title", content: "ব্যবহার নির্দেশিকা — Winstone Pulse" },
+      { property: "og:title", content: "ব্যবহার নির্দেশিকা — WinFlux" },
       { property: "og:type", content: "article" },
       { property: "og:locale", content: "bn_BD" },
     ],

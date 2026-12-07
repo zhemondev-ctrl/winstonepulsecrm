@@ -20,7 +20,7 @@ export const Route = createFileRoute("/arena")({
   ),
   head: () => ({
     meta: [
-      { title: "মডেল এরিনা — Winstone Pulse" },
+      { title: "মডেল এরিনা — WinFlux" },
       {
         name: "description",
         content:

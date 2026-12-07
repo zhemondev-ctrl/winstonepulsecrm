@@ -33,13 +33,13 @@ export const Route = createFileRoute("/qualify")({
   ),
   head: () => ({
     meta: [
-      { title: "WhatsApp Lead Qualification — Winstone Pulse" },
+      { title: "WhatsApp Lead Qualification — WinFlux" },
       {
         name: "description",
         content:
           "Bangla, English and Banglish WhatsApp enquiries scored with budget, area, bed/bath and timeline.",
       },
-      { property: "og:title", content: "WhatsApp Lead Qualification — Winstone Pulse" },
+      { property: "og:title", content: "WhatsApp Lead Qualification — WinFlux" },
       {
         property: "og:description",
         content: "Hot-lead priority and executive summaries for agents.",

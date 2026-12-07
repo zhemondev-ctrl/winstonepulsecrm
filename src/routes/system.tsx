@@ -75,13 +75,13 @@ export const Route = createFileRoute("/system")({
   validateSearch: sectionSearch,
   head: () => ({
     meta: [
-      { title: "IT Console — Agent Work & Operations | Winstone Pulse" },
+      { title: "IT Console — Agent Work & Operations | WinFlux" },
       {
         name: "description",
         content:
           "Winstone Pulse IT Console: agent pending work, handout eligibility reviews, staff access and system operations.",
       },
-      { property: "og:title", content: "IT Console — Winstone Pulse" },
+      { property: "og:title", content: "IT Console — WinFlux" },
       {
         property: "og:description",
         content: "Agent work, secured handout eligibility reviews, staff access and IT operations.",

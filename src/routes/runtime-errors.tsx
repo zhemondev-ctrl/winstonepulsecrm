@@ -45,13 +45,13 @@ export const Route = createFileRoute("/runtime-errors")({
   ),
   head: () => ({
     meta: [
-      { title: "Runtime Errors & Deployment Health — Winstone Pulse" },
+      { title: "Runtime Errors & Deployment Health — WinFlux" },
       {
         name: "description",
         content:
           "HQ/IT review of recent crashes, affected pages, live-site health checks and resolution status.",
       },
-      { property: "og:title", content: "Runtime Errors & Deployment Health — Winstone Pulse" },
+      { property: "og:title", content: "Runtime Errors & Deployment Health — WinFlux" },
       {
         property: "og:description",
         content: "Recent crashes, affected routes and resolution status for HQ and IT.",

@@ -24,13 +24,13 @@ export const Route = createFileRoute("/booking-review")({
   ),
   head: () => ({
     meta: [
-      { title: "Booking Review — Winstone Pulse" },
+      { title: "Booking Review — WinFlux" },
       {
         name: "description",
         content:
           "HQ reviews agent booking requests and approves or rejects them before they reach Winstone OS.",
       },
-      { property: "og:title", content: "Booking Review — Winstone Pulse" },
+      { property: "og:title", content: "Booking Review — WinFlux" },
       {
         property: "og:description",
         content: "Approve or reject booking requests before they are sent to Winstone OS.",

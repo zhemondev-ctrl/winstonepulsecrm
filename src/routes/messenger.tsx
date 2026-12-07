@@ -18,13 +18,13 @@ export const Route = createFileRoute("/messenger")({
   ),
   head: () => ({
     meta: [
-      { title: "Messenger Inbox — Winstone Pulse" },
+      { title: "Messenger Inbox — WinFlux" },
       {
         name: "description",
         content:
           "Facebook Messenger shared inbox for Winstone agents — preview with demo conversations until the Page is connected.",
       },
-      { property: "og:title", content: "Messenger Inbox — Winstone Pulse" },
+      { property: "og:title", content: "Messenger Inbox — WinFlux" },
       {
         property: "og:description",
         content: "Role-scoped Messenger inbox foundation for Winstone sales agents.",

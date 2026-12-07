@@ -30,9 +30,9 @@ export const Route = createFileRoute("/migration-export")({
   ),
   head: () => ({
     meta: [
-      { title: "Migration Export Center — Winstone Pulse" },
+      { title: "Migration Export Center — WinFlux" },
       { name: "description", content: "Read-only CRM1 → CRM2 data export bundle for IT." },
-      { property: "og:title", content: "Migration Export Center — Winstone Pulse" },
+      { property: "og:title", content: "Migration Export Center — WinFlux" },
       {
         property: "og:description",
         content: "Read-only migration bundle with manifest and checksums.",

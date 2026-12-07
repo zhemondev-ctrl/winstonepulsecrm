@@ -31,13 +31,13 @@ export const Route = createFileRoute("/recorder")({
   ),
   head: () => ({
     meta: [
-      { title: "Recorder — Winstone Pulse" },
+      { title: "Recorder — WinFlux" },
       {
         name: "description",
         content:
           "Call and voice recordings with automatic transcript, AI summary, key takeaways and action items.",
       },
-      { property: "og:title", content: "Recorder — Winstone Pulse" },
+      { property: "og:title", content: "Recorder — WinFlux" },
       {
         property: "og:description",
         content: "Call history with transcripts, AI summaries, takeaways and action items.",

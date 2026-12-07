@@ -57,15 +57,15 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   ),
   head: () => ({
     meta: [
-      { title: "Approve access · Winstone Pulse" },
+      { title: "Approve access · WinFlux" },
       {
         name: "description",
-        content: "Approve or deny an AI assistant's access to the Winstone Pulse.",
+        content: "Approve or deny an AI assistant's access to WinFlux.",
       },
-      { property: "og:title", content: "Approve access · Winstone Pulse" },
+      { property: "og:title", content: "Approve access · WinFlux" },
       {
         property: "og:description",
-        content: "Approve or deny an AI assistant's access to the Winstone Pulse.",
+        content: "Approve or deny an AI assistant's access to WinFlux.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

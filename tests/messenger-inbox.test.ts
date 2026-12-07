@@ -160,7 +160,7 @@ describe("Facebook not connected", () => {
   it("the /messenger page still keeps its own head metadata and reuses the same inbox", () => {
     const page = readFileSync("src/routes/messenger.tsx", "utf8");
     expect(page).toMatch(/createFileRoute\("\/messenger"\)/);
-    expect(page).toMatch(/Messenger Inbox — Winstone Pulse/);
+    expect(page).toMatch(/Messenger Inbox — WinFlux/);
     expect(page).toMatch(/<MessengerInbox \/>/);
   });
   it("durable storage migration is applied and the ingestion switch still gates the webhook", () => {

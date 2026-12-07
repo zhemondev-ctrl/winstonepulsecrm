@@ -11,13 +11,13 @@ export const Route = createFileRoute("/terms")({
   ),
   head: () => ({
     meta: [
-      { title: "Terms of Service — Winstone Pulse" },
+      { title: "Terms of Service — WinFlux" },
       {
         name: "description",
         content:
           "Terms of Service for Winstone Pulse: access conditions, acceptable use, data ownership and liability.",
       },
-      { property: "og:title", content: "Terms of Service — Winstone Pulse" },
+      { property: "og:title", content: "Terms of Service — WinFlux" },
       {
         property: "og:description",
         content:

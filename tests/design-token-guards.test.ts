@@ -20,10 +20,10 @@ describe("design tokens that must not silently collapse", () => {
     expect(hover).not.toBe("var(--shadow-card)");
   });
 
-  it("muted support text clears WCAG AA on the ivory background", () => {
-    // #F5F2EA background; #6F6B64 measures 4.74:1 (AA needs 4.5:1 for body text).
-    // #77736C measured 4.22:1 and was rejected.
-    expect(root).toContain("--muted-foreground: oklch(from #6F6B64 l c h);");
+  it("muted support text clears WCAG AA on the WinFlux page tint", () => {
+    // #F6F8FC page tint; #5B6472 measures 5.63:1 (AA needs 4.5:1 for body text).
+    // #77736C measured 4.22:1 on the old ivory page and was rejected.
+    expect(root).toContain("--muted-foreground: oklch(from #5b6472 l c h);");
     // The old value may only survive in the explanatory comment above it.
     expect(root).not.toMatch(/--muted-foreground:\s*oklch\(from #77736C/);
   });

@@ -17,13 +17,13 @@ export const Route = createFileRoute("/site-visits")({
   ),
   head: () => ({
     meta: [
-      { title: "Site Visits — Winstone Pulse" },
+      { title: "Site Visits — WinFlux" },
       {
         name: "description",
         content:
           "Schedule site visits on your own leads, get reminders and update each visit's status.",
       },
-      { property: "og:title", content: "Site Visits — Winstone Pulse" },
+      { property: "og:title", content: "Site Visits — WinFlux" },
       {
         property: "og:description",
         content: "Agent site visit scheduling, reminders and status updates.",

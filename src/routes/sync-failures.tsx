@@ -31,13 +31,13 @@ export const Route = createFileRoute("/sync-failures")({
   ),
   head: () => ({
     meta: [
-      { title: "Android sync failures — Winstone Pulse" },
+      { title: "Android sync failures — WinFlux" },
       {
         name: "description",
         content:
           "HQ/IT read-only summary of agent phone sync failures by error type and agent, with recommended next steps.",
       },
-      { property: "og:title", content: "Android sync failures — Winstone Pulse" },
+      { property: "og:title", content: "Android sync failures — WinFlux" },
       {
         property: "og:description",
         content:

@@ -23,13 +23,13 @@ export const Route = createFileRoute("/score-versions")({
   ),
   head: () => ({
     meta: [
-      { title: "Dated score versions — Winstone Pulse" },
+      { title: "Dated score versions — WinFlux" },
       {
         name: "description",
         content:
           "Executive HQ daily scores with dated formula versions and separate historical calculations.",
       },
-      { property: "og:title", content: "Dated score versions — Winstone Pulse" },
+      { property: "og:title", content: "Dated score versions — WinFlux" },
       {
         property: "og:description",
         content: "Review each Dhaka day's applicable score formula and agent results.",

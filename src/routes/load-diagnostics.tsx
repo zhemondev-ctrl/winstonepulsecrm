@@ -48,13 +48,13 @@ export const Route = createFileRoute("/load-diagnostics")({
   ),
   head: () => ({
     meta: [
-      { title: "Page-load diagnostics — Winstone Pulse" },
+      { title: "Page-load diagnostics — WinFlux" },
       {
         name: "description",
         content:
           "HQ/IT read-only summary of module-load failures, missing startup files and automatic recovery outcomes.",
       },
-      { property: "og:title", content: "Page-load diagnostics — Winstone Pulse" },
+      { property: "og:title", content: "Page-load diagnostics — WinFlux" },
       {
         property: "og:description",
         content:

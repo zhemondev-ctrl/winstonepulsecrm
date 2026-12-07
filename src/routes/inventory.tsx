@@ -22,9 +22,9 @@ export const Route = createFileRoute("/inventory")({
   ),
   head: () => ({
     meta: [
-      { title: "ইনভেন্টরি — Winstone Pulse" },
+      { title: "ইনভেন্টরি — WinFlux" },
       { name: "description", content: "পোস্ট-কল রিপোর্টের Requirement তালিকা পরিচালনা করুন।" },
-      { property: "og:title", content: "ইনভেন্টরি — Winstone Pulse" },
+      { property: "og:title", content: "ইনভেন্টরি — WinFlux" },
       { property: "og:description", content: "পোস্ট-কল রিপোর্টের Requirement তালিকা।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

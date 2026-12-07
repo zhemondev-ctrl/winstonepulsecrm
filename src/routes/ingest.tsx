@@ -32,13 +32,13 @@ export const Route = createFileRoute("/ingest")({
   ),
   head: () => ({
     meta: [
-      { title: "Ingest Validation — Winstone Pulse" },
+      { title: "Ingest Validation — WinFlux" },
       {
         name: "description",
         content:
           "Check the phone app's data pipes: endpoint health, payload validation and the data problems worth fixing before the floor goes live.",
       },
-      { property: "og:title", content: "Ingest Validation — Winstone Pulse" },
+      { property: "og:title", content: "Ingest Validation — WinFlux" },
       {
         property: "og:description",
         content: "Validate call recording, WhatsApp and lead payloads against the live rules.",

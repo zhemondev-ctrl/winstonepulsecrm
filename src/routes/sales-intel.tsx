@@ -32,13 +32,13 @@ export const Route = createFileRoute("/sales-intel")({
   validateSearch: sectionSearch,
   head: () => ({
     meta: [
-      { title: "Sales Intelligence — Winstone Pulse" },
+      { title: "Sales Intelligence — WinFlux" },
       {
         name: "description",
         content:
           "AI Sales Brief, Smart Pitchbook, verified market facts, permanent pitch history and pitch effectiveness inside Winstone Pulse.",
       },
-      { property: "og:title", content: "Sales Intelligence — Winstone Pulse" },
+      { property: "og:title", content: "Sales Intelligence — WinFlux" },
       {
         property: "og:description",
         content:

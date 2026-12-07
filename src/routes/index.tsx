@@ -65,7 +65,7 @@ export const Route = createFileRoute("/")({
           "Winstone Pulse — The Premium Real Estate CRM; leads, calls, follow-ups and team performance.",
       },
       { property: "og:url", content: "https://crm.winstonebd.com/" },
-      { property: "og:site_name", content: "Winstone Pulse" },
+      { property: "og:site_name", content: "WinFlux" },
     ],
     links: [{ rel: "canonical", href: "https://crm.winstonebd.com/" }],
     scripts: [

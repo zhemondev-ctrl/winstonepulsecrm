@@ -53,13 +53,13 @@ export const Route = createFileRoute("/diagnostics")({
   ),
   head: () => ({
     meta: [
-      { title: "Call & page diagnostics — Winstone Pulse" },
+      { title: "Call & page diagnostics — WinFlux" },
       {
         name: "description",
         content:
           "Staff call-log permission evidence, recording upload and summary status alongside page-load diagnostics.",
       },
-      { property: "og:title", content: "Call & page diagnostics — Winstone Pulse" },
+      { property: "og:title", content: "Call & page diagnostics — WinFlux" },
       {
         property: "og:description",
         content:

@@ -22,12 +22,12 @@ export const Route = createFileRoute("/service-bill-alert")({
   ),
   head: () => ({
     meta: [
-      { title: "Service Bill Alert — Winstone Pulse" },
+      { title: "Service Bill Alert — WinFlux" },
       {
         name: "description",
-        content: "Winstone Pulse IT service bill awaiting authorized human review.",
+        content: "WinFlux IT service bill awaiting authorized human review.",
       },
-      { property: "og:title", content: "Service Bill Alert — Winstone Pulse" },
+      { property: "og:title", content: "Service Bill Alert — WinFlux" },
       { property: "og:description", content: "Review-only Winstone IT service bill notice." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

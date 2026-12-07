@@ -20,12 +20,12 @@ export const Route = createFileRoute("/reset-password")({
   ),
   head: () => ({
     meta: [
-      { title: "নতুন পাসওয়ার্ড সেট করুন — Winstone Pulse" },
+      { title: "নতুন পাসওয়ার্ড সেট করুন — WinFlux" },
       {
         name: "description",
-        content: "Winstone Pulse এজেন্টদের জন্য নিরাপদ নতুন পাসওয়ার্ড সেট করার পেজ।",
+        content: "WinFlux এজেন্টদের জন্য নিরাপদ নতুন পাসওয়ার্ড সেট করার পেজ।",
       },
-      { property: "og:title", content: "নতুন পাসওয়ার্ড সেট করুন — Winstone Pulse" },
+      { property: "og:title", content: "নতুন পাসওয়ার্ড সেট করুন — WinFlux" },
       {
         property: "og:description",
         content: "একবার ব্যবহারযোগ্য লিংক দিয়ে নিজের নতুন পাসওয়ার্ড সেট করুন।",

@@ -13,13 +13,13 @@ export const Route = createFileRoute("/integrations")({
   ),
   head: () => ({
     meta: [
-      { title: "Integration Status — Winstone Pulse" },
+      { title: "Integration Status — WinFlux" },
       {
         name: "description",
         content:
           "Messenger, WhatsApp, Windsor.ai, Google Drive and Winstone OS status, evidence boundaries and required verification steps.",
       },
-      { property: "og:title", content: "Integration Status — Winstone Pulse" },
+      { property: "og:title", content: "Integration Status — WinFlux" },
       {
         property: "og:description",
         content:

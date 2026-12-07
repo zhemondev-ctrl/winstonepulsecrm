@@ -11,16 +11,16 @@ export const Route = createFileRoute("/privacy")({
   ),
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Winstone Pulse" },
+      { title: "Privacy Policy — WinFlux" },
       {
         name: "description",
         content:
           "Winstone Pulse privacy policy: how lead, call and WhatsApp data is collected, used, stored and protected.",
       },
-      { property: "og:title", content: "Privacy Policy — Winstone Pulse" },
+      { property: "og:title", content: "Privacy Policy — WinFlux" },
       {
         property: "og:description",
-        content: "How Winstone Pulse handles tele-sales data, recordings and user information.",
+        content: "How WinFlux handles tele-sales data, recordings and user information.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

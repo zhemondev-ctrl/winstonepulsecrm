@@ -19,12 +19,12 @@ export const Route = createFileRoute("/agent-activity")({
   ),
   head: () => ({
     meta: [
-      { title: "Agent activity — Winstone Pulse" },
+      { title: "Agent activity — WinFlux" },
       {
         name: "description",
         content: "Staff-only view of agent last login, pending backlog and Android sign-in.",
       },
-      { property: "og:title", content: "Agent activity — Winstone Pulse" },
+      { property: "og:title", content: "Agent activity — WinFlux" },
       {
         property: "og:description",
         content: "Last login, backlog and Android status for each agent.",

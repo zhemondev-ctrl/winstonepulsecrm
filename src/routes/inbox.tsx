@@ -27,13 +27,13 @@ import {
 export const Route = createFileRoute("/inbox")({
   head: () => ({
     meta: [
-      { title: "Support & Messenger Inbox — Winstone Pulse" },
+      { title: "Support & Messenger Inbox — WinFlux" },
       {
         name: "description",
         content:
           "Separate Support Desk and Messenger queues in Winstone Pulse; Messenger remains a disconnected demo until verified setup.",
       },
-      { property: "og:title", content: "Support & Messenger Inbox — Winstone Pulse" },
+      { property: "og:title", content: "Support & Messenger Inbox — WinFlux" },
       {
         property: "og:description",
         content:

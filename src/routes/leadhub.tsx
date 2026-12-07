@@ -49,13 +49,13 @@ export const Route = createFileRoute("/leadhub")({
   ),
   head: () => ({
     meta: [
-      { title: "LeadHub Nexus — Winstone Pulse" },
+      { title: "LeadHub Nexus — WinFlux" },
       {
         name: "description",
         content:
           "LeadHub Nexus — canonical lead database ও lead operations: import, data quality ও deduplication, quota এবং lead assignment।",
       },
-      { property: "og:title", content: "LeadHub Nexus — Winstone Pulse" },
+      { property: "og:title", content: "LeadHub Nexus — WinFlux" },
       {
         property: "og:description",
         content: "Canonical lead identity, master pool এবং auditable agent assignment।",

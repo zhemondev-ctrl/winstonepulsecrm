@@ -24,13 +24,13 @@ export const Route = createFileRoute("/security")({
   ),
   head: () => ({
     meta: [
-      { title: "Security History & Access — Winstone Pulse" },
+      { title: "Security History & Access — WinFlux" },
       {
         name: "description",
         content:
           "Role-scoped access guidance and authority-only dated security evidence with scan and code revision comparisons.",
       },
-      { property: "og:title", content: "Security History & Access — Winstone Pulse" },
+      { property: "og:title", content: "Security History & Access — WinFlux" },
       {
         property: "og:description",
         content:

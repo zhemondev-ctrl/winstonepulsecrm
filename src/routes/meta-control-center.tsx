@@ -16,13 +16,13 @@ export const Route = createFileRoute("/meta-control-center")({
   ),
   head: () => ({
     meta: [
-      { title: "Meta Integration & Webhook Control Center — Winstone Pulse" },
+      { title: "Meta Integration & Webhook Control Center — WinFlux" },
       {
         name: "description",
         content:
           "Secure Meta Page and webhook preparation, permission evidence, diagnostics boundaries and isolated synthetic tests for Winstone Pulse.",
       },
-      { property: "og:title", content: "Meta Control Center — Winstone Pulse" },
+      { property: "og:title", content: "Meta Control Center — WinFlux" },
       {
         property: "og:description",
         content:

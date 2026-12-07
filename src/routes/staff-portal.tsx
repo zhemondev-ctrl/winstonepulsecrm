@@ -22,12 +22,12 @@ export const Route = createFileRoute("/staff-portal")({
   ),
   head: () => ({
     meta: [
-      { title: "HQ Staff Portal — Winstone Pulse" },
+      { title: "HQ Staff Portal — WinFlux" },
       {
         name: "description",
         content: "HQ-only read-only view of each agent's reports, score and assigned leads.",
       },
-      { property: "og:title", content: "HQ Staff Portal — Winstone Pulse" },
+      { property: "og:title", content: "HQ Staff Portal — WinFlux" },
       {
         property: "og:description",
         content: "See any agent's reports, performance and leads without the Agent Desk.",

@@ -22,12 +22,12 @@ export const Route = createFileRoute("/credits")({
   ),
   head: () => ({
     meta: [
-      { title: "ক্রেডিট বিল — Winstone Pulse" },
+      { title: "ক্রেডিট বিল — WinFlux" },
       {
         name: "description",
         content: "মাসভিত্তিক এআই ব্যবহার ও অনুমানিত লোভাবল ক্রেডিট খরচের রিপোর্ট।",
       },
-      { property: "og:title", content: "ক্রেডিট বিল — Winstone Pulse" },
+      { property: "og:title", content: "ক্রেডিট বিল — WinFlux" },
       { property: "og:description", content: "এআই কাজের মাসিক ক্রেডিট খরচের হিসাব।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

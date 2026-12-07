@@ -16,7 +16,7 @@ export const Route = createFileRoute("/messenger-setup")({
   ),
   head: () => ({
     meta: [
-      { title: "Messenger & Windsor.ai Connection Progress — Winstone Pulse" },
+      { title: "Messenger & Windsor.ai Connection Progress — WinFlux" },
       {
         name: "description",
         content:
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/messenger-setup")({
       },
       {
         property: "og:title",
-        content: "Messenger & Windsor.ai Connection Progress — Winstone Pulse",
+        content: "Messenger & Windsor.ai Connection Progress — WinFlux",
       },
       {
         property: "og:description",

@@ -35,12 +35,12 @@ export const Route = createFileRoute("/contributions")({
   ),
   head: () => ({
     meta: [
-      { title: "এজেন্ট অবদান রিপোর্ট — Winstone Pulse" },
+      { title: "এজেন্ট অবদান রিপোর্ট — WinFlux" },
       {
         name: "description",
         content: "HQ review of agents' daily 5:20 PM contribution reports by date and agent.",
       },
-      { property: "og:title", content: "এজেন্ট অবদান রিপোর্ট — Winstone Pulse" },
+      { property: "og:title", content: "এজেন্ট অবদান রিপোর্ট — WinFlux" },
       { property: "og:description", content: "HQ review of agents' daily contribution reports." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

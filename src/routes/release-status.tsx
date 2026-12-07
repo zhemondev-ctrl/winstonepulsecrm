@@ -15,13 +15,13 @@ export const Route = createFileRoute("/release-status")({
   ),
   head: () => ({
     meta: [
-      { title: "Implementation & Release Status — Winstone Pulse" },
+      { title: "Implementation & Release Status — WinFlux" },
       {
         name: "description",
         content:
           "Authority dashboard for CRM implementation, business authorization, dated security review and publication evidence.",
       },
-      { property: "og:title", content: "Implementation & Release Status — Winstone Pulse" },
+      { property: "og:title", content: "Implementation & Release Status — WinFlux" },
       {
         property: "og:description",
         content:

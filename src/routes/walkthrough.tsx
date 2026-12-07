@@ -12,13 +12,13 @@ export const Route = createFileRoute("/walkthrough")({
   ),
   head: () => ({
     meta: [
-      { title: "CRM Walkthrough — Winstone Pulse" },
+      { title: "CRM Walkthrough — WinFlux" },
       {
         name: "description",
         content:
           "Interactive guide to Sales Agent, LeadHub Nexus, Executive HQ and IT Console workflows, responsibilities and evidence boundaries.",
       },
-      { property: "og:title", content: "CRM Walkthrough — Winstone Pulse" },
+      { property: "og:title", content: "CRM Walkthrough — WinFlux" },
       {
         property: "og:description",
         content:

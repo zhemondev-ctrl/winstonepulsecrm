@@ -16,13 +16,13 @@ export const Route = createFileRoute("/social-pages")({
   ),
   head: () => ({
     meta: [
-      { title: "সোশ্যাল পেজ ও গ্রুপ — Winstone Pulse" },
+      { title: "সোশ্যাল পেজ ও গ্রুপ — WinFlux" },
       {
         name: "description",
         content:
           "HQ management of the Facebook pages and groups agents select when logging social media work.",
       },
-      { property: "og:title", content: "সোশ্যাল পেজ ও গ্রুপ — Winstone Pulse" },
+      { property: "og:title", content: "সোশ্যাল পেজ ও গ্রুপ — WinFlux" },
       {
         property: "og:description",
         content:

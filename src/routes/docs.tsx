@@ -18,12 +18,12 @@ export const Route = createFileRoute("/docs")({
   ),
   head: () => ({
     meta: [
-      { title: "Winstone Pulse ডকুমেন্টেশন" },
+      { title: "WinFlux ডকুমেন্টেশন" },
       {
         name: "description",
-        content: "Winstone Pulse ব্যবহারের নির্দেশিকা — এজেন্ট ডেস্ক, কল রিপোর্ট, ফলো-আপ ও এইচকিউ।",
+        content: "WinFlux ব্যবহারের নির্দেশিকা — এজেন্ট ডেস্ক, কল রিপোর্ট, ফলো-আপ ও এইচকিউ।",
       },
-      { property: "og:title", content: "Winstone Pulse ডকুমেন্টেশন" },
+      { property: "og:title", content: "WinFlux ডকুমেন্টেশন" },
       {
         property: "og:description",
         content: "এজেন্ট, টিম লিডার ও এইচকিউ-এর জন্য ধাপে ধাপে নির্দেশিকা।",

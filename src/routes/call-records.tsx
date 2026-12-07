@@ -23,13 +23,13 @@ export const Route = createFileRoute("/call-records")({
   ),
   head: () => ({
     meta: [
-      { title: "Call records — Winstone Pulse" },
+      { title: "Call records — WinFlux" },
       {
         name: "description",
         content:
           "HQ/IT read-only call records per agent, with phone call-log confirmation and AI summaries.",
       },
-      { property: "og:title", content: "Call records — Winstone Pulse" },
+      { property: "og:title", content: "Call records — WinFlux" },
       {
         property: "og:description",
         content: "Each agent's synced calls, call-log confirmed answers and leads reached per day.",

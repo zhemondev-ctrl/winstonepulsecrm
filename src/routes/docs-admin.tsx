@@ -23,12 +23,12 @@ export const Route = createFileRoute("/docs-admin")({
   ),
   head: () => ({
     meta: [
-      { title: "ডকুমেন্টেশন ব্যবস্থাপনা — Winstone Pulse" },
+      { title: "ডকুমেন্টেশন ব্যবস্থাপনা — WinFlux" },
       {
         name: "description",
-        content: "Winstone Pulse-এর নির্দেশিকা পাতা তৈরি, সম্পাদনা ও প্রকাশ করার কনসোল।",
+        content: "WinFlux-এর নির্দেশিকা পাতা তৈরি, সম্পাদনা ও প্রকাশ করার কনসোল।",
       },
-      { property: "og:title", content: "ডকুমেন্টেশন ব্যবস্থাপনা — Winstone Pulse" },
+      { property: "og:title", content: "ডকুমেন্টেশন ব্যবস্থাপনা — WinFlux" },
       {
         property: "og:description",
         content: "খসড়া থেকে প্রকাশ পর্যন্ত নির্দেশিকা পাতার নিয়ন্ত্রণ।",

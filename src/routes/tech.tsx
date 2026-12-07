@@ -30,15 +30,15 @@ export const Route = createFileRoute("/tech")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "System Architect Control Center — Winstone Pulse" },
+      { title: "System Architect Control Center — WinFlux" },
       {
         name: "description",
-        content: "Restricted maintenance unlock control for the Winstone Pulse System Architect.",
+        content: "Restricted maintenance unlock control for the WinFlux System Architect.",
       },
-      { property: "og:title", content: "System Architect Control Center — Winstone Pulse" },
+      { property: "og:title", content: "System Architect Control Center — WinFlux" },
       {
         property: "og:description",
-        content: "Restricted maintenance unlock control for the Winstone Pulse System Architect.",
+        content: "Restricted maintenance unlock control for the WinFlux System Architect.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

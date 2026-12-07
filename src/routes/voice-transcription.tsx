@@ -14,9 +14,9 @@ export const Route = createFileRoute("/voice-transcription")({
   component: VoiceTranscriptionPage,
   head: () => ({
     meta: [
-      { title: "Voice Transcription — Winstone Pulse" },
+      { title: "Voice Transcription — WinFlux" },
       { name: "description", content: "Record Bengali speech and get instant transcription" },
-      { property: "og:title", content: "Voice Transcription — Winstone Pulse" },
+      { property: "og:title", content: "Voice Transcription — WinFlux" },
       {
         property: "og:description",
         content: "Record Bengali speech and get instant transcription",

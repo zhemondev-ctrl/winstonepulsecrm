@@ -47,13 +47,13 @@ export const Route = createFileRoute("/unit-board")({
   ),
   head: () => ({
     meta: [
-      { title: "Unit Inventory & Booking — Winstone Pulse" },
+      { title: "Unit Inventory & Booking — WinFlux" },
       {
         name: "description",
         content:
           "Live apartment, commercial and plot inventory with BDT payment plans and booking slips.",
       },
-      { property: "og:title", content: "Unit Inventory & Booking — Winstone Pulse" },
+      { property: "og:title", content: "Unit Inventory & Booking — WinFlux" },
       {
         property: "og:description",
         content: "Available, Booked, Sold, Blocked units with Lakh/Crore payment schedules.",

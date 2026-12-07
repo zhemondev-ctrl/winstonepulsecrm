@@ -20,13 +20,13 @@ export const Route = createFileRoute("/call-sandbox")({
   ),
   head: () => ({
     meta: [
-      { title: "Offline call sandbox — Winstone Pulse" },
+      { title: "Offline call sandbox — WinFlux" },
       {
         name: "description",
         content:
           "Local synthetic call-test results, recording evidence and simulated summary states without live CRM writes.",
       },
-      { property: "og:title", content: "Offline call sandbox — Winstone Pulse" },
+      { property: "og:title", content: "Offline call sandbox — WinFlux" },
       {
         property: "og:description",
         content: "Browser-local Android sandbox results and synthetic summary simulation.",

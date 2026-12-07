@@ -11,9 +11,9 @@ export const Route = createFileRoute("/dispatch")({
   ),
   head: () => ({
     meta: [
-      { title: "Dispatch moved to LeadHub Nexus — Winstone Pulse" },
+      { title: "Dispatch moved to LeadHub Nexus — WinFlux" },
       { name: "description", content: "Lead operations have moved to LeadHub Nexus." },
-      { property: "og:title", content: "Dispatch moved to LeadHub Nexus — Winstone Pulse" },
+      { property: "og:title", content: "Dispatch moved to LeadHub Nexus — WinFlux" },
       {
         property: "og:description",
         content:

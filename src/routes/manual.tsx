@@ -19,16 +19,16 @@ export const Route = createFileRoute("/manual")({
   ),
   head: () => ({
     meta: [
-      { title: "System Manual & Client Handover — Winstone Pulse" },
+      { title: "System Manual & Client Handover — WinFlux" },
       {
         name: "description",
         content:
           "Complete A–Z operating manual for Winstone Pulse: roles, workflows, history, exports and security.",
       },
-      { property: "og:title", content: "System Manual — Winstone Pulse" },
+      { property: "og:title", content: "System Manual — WinFlux" },
       {
         property: "og:description",
-        content: "A–Z operating manual and client handover for Winstone Pulse.",
+        content: "A–Z operating manual and client handover for WinFlux.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },

@@ -82,13 +82,13 @@ export const Route = createFileRoute("/hq")({
   validateSearch: sectionSearch,
   head: () => ({
     meta: [
-      { title: "Executive HQ — Winstone Pulse" },
+      { title: "Executive HQ — WinFlux" },
       {
         name: "description",
         content:
           "Executive Headquarters (HQ): central management view of live team performance, agent performance, leaderboards and call/report metrics.",
       },
-      { property: "og:title", content: "Executive HQ — Winstone Pulse" },
+      { property: "og:title", content: "Executive HQ — WinFlux" },
       {
         property: "og:description",
         content:
