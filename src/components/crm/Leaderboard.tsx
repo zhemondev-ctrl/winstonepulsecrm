@@ -22,12 +22,39 @@ export function Leaderboard({
         <Trophy className="size-5 text-idle" />
       </div>
 
+      {stats.length === 0 ? (
+        <p role="status" className="card-elevated p-4 text-sm text-muted-foreground">
+          এখনো কোনো এজেন্টের কল রেকর্ড হয়নি — প্রথম কল হলে তালিকা তৈরি হবে।
+        </p>
+      ) : null}
       <ol className="space-y-2 md:hidden">
         {stats.map((row, index) => (
           <li key={row.profile.id}>
-            <button type="button" disabled={!onSelectAgent} onClick={() => onSelectAgent?.(row.profile.id)} className="card-elevated w-full p-3 text-left disabled:cursor-default">
-              <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"><span className="tabular text-muted-foreground">#{index + 1}</span><span className="truncate font-semibold">{row.profile.name}</span><span className="tabular font-bold">{row.conversionRate.toFixed(0)}%</span></div>
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-xs"><div><dt className="text-muted-foreground">মোট কল</dt><dd className="tabular font-semibold">{row.dials}</dd></div><div><dt className="text-muted-foreground">কথা হয়েছে</dt><dd className="tabular font-semibold">{row.connected}</dd></div><div><dt className="text-muted-foreground">কথার সময়</dt><dd className="tabular font-semibold">{formatTalkTime(row.talkSeconds)}</dd></div></dl>
+            <button
+              type="button"
+              disabled={!onSelectAgent}
+              onClick={() => onSelectAgent?.(row.profile.id)}
+              className="card-elevated w-full p-3 text-left disabled:cursor-default"
+            >
+              <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+                <span className="tabular text-muted-foreground">#{index + 1}</span>
+                <span className="truncate font-semibold">{row.profile.name}</span>
+                <span className="tabular font-bold">{row.conversionRate.toFixed(0)}%</span>
+              </div>
+              <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+                <div>
+                  <dt className="text-muted-foreground">মোট কল</dt>
+                  <dd className="tabular font-semibold">{row.dials}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">কথা হয়েছে</dt>
+                  <dd className="tabular font-semibold">{row.connected}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">কথার সময়</dt>
+                  <dd className="tabular font-semibold">{formatTalkTime(row.talkSeconds)}</dd>
+                </div>
+              </dl>
             </button>
           </li>
         ))}

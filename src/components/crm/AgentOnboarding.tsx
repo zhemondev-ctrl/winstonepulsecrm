@@ -33,8 +33,7 @@ export function dhaka(iso: string | null) {
 
 function steps(r: AgentActivityRow) {
   const passwordSet = r.hasAccount && !r.mustChangePassword && Boolean(r.lastLoginAt);
-  const loginConfirmed =
-    passwordSet && (!r.linkIssuedAt || (r.lastLoginAt ?? "") > r.linkIssuedAt);
+  const loginConfirmed = passwordSet && (!r.linkIssuedAt || (r.lastLoginAt ?? "") > r.linkIssuedAt);
   return [
     { label: "অ্যাকাউন্ট তৈরি", done: r.hasAccount },
     { label: "লিংক পাঠানো", done: Boolean(r.linkIssuedAt) || passwordSet },
@@ -57,7 +56,9 @@ export function AgentOnboarding() {
 
   const link = useMutation({
     mutationFn: (profileId: string) =>
-      issue({ data: { adminToken: getAdminToken() ?? "", profileId, origin: window.location.origin } }),
+      issue({
+        data: { adminToken: getAdminToken() ?? "", profileId, origin: window.location.origin },
+      }),
     onSuccess: (res, profileId) => {
       setShown(null);
       void profileId;
@@ -88,9 +89,15 @@ export function AgentOnboarding() {
         </a>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        ধাপ: অ্যাকাউন্ট (উপরের ফর্ম) → একবারের লিংক পাঠান → এজেন্ট নিজে পাসওয়ার্ড সেট করবে → প্রথম লগইন স্বয়ংক্রিয়ভাবে নিশ্চিত হবে → সক্রিয় করুন। পাসওয়ার্ড কেউ দেখে না।
+        ধাপ: অ্যাকাউন্ট (উপরের ফর্ম) → একবারের লিংক পাঠান → এজেন্ট নিজে পাসওয়ার্ড সেট করবে → প্রথম লগইন
+        স্বয়ংক্রিয়ভাবে নিশ্চিত হবে → সক্রিয় করুন। পাসওয়ার্ড কেউ দেখে না।
       </p>
       {isLoading && <Loader2 className="mt-3 size-4 animate-spin" />}
+      {!isLoading && rows.length === 0 ? (
+        <p role="status" className="mt-3 text-sm text-muted-foreground">
+          এখনো কোনো এজেন্ট অ্যাকাউন্ট নেই — উপরের ফর্মে প্রথমটি তৈরি করুন।
+        </p>
+      ) : null}
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => {
           const s = steps(r);
@@ -98,7 +105,8 @@ export function AgentOnboarding() {
             <li key={r.profileId} className="py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                  {r.name} <span className="tabular text-muted-foreground">· {r.employeeId ?? "—"}</span>
+                  {r.name}{" "}
+                  <span className="tabular text-muted-foreground">· {r.employeeId ?? "—"}</span>
                 </span>
                 <Button
                   size="sm"
@@ -106,7 +114,12 @@ export function AgentOnboarding() {
                   disabled={!r.hasAccount || link.isPending}
                   title="এজেন্টের নিজের ইমেইলে একবার ব্যবহারযোগ্য রিসেট লিংক যাবে; কেউ পাসওয়ার্ড দেখবে না"
                   onClick={() => {
-                    if (window.confirm(`${r.name}-এর ইমেইলে একবার ব্যবহারযোগ্য পাসওয়ার্ড রিসেট লিংক পাঠাবেন?`)) link.mutate(r.profileId);
+                    if (
+                      window.confirm(
+                        `${r.name}-এর ইমেইলে একবার ব্যবহারযোগ্য পাসওয়ার্ড রিসেট লিংক পাঠাবেন?`,
+                      )
+                    )
+                      link.mutate(r.profileId);
                   }}
                 >
                   {link.isPending && link.variables === r.profileId ? (
@@ -137,7 +150,11 @@ export function AgentOnboarding() {
                         : "border-border text-muted-foreground"
                     }`}
                   >
-                    {step.done ? <Check className="size-3" /> : <span className="tabular">{i + 1}</span>}
+                    {step.done ? (
+                      <Check className="size-3" />
+                    ) : (
+                      <span className="tabular">{i + 1}</span>
+                    )}
                     {step.label}
                   </li>
                 ))}
