@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n";
 import { scrollToTopAdaptive } from "@/lib/motion";
 import { DailyPerformance } from "@/components/crm/DailyPerformance";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/signin")({
   errorComponent: ({ error }) => (
@@ -21,13 +22,12 @@ export const Route = createFileRoute("/signin")({
   ),
   head: () => ({
     meta: [
-      { title: "Sign in to your workspace — Winstone Pulse" },
+      { title: `Sign in to your workspace — ${BRAND_NAME}` },
       {
         name: "description",
-        content:
-          "আপনার Winstone Pulse কর্মঘরে প্রবেশ করুন — সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল, এক জায়গা থেকে।",
+        content: `আপনার ${BRAND_NAME} কর্মঘরে প্রবেশ করুন — সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল, এক জায়গা থেকে।`,
       },
-      { property: "og:title", content: "Sign in to your workspace — Winstone Pulse" },
+      { property: "og:title", content: `Sign in to your workspace — ${BRAND_NAME}` },
       {
         property: "og:description",
         content:
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/signin")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Sign in to your workspace — Winstone Pulse" },
+      { name: "twitter:title", content: `Sign in to your workspace — ${BRAND_NAME}` },
       {
         name: "twitter:description",
         content:

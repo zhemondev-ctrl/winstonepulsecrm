@@ -25,6 +25,7 @@ import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
 import { Button } from "@/components/ui/button";
 import { useMyAccount } from "@/lib/session";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+import { BRAND_TITLE } from "@/lib/brand";
 
 export const Route = createFileRoute("/")({
   errorComponent: ({ error }) => (
@@ -32,12 +33,12 @@ export const Route = createFileRoute("/")({
   ),
   head: () => ({
     meta: [
-      { title: "Winstone Pulse — The Premium Real Estate CRM" },
+      { title: BRAND_TITLE },
       {
         name: "description",
         content: "Leads, calls, follow-ups and team performance in one premium real estate CRM.",
       },
-      { property: "og:title", content: "Winstone Pulse — The Premium Real Estate CRM" },
+      { property: "og:title", content: BRAND_TITLE },
       {
         property: "og:description",
         content:
@@ -49,11 +50,10 @@ export const Route = createFileRoute("/")({
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content:
-          "Winstone Pulse — The Premium Real Estate CRM; leads, calls, follow-ups and team performance.",
+        content: `${BRAND_TITLE}; leads, calls, follow-ups and team performance.`,
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Winstone Pulse — The Premium Real Estate CRM" },
+      { name: "twitter:title", content: BRAND_TITLE },
       {
         name: "twitter:description",
         content: "Leads, calls, follow-ups and team performance — one connected sales workspace.",

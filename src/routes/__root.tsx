@@ -22,6 +22,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isModuleLoadError, MODULE_LOAD_ERROR_PATTERN } from "../lib/module-load-error";
 import { buildDeployRecoveryScript } from "../lib/deploy-recovery-script";
+import { BRAND_NAME, BRAND_TITLE } from "@/lib/brand";
 
 const DEPLOY_RECOVERY_SCRIPT = buildDeployRecoveryScript({
   dev: import.meta.env.DEV,
@@ -109,12 +110,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { title: "Winstone Pulse — The Premium Real Estate CRM" },
+      { title: BRAND_TITLE },
       {
         name: "description",
         content: "উইনস্টোন টিমের কল, লিড ও রিপোর্ট — ফোনের হোম স্ক্রিন থেকেই চলবে।",
       },
-      { property: "og:title", content: "Winstone Pulse — The Premium Real Estate CRM" },
+      { property: "og:title", content: BRAND_TITLE },
       {
         property: "og:description",
         content: "উইনস্টোন টিমের কল, লিড ও রিপোর্ট — ফোনের হোম স্ক্রিন থেকেই চলবে।",
@@ -126,7 +127,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "Winstone" },
+      { name: "apple-mobile-web-app-title", content: BRAND_NAME },
     ],
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },

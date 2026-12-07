@@ -20,6 +20,7 @@ import { setAdminToken, useAdminToken, useLeadHubToken } from "@/lib/local-sessi
 import { useMyAccount, useSignOut } from "@/lib/session";
 import { NAV_LABELS, setLang, useLang, useT } from "@/lib/i18n";
 import { filterNavForSurface } from "@/lib/nav-surface";
+import { BRAND_NAME } from "@/lib/brand";
 
 // Overlays, dialogs and gates load on demand so the shared page frame stays small on phones.
 const CommandPalette = lazy(() =>
@@ -166,10 +167,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
             <span className="hidden min-w-0 leading-tight min-[480px]:block">
               <span className="block truncate text-[13px] font-bold tracking-tight">
-                Winstone Pulse
+                {BRAND_NAME}
               </span>
               <span className="hidden truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:block">
-                Premium Real Estate CRM
+                Beyond CRM. Built for Execution.
               </span>
             </span>
           </Link>

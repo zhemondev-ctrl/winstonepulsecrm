@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { signInWithIdentifier } from "@/lib/accounts.functions";
 import { ensureRegistered, saveSignupDraft } from "@/lib/session";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+import { BRAND_NAME } from "@/lib/brand";
 
 const SearchSchema = z.object({
   role: z.literal("agent").catch("agent"),
@@ -31,16 +32,15 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (search) => SearchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "Sign in — Winstone Pulse" },
+      { title: `Sign in — ${BRAND_NAME}` },
       {
         name: "description",
-        content:
-          "Sales agents sign in to their Winstone Pulse desk, or create an account for approval.",
+        content: `Sales agents sign in to their ${BRAND_NAME} desk, or create an account for approval.`,
       },
-      { property: "og:title", content: "Sign in — Winstone Pulse" },
+      { property: "og:title", content: `Sign in — ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "Sales Agent access to the Winstone Pulse tele-sales floor.",
+        content: `Sales Agent access to the ${BRAND_NAME} tele-sales floor.`,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
