@@ -49,6 +49,25 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
+      # Type checks and tests passed for weeks while the production build was
+      # impossible: a vite alias that broke `entities/decode`, and a prerender pass
+      # that 404'd on a static PDF. Neither shows up without running the real build,
+      # so a green run used to say nothing about whether a deployable artifact exists.
+      # Build here, and fail the job if it fails.
+      - name: Production build
+        run: |
+          set -o pipefail
+          if bun run build 2>&1 | tee /tmp/build.log; then
+            echo "build ok: $(du -sh .output | cut -f1) in .output" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### Production build failed"
+            echo '```'
+            grep -E "Error|error|Failed to fetch|UNLOADABLE|Could not resolve" /tmp/build.log | head -40 || tail -40 /tmp/build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Unit tests with coverage
         run: bunx vitest run --coverage
       - name: Coverage summary
