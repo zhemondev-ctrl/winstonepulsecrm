@@ -9,8 +9,28 @@ function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
 }
 
+/**
+ * Every server-side query gets a deadline.
+ *
+ * A paused or unreachable Supabase project does not fail fast: the socket hangs until
+ * the platform's own limit. That was measured on the leaderboard route — 7.3 s for a
+ * request the user had already given up on, with no way to show a retry. A shorter
+ * abort turns "slow, then wrong" into "fast, then honest".
+ *
+ * 8 s is deliberately above a cold REST call (~1 s) and below the point a person
+ * assumes the app is broken.
+ */
+const SERVER_QUERY_TIMEOUT_MS = 8_000;
+
 function createSupabaseFetch(supabaseKey: string): typeof fetch {
   return (input, init) => {
+    // Respect a caller-supplied signal, and add the deadline on top of it.
+    const deadline = AbortSignal.timeout(SERVER_QUERY_TIMEOUT_MS);
+    const callerSignal = init?.signal;
+    const signal =
+      callerSignal && typeof AbortSignal.any === "function"
+        ? AbortSignal.any([callerSignal, deadline])
+        : (callerSignal ?? deadline);
     const headers = new Headers(
       typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
     );
@@ -28,7 +48,7 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
     }
 
     headers.set("apikey", supabaseKey);
-    return fetch(input, { ...init, headers });
+    return fetch(input, { ...init, headers, signal });
   };
 }
 

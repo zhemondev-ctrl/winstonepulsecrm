@@ -27,6 +27,32 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+/**
+ * A read that failed is not the same as "no scores yet".
+ *
+ * The client distinguishes the two by `code`, and by not caching: a 503 that says
+ * "unavailable" with no code and a five-minute stale-while-revalidate header meant a
+ * transient database error kept being served after it had cleared. The Supabase error
+ * is logged, never returned — it can carry the project URL and table names.
+ */
+function unavailable(cause: unknown, where: string): Response {
+  console.error(`[arena/leaderboard] ${where} read failed`, cause);
+  return new Response(
+    JSON.stringify({
+      error: "স্কোর এখন পাওয়া যাচ্ছে না — একটু পরে আবার চেষ্টা করুন।",
+      code: "leaderboard_unavailable",
+    }),
+    {
+      status: 503,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "Retry-After": "30",
+      },
+    },
+  );
+}
+
 export const Route = createFileRoute("/api/public/arena/leaderboard")({
   server: {
     handlers: {
@@ -49,7 +75,7 @@ export const Route = createFileRoute("/api/public/arena/leaderboard")({
           .limit(1)
           .maybeSingle();
 
-        if (latestError) return json({ error: "Leaderboard unavailable" }, 503);
+        if (latestError) return unavailable(latestError, "latest rating snapshot");
         if (!latest) {
           return json({
             category,
@@ -68,7 +94,7 @@ export const Route = createFileRoute("/api/public/arena/leaderboard")({
           .eq("computed_at", latest.computed_at)
           .order("elo", { ascending: false });
 
-        if (error) return json({ error: "Leaderboard unavailable" }, 503);
+        if (error) return unavailable(error, "rating rows");
 
         const { data: models } = await supabaseAdmin
           .from("arena_models")

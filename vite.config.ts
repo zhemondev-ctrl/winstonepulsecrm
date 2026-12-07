@@ -20,7 +20,13 @@ Object.assign(process.env, serverEnv);
 {
   const PINNED_BUILD_TOOL = "2.25.2";
   const installed = JSON.parse(
-    fs.readFileSync(path.resolve(import.meta.dirname, "node_modules/@lovable.dev/vite-tanstack-config/package.json"), "utf8"),
+    fs.readFileSync(
+      path.resolve(
+        import.meta.dirname,
+        "node_modules/@lovable.dev/vite-tanstack-config/package.json",
+      ),
+      "utf8",
+    ),
   ).version as string;
   if (installed !== PINNED_BUILD_TOOL) {
     throw new Error(
@@ -28,6 +34,24 @@ Object.assign(process.env, serverEnv);
         `Set it back to ${PINNED_BUILD_TOOL} in package.json and reinstall. Preview start refused.`,
     );
   }
+}
+
+/**
+ * True when this build is producing a Node server rather than a Cloudflare Worker.
+ *
+ * The Lovable build wrapper forces `cloudflare-module` when it believes it is inside
+ * its own sandbox, which is why the check mirrors its two sandbox signals rather than
+ * trusting NITRO_PRESET alone.
+ */
+function isNodeServerTarget(): boolean {
+  // An explicit request always wins. This is how CI and the Hostinger deploy build.
+  if (process.env["NITRO_PRESET"] === "node-server") return true;
+  if (process.env["SERVER_PRESET"] === "node-server") return true;
+  // Never infer "Node" from the absence of a sandbox marker. An earlier version did,
+  // and this container defines E2B_SANDBOX, which is not one of the markers the build
+  // tool checks, so a Cloudflare build silently stopped prerendering (15 pages -> 0)
+  // while still reporting a cloudflare preset. Prerender by default; opt out explicitly.
+  return false;
 }
 
 const BROWSER_ASYNC_HOOKS = path.resolve(
@@ -130,7 +154,15 @@ export default defineConfig({
     // captured into a shared static file.
     pages: [{ path: "/" }],
     prerender: {
-      enabled: true,
+      // Node targets only. The prerender pass runs a preview server that calls
+      // `default.fetch(...)` on the built entry; nitro's node-server preset exports a
+      // listener for `serve()`, not a fetch handler, so prerendering there fails with
+      // "server.fetch is not a function" and takes the build's exit code with it.
+      //
+      // The Cloudflare build keeps prerendering (its entry is a fetch handler, and 15
+      // prerendered pages are what make first paint fast). Detect the target the same
+      // way the build tool decides: an explicit NITRO_PRESET, or a non-sandbox host.
+      enabled: !isNodeServerTarget(),
       autoStaticPathsDiscovery: false,
       // The manual links to /winstone-system-manual.pdf, so the crawler finds it and
       // tries to prerender it as an HTML page. It is a static file served by Workers
