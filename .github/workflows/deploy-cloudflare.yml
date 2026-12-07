@@ -1,0 +1,113 @@
+# Publishes the Worker to Cloudflare.
+#
+# There is deliberately no `push` trigger. Going live is a decision, not something
+# that happens because a branch was merged — so this runs only when a human starts it
+# from the Actions tab. See docs/DEPLOY_CLOUDFLARE_2026-12-07.md for the prerequisites
+# (an active Supabase project, Worker secrets, and three VITE_ build variables).
+name: Deploy to Cloudflare
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Where to deploy. 'production' uses the live Worker and custom domain."
+        type: choice
+        options: [production, staging]
+        default: staging
+      confirm:
+        description: "Type DEPLOY to confirm. Anything else aborts before any deploy step."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # A typo in an input must never publish. This gate runs before checkout.
+    if: inputs.confirm == 'DEPLOY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Require credentials
+        run: |
+          missing=""
+          [ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            echo "Add them in Settings → Secrets and variables → Actions, then run this again."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Build on npm, not bun: the npm tree is what the deployable target is, and it is
+      # the tree that caught the entities/decode and Tailwind-lockfile breakages.
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      # VITE_ values are inlined at build time, so they must be present now — a Worker
+      # secret set later cannot reach the browser bundle.
+      - name: Build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PROJECT_ID: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -o pipefail
+          timeout 900 npm run build 2>&1 | tee /tmp/build.log | tail -5
+          exit "${PIPESTATUS[0]}"
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler@4 deploy \
+            --config .output/wrangler.json \
+            --compatibility-flags nodejs_compat \
+            --compatibility-date 2026-12-01 \
+            2>&1 | tee /tmp/deploy.log
+          {
+            echo "### Deployed to ${{ inputs.environment }}"
+            echo '```'
+            grep -iE "uploaded|deployed|workers.dev|https://" /tmp/deploy.log | head -10
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Reaching the Worker is not the same as the app working. This checks the two
+      # endpoints that fail independently of each other: a page (SSR + assets) and an
+      # API route (env + database).
+      - name: Smoke check
+        run: |
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
+          if [ -z "$url" ]; then echo "::warning::No workers.dev URL found; check the deploy log."; exit 0; fi
+          echo "Checking $url"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url/")
+          echo "GET / -> $code"
+          api=$(curl -s -o /dev/null -w '%{http_code}' "$url/api/public/arena/leaderboard")
+          type=$(curl -s -o /dev/null -w '%{content_type}' "$url/api/public/arena/leaderboard")
+          echo "GET /api/public/arena/leaderboard -> $api ($type)"
+          [ "$code" = "200" ] || { echo "::error::Home page returned $code"; exit 1; }
+          case "$type" in
+            application/json*) ;;
+            *) echo "::error::API answered $type, not JSON — the JSON error path regressed"; exit 1 ;;
+          esac
+          {
+            echo "### Smoke check"
+            echo "| Path | Status | Content-Type |"
+            echo "| --- | --- | --- |"
+            echo "| \`/\` | $code | — |"
+            echo "| \`/api/public/arena/leaderboard\` | $api | $type |"
+          } >> "$GITHUB_STEP_SUMMARY"
