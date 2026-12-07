@@ -47,6 +47,21 @@ jobs:
 
       - uses: actions/checkout@v5
 
+      # Staging must never share the production Worker. write-wrangler-config.mjs
+      # names the Worker `winflux-crm` by default, so a "staging" run without this
+      # would republish production — the exact thing isolation is meant to prevent.
+      # Supabase separation comes from the GitHub Environment: secrets scoped to
+      # `staging` shadow the repo-level ones, so set VITE_SUPABASE_URL,
+      # VITE_SUPABASE_PROJECT_ID and VITE_SUPABASE_PUBLISHABLE_KEY there.
+      - name: Resolve Worker name
+        id: target
+        run: |
+          if [ "${{ inputs.environment }}" = "staging" ]; then
+            echo "name=winflux-crm-staging" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=winflux-crm" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -61,6 +76,7 @@ jobs:
       # secret set later cannot reach the browser bundle.
       - name: Build
         env:
+          WORKER_NAME: ${{ steps.target.outputs.name }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PROJECT_ID: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}

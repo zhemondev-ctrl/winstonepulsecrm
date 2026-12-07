@@ -76,6 +76,25 @@ Settings → Secrets and variables → Actions → **New repository secret**
 > `VITE_*` তিনটি **বিল্ডের সময়** বান্ডলে ঢোকে। Worker secret হিসেবে পরে দিলে
 > অ্যাপ লোড হবে কিন্তু লগইন কাজ করবে না — এটাই সবচেয়ে সাধারণ ভুল ডিপ্লয়।
 
+**Staging-এর Worker আলাদা।** `write-wrangler-config.mjs` ডিফল্ট নাম `winflux-crm`;
+ওয়ার্কফ্লো `environment: staging` পেলে `--name winflux-crm-staging` (আসলে
+`WORKER_NAME` env দিয়ে) বানায়। ফলে staging রান production-এর Worker **কখনো
+overwrite করবে না** — এটা আগে ছিল, এখন ঠিক করা হয়েছে।
+
+**Staging-এর ভেরিয়েবল দিতে হবে GitHub Environment level-এ** (Settings →
+Environments → `staging` → Environment secrets)। একই নাম বসালে repo-level
+secret-কে ছাপিয়ে যাবে, তাই production Supabase আর staging Supabase আলাদা থাকবে:
+
+| Environment `staging`-এ যে নামগুলো বসাতে হবে | মান কোথা থেকে                                  |
+| -------------------------------------------- | ---------------------------------------------- |
+| `VITE_SUPABASE_URL`                          | staging প্রজেক্টের `https://<ref>.supabase.co` |
+| `VITE_SUPABASE_PROJECT_ID`                   | staging প্রজেক্ট ref                           |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`              | staging → Settings → API                       |
+
+`CLOUDFLARE_*` দুটো repo-level-ই থাকতে পারে (একই account)। `production`
+Environment-এ কিছু না বসালে repo-level মানই ব্যবহৃত হবে — অর্থাৎ বর্তমান আচরণ
+অপরিবর্তিত।
+
 নিচেরগুলো **Worker secret** (runtime) — Workflow ডিপ্লয়ের পরে একবার:
 
 ```bash
@@ -89,7 +108,7 @@ npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 
 1. GitHub → **Actions** → _Deploy to Cloudflare_ → **Run workflow**
 2. `environment: staging`, `confirm: DEPLOY` (হুবহু বড় হাতের)
-3. ওয়ার্কফ্লো নিজেই যা করবে:
+3. ওয়ার্কফ্লো নিজেই যা করবে (Worker নাম `winflux-crm-staging`):
    - `npm ci` (npm, bun নয় — ডিপ্লয়ের টার্গেট npm ট্রি)
    - `npm run build:cf` → `.output/wrangler.json` লিখে
    - `wrangler deploy --dry-run` → আর্টিফ্যাক্ট ডিপ্লয়যোগ্য কি না প্রমাণ

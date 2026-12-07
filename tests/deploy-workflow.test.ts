@@ -114,6 +114,17 @@ describe("corrections the owner required", () => {
     expect(runbook).toMatch(/winflux-crm\.<account>\.workers\.dev\/auth/);
   });
 
+  it("gives staging its own Worker so a staging deploy cannot overwrite production", () => {
+    // write-wrangler-config.mjs defaults the Worker to `winflux-crm` and there is no
+    // `deploy` trigger on push, so the only protection is the workflow passing a
+    // different WORKER_NAME. Without it, "staging" republishes production.
+    expect(wf).toMatch(/name=winflux-crm-staging/);
+    expect(wf).toMatch(/WORKER_NAME: \$\{\{ steps\.target\.outputs\.name \}\}/);
+    // And the generator must actually honour the variable.
+    const writer = readFileSync("scripts/deploy/write-wrangler-config.mjs", "utf8");
+    expect(writer).toMatch(/process\.env\.WORKER_NAME/);
+  });
+
   it("keeps the existing production Site URL untouched", () => {
     expect(runbook).toContain("https://crm.winstonebd.com");
     expect(runbook).toMatch(/অপরিবর্তিত/);
