@@ -46,7 +46,12 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=7168
         run: |
           set -o pipefail
+          # Always leave the last 60 lines in the job summary, pass or fail: the raw
+          # job log is not reliably downloadable from the API, and a green step whose
+          # output vanished is not evidence of anything.
           if bun run typecheck 2>&1 | tee /tmp/typecheck.log; then
+            { echo "### Type check output"; echo '```'; tail -60 /tmp/typecheck.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "type check ok" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           status=${PIPESTATUS[0]}
