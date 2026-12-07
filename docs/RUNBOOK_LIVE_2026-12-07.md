@@ -40,18 +40,24 @@ Restore ছাড়া কোনো হোস্টিংই কাজ কর�
 `0168` সহ **কোনো মাইগ্রেশন এই কাজে প্রয়োগ করা হয়নি**। লাইভ স্কিমার সাথে diff না
 করে ও ব্যাকআপ না নিয়ে চালালে ডেটা হারানোর ঝুঁকি। Diff করার পরেই সিদ্ধান্ত।
 
-### Auth Redirect URL (আপনার পয়েন্ট সঠিক, জরুরি)
+### Auth Redirect URL (সংশোধিত — wildcard নয়)
 
-Supabase Dashboard → **Authentication → URL Configuration**:
+**নিয়ম:** শুধু সেই hostname-গুলো, যা আসলে ব্যবহার হবে। `https://*.workers.dev/**`
+জাতীয় wildcard **দেবেন না** — ওই Worker hostname-এ যার খুশি callback বানাতে পারবে।
 
 ```
-Site URL:        https://winflux.trendflux.space
-Redirect URLs:   https://winflux.trendflux.space/**
-                 https://*.workers.dev/**        ← স্টেজিং যাচাইয়ের জন্য
+Site URL:                    https://crm.winstonebd.com      ← অপরিবর্তিত, ছোঁবেন না
+Additional Redirect URLs:
+  https://winflux-crm.<account>.workers.dev/auth             ← স্টেজিং যাচাই
+  https://winflux.trendflux.space/auth                       ← কাটওভারের পর
 ```
 
-এটা না দিলে লগইনের পরে redirect error। **আমি এটা করতে পারি না** (প্রজেক্ট বন্ধ),
-তাই আপনার করা লাগবে।
+Worker hostname কাটওভারের আগে জানা যায় না বলে **প্রথম ডিপ্লয়ের পরে** ওই একটি
+সুনির্দিষ্ট URL যোগ করুন (wildcard দিয়ে "সুবিধা" নেবেন না)।
+
+> **স্তরের নিয়ম:** আজকের ডিপ্লয় কেবল স্টেজিং। `Site URL` বদলাবেন **কাটওভার
+> সফল হওয়ার পরে**, এবং তখন পুরনো URL-টা Redirect তালিকায় **রেখে** দিন — নইলে
+> পুরনো ডোমেইনের বুকমার্ক/অ্যাপ থেকে লগইন ভাঙবে।
 
 ---
 
@@ -103,40 +109,63 @@ npx wrangler@4 deploy --config .output/wrangler.json --dry-run   # ক্রে�
 
 ---
 
-## ধাপ ৪ — DNS cutover (Hostinger)
+## ধাপ ৪ — Custom Domain (সংশোধিত: সরাসরি CNAME যথেষ্ট **নয়**)
 
-Hostinger → **Domains → trendflux.space → DNS / Nameservers → Manage DNS records**
+### ❌ আগের ভুল (এই রানবুকের প্রথম সংস্করণে ছিল)
 
-### ৪ক. আগে পুরনো রেকর্ড মুছুন
+> "Hostinger-এ `CNAME winflux → workers.dev` বসালেই Custom Domain কাজ করবে"
 
-`winflux` নামে **আগের কোনো A / AAAA / CNAME** থাকলে মুছে দিন — একই নামে দুই
-রেকর্ড থাকলে SSL ইস্যু ব্যর্থ হয়। (এই মুহূর্তে `winflux`-এ কোনো রেকর্ড নেই, তাই
-সাধারণত কিছু মুছতে হবে না — তবু দেখে নিন।)
+**ভুল।** Cloudflare-এর ডকুমেন্টেশন অনুযায়ী Custom Domain-এর পূর্বশর্ত:
 
-### ৪খ. নতুন রেকর্ড
+> _"To add a Custom Domain, you must have: 1. **An active Cloudflare zone.** 2. A Worker to invoke."_
 
-| Type    | Name      | Content                             | TTL  | Proxy                   |
-| ------- | --------- | ----------------------------------- | ---- | ----------------------- |
-| `CNAME` | `winflux` | `winflux-crm.<account>.workers.dev` | Auto | **DNS only (ধূসর মেঘ)** |
+Custom Domain থাকলে **Cloudflare নিজেই** DNS রেকর্ড ও সার্টিফিকেট বানায়। হাতে
+CNAME বসানোর দরকার নেই — বরং ক্ষতিকর।
 
-> প্রথমে **DNS only** রাখুন — আপনার নোটে যেটা বলেছেন, সেটাই ঠিক: SSL ইস্যু
-> নির্বিঘ্নে হবে। SSL active হওয়ার পর চাইলে Proxy (কমলা মেঘ) করতে পারেন।
+### 📍 এই মুহূর্তে যাচাই করা DNS
 
-### ৪গ. Workers-এ কাস্টম ডোমেইন সংযুক্ত করুন
+| রেকর্ড                    | মান                                             | অর্থ                                                |
+| ------------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| `NS trendflux.space`      | `pixel.dns-parking.com`, `byte.dns-parking.com` | **Hostinger-এর ডিএনএস** (Hostinger Operations, UAB) |
+| `A trendflux.space`       | `185.158.133.1` → `lovable-app-cd-1-4.p.l5e.io` | Lovable-এর হোস্ট                                    |
+| `A www.trendflux.space`   | `185.158.133.1`                                 | একই                                                 |
+| `winflux.trendflux.space` | **কোনো রেকর্ড নেই**                             | যোগ করতে হবে                                        |
 
-```bash
-npx wrangler custom-domain attach winflux.trendflux.space
-```
+অর্থাৎ zone এখন **Cloudflare-এ নেই** → Custom Domain এখনই সংযুক্ত করা যাবে না।
 
-(zone Cloudflare-এ না থাকলে এটা কাজ করবে না — সেক্ষেত্রে `CNAME` পথই যথেষ্ট,
-Worker নিজে থেকে হোস্ট হেডার ম্যাচ করবে।)
+### ✅ পছন্দ — দুটি, একটি বেছে নিন
 
-### ৪ঙ. SSL
+#### পথ A: zone Cloudflare-এ আনুন (Custom Domain পাওয়ার একমাত্র পথ)
 
-Cloudflare → SSL/TLS → Overview → **Full (strict)**।
-Let's Encrypt/Cloudflare সার্টিফিকেট ইস্যু হতে ৫–৩০ মিনিট লাগতে পারে।
+1. Cloudflare → **Add a site** → `trendflux.space` (Free প্ল্যান যথেষ্ট)
+2. Cloudflare দুটি nameserver দেবে
+3. **Hostinger hPanel → Domains → trendflux.space → Nameservers → Change**
+   → Cloudflare-এর দুটি NS বসান
+4. অপেক্ষা (সাধারণত ১–২৪ ঘণ্টা) → Cloudflare-এ zone **Active** হবে
+5. তারপর **শুধু একটি কমান্ড**:
+   ```bash
+   npx wrangler custom-domain attach winflux.trendflux.space
+   ```
+   Cloudflare নিজেই DNS রেকর্ড + সার্টিফিকেট বানাবে। হাতে কিছু লিখবেন না।
 
----
+> ⚠️ **সতর্কতা:** NS বদলালে `trendflux.space` ও `www`-এর বর্তমান Lovable
+> পয়েন্টিংও Cloudflare-এ পুনরায় তৈরি করতে হবে। Lovable যে A/CNAME মান দেয়, সেটা
+> আগে লিখে রাখুন — নইলে মূল সাইট বন্ধ হয়ে যেতে পারে।
+
+#### পথ B: DNS Hostinger-এই রাখুন, Custom Domain ব্যবহার করবেন না
+
+Zone না সরিয়ে শুধু subdomain চালাতে চাইলে:
+
+| Type    | Name      | Value                               | Proxy    |
+| ------- | --------- | ----------------------------------- | -------- |
+| `CNAME` | `winflux` | `winflux-crm.<account>.workers.dev` | DNS only |
+
+এতে SSL Hostinger/Cloudflare-এর সাধারণ সার্টিফিকেটে হবে, Worker-এর
+**Advanced Certificate পাবেন না**। `wrangler custom-domain attach` **কাজ করবে না**।
+সুবিধা: মূল site-এ ঝুঁকি শূন্য।
+
+**সুপারিশ:** প্রথমে পথ B দিয়ে subdomain লাইভ করুন (শূন্য ঝুঁকি, আজই সম্ভব),
+তারপর সময় নিয়ে পথ A-তে যান।
 
 ## ধাপ ৫ — কাটওভারের পরে যাচাই (আমি করব)
 
@@ -204,3 +233,47 @@ npx wrangler rollback <deployment-id>
 - **কোনো লিড/অ্যাকাউন্ট/কল ডেটা** যাচাই হয়নি — ডেটাবেস বন্ধ ছিল
 - **অ্যান্ড্রয়েড APK** কম্পাইল হয়েছে (CI), কিন্তু আসল ডিভাইসে ইনস্টল/কল যাচাই নয়
 - Worker **আসলে ডিপ্লয় হয়নি** — শুধু `--dry-run` পাস করেছে
+
+---
+
+## Worker সীমা — মাপা মান (Cloudflare ডকুমেন্টেশন, ২০২৬-১২-০৭ পঠিত)
+
+> সূত্র: developers.cloudflare.com/workers/platform/limits/ ও changelog 2026-09-04
+
+| সীমা                       | Free                   | Paid          | **আমাদের মান**              | রায়              |
+| -------------------------- | ---------------------- | ------------- | --------------------------- | ----------------- |
+| Worker সাইজ (uncompressed) | 64 MiB                 | 64 MiB        | **16.9 MiB** (Total Upload) | ✅ আরামে ফিট      |
+| ~~compressed 3 MB~~        | **২০২৬-০৯-০৪-এ বাতিল** | —             | gzip 3.58 MiB               | ✅ আর সীমা নয়    |
+| Static assets/version      | 20,000                 | 100,000       | **394**                     | ✅                |
+| একক অ্যাসেট                | 25 MiB                 | 25 MiB        | **0.74 MiB**                | ✅                |
+| **CPU time/অনুরোধ**        | **10 ms**              | 30 s (ডিফল্ট) | **মাপা হয়নি**              | ⚠️ **মূল ঝুঁকি**  |
+| অনুরোধ/দিন                 | 100,000                | সীমাহীন       | অজানা                       | ⚠️                |
+| Subrequests/অনুরোধ         | 50                     | 10,000        | সাধারণত ১–৩                 | ✅                |
+| Env vars + secrets         | 64                     | 128           | **63 documented**           | ⚠️ সীমার খুব কাছে |
+| Cron triggers              | 5                      | 250           | 0 (এখনো)                    | ✅                |
+| Startup time               | 1 s                    | 1 s           | মাপা হয়নি                  | ⚠️                |
+
+### ⚠️ সবচেয়ে বড় প্রযুক্তিগত ঝুঁকি: **CPU ১০ ms (Free)**
+
+Cloudflare নিজেই বলে: _"Heavier workloads that handle authentication, server-side
+rendering, or parse large payloads typically use 10-20 ms."_ আমাদের অ্যাপ **দুটোই
+করে** — Supabase session যাচাই + React SSR (১৪২টি রুট/সার্ভার-ফাংশন এন্ট্রি)।
+
+**অর্থাৎ Free প্ল্যানে লোডে Error 1102 ("Worker exceeded resource limits") আশা করা
+উচিত।** মাপা হয়নি, কারণ Worker আসলে ডিপ্লয় হয়নি। প্রথম স্টেজিং ডিপ্লয়ের পরেই
+এই সংখ্যাটা দেখা যাবে:
+
+```bash
+npx wrangler tail winflux-crm --format pretty   # CPU time per request দেখুন
+```
+
+Dashboard → Workers → Metrics → Errors → **Invocation Statuses** → CPU time।
+
+**সুপারিশ:** Workers **Paid ($5/মাস)** ধরে নিন, অথবা কমপক্ষে প্রথম সপ্তাহ CPU
+মেট্রিক দেখে সিদ্ধান্ত নিন। এটি কেনার সিদ্ধান্ত আপনার — আমি কিনব না।
+
+### ⚠️ Env vars ৬৩টি vs Free সীমা ৬৪
+
+সীমার মাত্র ১টি জায়গা বাকি। সব ৬৩টি Worker-এ দিলে একটা নতুন variable যোগ করলেই
+ডিপ্লয় আটকে যাবে। 실제로 কোনগুলো লাগে তা বাছাই করা দরকার (অনেকগুলো ঐচ্ছিক
+ইন্টিগ্রেশন — WhatsApp/Meta/Appwrite/N8N)। এটা এখনো করা হয়নি।

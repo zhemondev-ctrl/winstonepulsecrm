@@ -84,3 +84,54 @@ describe("deploy prerequisites found by dry run", () => {
     }
   });
 });
+
+describe("corrections the owner required", () => {
+  const runbook = readFileSync("docs/RUNBOOK_LIVE_2026-12-07.md", "utf8");
+
+  it("does not claim a plain CNAME is enough for a Custom Domain", () => {
+    // Cloudflare's docs: a Custom Domain needs an active Cloudflare zone, and
+    // Cloudflare creates the DNS record itself. The first version of this runbook
+    // said a Hostinger CNAME to workers.dev would work. It would not.
+    expect(runbook).toMatch(/An active Cloudflare zone|active Cloudflare zone/);
+    expect(runbook).toMatch(/Cloudflare নিজেই|Cloudflare creates/i);
+    expect(runbook).toMatch(/পথ B|Path B/i); // the honest zero-risk alternative
+  });
+
+  it("forbids a workers.dev wildcard in the auth redirect list", () => {
+    // The runbook *quotes* the wildcard only to forbid it, so asserting its absence
+    // would fail on the warning itself. Assert the shape instead: every redirect URL
+    // listed in the config block must be a concrete host, and the wildcard may only
+    // appear on a line that also says not to use it.
+    // The warning wraps across lines, so the check is per sentence, not per line.
+    const wildcardSentences = runbook
+      .split(/(?<=।)|\n\n/)
+      .filter((part) => part.includes("*.workers.dev"));
+    expect(wildcardSentences.length).toBeGreaterThan(0); // the warning really is there
+    for (const sentence of wildcardSentences) {
+      expect(sentence).toMatch(/দেবেন না|not use|forbid/i);
+    }
+    // The config block must name the real Worker hostname, not a pattern.
+    expect(runbook).toMatch(/winflux-crm\.<account>\.workers\.dev\/auth/);
+  });
+
+  it("keeps the existing production Site URL untouched", () => {
+    expect(runbook).toContain("https://crm.winstonebd.com");
+    expect(runbook).toMatch(/অপরিবর্তিত/);
+  });
+
+  it("records the measured platform limits and names the real CPU risk", () => {
+    expect(runbook).toContain("16.9 MiB");
+    expect(runbook).toContain("394");
+    expect(runbook).toMatch(/CPU.{0,12}10 ms|১০ ms/);
+    expect(runbook).toMatch(/মাপা হয়নি/); // honest: never deployed, so unmeasured
+  });
+
+  it("documents migration 0168 as reviewed but not applied", () => {
+    const doc = readFileSync("docs/MIGRATION_0168_REVIEW_2026-12-07.md", "utf8");
+    expect(doc).toMatch(/প্রয়োগ করা হয় \*\*নেই\*\*|not applied/i);
+    expect(doc).toMatch(/ব্যাকআপ/); // backup is mandatory first
+    expect(doc).toMatch(/034|IF NOT EXISTS/); // the re-run hazard is stated
+    // All four tables it touches are new, which is why data loss is not a risk.
+    expect(doc).toMatch(/চারটিই নতুন|all four are new/i);
+  });
+});
