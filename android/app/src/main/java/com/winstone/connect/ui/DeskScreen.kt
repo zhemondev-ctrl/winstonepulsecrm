@@ -620,7 +620,7 @@ private fun BrandBar(agentName: String, online: Boolean) {
     ) {
         // Brand logo (same drawable as sign-in and the welcome card), never a letter tile.
         androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(com.winstone.connect.R.drawable.winstone_logo),
+            painter = androidx.compose.ui.res.painterResource(com.winstone.connect.R.drawable.winflux_logo),
             contentDescription = "Winstone Pulse logo",
             modifier = Modifier.size(40.dp).clip(CircleShape),
         )
@@ -691,7 +691,7 @@ private fun WelcomeCard(
     WinCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(com.winstone.connect.R.drawable.winstone_logo),
+                painter = androidx.compose.ui.res.painterResource(com.winstone.connect.R.drawable.winflux_logo),
                 contentDescription = "Winstone Pulse logo",
                 modifier = Modifier.size(44.dp),
             )

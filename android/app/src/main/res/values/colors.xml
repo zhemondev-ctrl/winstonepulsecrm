@@ -1,27 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Winstone Connect — সাদা কর্পোরেট প্যালেট (চারকোল লেখা, শ্যাম্পেন সোনালি অ্যাকসেন্ট), ওয়েব CRM-এর সাথে মিলিয়ে।
+  WinFlux — white surfaces, navy ink, electric blue accent. The same hex values as
+  src/lib/brand.ts and src/styles.css, sampled from the logo. The ivory/gold palette
+  these replace belonged to the previous brand.
 -->
 <resources>
     <!-- Foundation -->
     <color name="win_cream">#FFFFFF</color>          <!-- app background -->
-    <color name="win_cream_deep">#F5F2EA</color>     <!-- muted / surface-2 (ivory) -->
+    <color name="win_cream_deep">#F6F8FC</color>     <!-- muted / surface-2 -->
     <color name="win_white">#FFFFFF</color>          <!-- cards, sheets -->
     <color name="win_ink">#171717</color>            <!-- primary text -->
-    <color name="win_ink_muted">#77736C</color>      <!-- secondary text -->
-    <color name="win_border">#DED8CC</color>         <!-- hairline borders -->
+    <color name="win_ink_muted">#5B6472</color>      <!-- secondary text, 5.98:1 on white -->
+    <color name="win_border">#DCE3EE</color>         <!-- hairline borders -->
 
-    <!-- Gold accents (deepened for legibility on white) -->
-    <color name="win_green">#8F6B2E</color>          <!-- accent text/icons -->
-    <color name="win_green_dark">#AD8744</color>     <!-- pressed state -->
-    <color name="win_green_soft">#F6EFE0</color>     <!-- tinted pill background -->
-    <color name="win_live">#2E9E63</color>           <!-- on-call pulse -->
+    <!-- Blue accents (deepened for legibility on white) -->
+    <color name="win_green">#0063FE</color>          <!-- accent text/icons -->
+    <color name="win_green_dark">#0052D4</color>     <!-- pressed state -->
+    <color name="win_green_soft">#E6EEFF</color>     <!-- tinted pill background -->
+    <color name="win_live">#0F7A4A</color>           <!-- on-call pulse -->
 
     <!-- Status -->
     <color name="win_amber">#B7791F</color>          <!-- pending / idle -->
-    <color name="win_red">#C2412D</color>            <!-- failed sync / critical -->
+    <color name="win_red">#B3261E</color>            <!-- failed sync / critical -->
     <color name="win_on_green">#FFFFFF</color>
 
-    <!-- Launcher icon tile -->
-    <color name="win_icon_background">#0A0A0A</color>  <!-- matches the logo's black disc so the gold ring stands out -->
+    <!--
+      Launcher icon tile. White, not navy: the mark is two-tone, and a navy tile makes
+      the navy stroke vanish so the W reads as a V. White keeps both strokes visible.
+    -->
+    <color name="win_icon_background">#FFFFFF</color>
 </resources>

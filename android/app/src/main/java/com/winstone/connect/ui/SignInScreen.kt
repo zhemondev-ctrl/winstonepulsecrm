@@ -76,7 +76,7 @@ fun SignInScreen(
 
         // Winstone Pulse logo
         Image(
-            painter = painterResource(R.drawable.winstone_logo),
+            painter = painterResource(R.drawable.winflux_logo),
             contentDescription = "Winstone Pulse logo",
             modifier = Modifier.size(104.dp),
         )

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+: the system opening screen shows the gold Winstone Pulse logo on white. -->
+    <!-- Android 12+: the system opening screen shows the WinFlux W on white. -->
     <style name="Theme.WinstoneConnect" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorBackground">@color/win_cream</item>
         <item name="android:windowBackground">@color/win_cream</item>

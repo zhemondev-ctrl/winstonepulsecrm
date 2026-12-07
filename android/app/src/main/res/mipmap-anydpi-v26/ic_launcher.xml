@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Gold Winstone Pulse logo on a black tile (adaptive icon, Android 8+). -->
+<!-- WinFlux W on a white tile (adaptive icon, Android 8+). White because the
+     mark is two-tone: a dark tile hides the navy stroke. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/win_icon_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
