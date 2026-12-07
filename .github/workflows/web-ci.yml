@@ -58,10 +58,24 @@ jobs:
       # resolved entities/decode for weeks while npm's tree could not — so `bun run
       # build` was green on a repository that could not produce an artefact from a
       # clean npm install. The deployable target is the npm tree; test that one.
-      - name: Production build (clean npm install)
+      - name: Install from the npm lockfile
         run: |
           set -o pipefail
-          npm ci --no-audit --no-fund 2>&1 | tail -3
+          if npm ci --no-audit --no-fund 2>&1 | tee /tmp/ci.log | tail -3; then
+            echo "npm ci ok" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Job logs are not always downloadable from the API, so surface the reason
+          # as annotations as well: they survive in the check run and can be read
+          # without the raw log.
+          grep -iE "npm (ERR|error)|EBADENGINE|ENOTFOUND|ETARGET|lockfile|could not" /tmp/ci.log | head -10 | while IFS= read -r line; do
+            echo "::error::npm ci: $line"
+          done
+          { echo "### npm ci failed"; echo '```'; tail -30 /tmp/ci.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Production build
+        run: |
+          set -o pipefail
           timeout 900 npm run build 2>&1 | tee /tmp/build.log | tail -5
           BUILD_EXIT=${PIPESTATUS[0]}
           echo "BUILD_EXIT_CODE=$BUILD_EXIT" >> "$GITHUB_STEP_SUMMARY"
@@ -69,12 +83,10 @@ jobs:
             echo "build ok: $(du -sh .output | cut -f1) in .output" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          {
-            echo "### Production build failed (BUILD_EXIT_CODE=$BUILD_EXIT)"
-            echo '```'
-            grep -E "Failed to fetch|UNLOADABLE|Could not resolve|error during build" /tmp/build.log | head -40 || tail -40 /tmp/build.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Failed to fetch|UNLOADABLE|Could not resolve|error during build|Error:" /tmp/build.log | head -10 | while IFS= read -r line; do
+            echo "::error::build: $line"
+          done
+          { echo "### Production build failed (BUILD_EXIT_CODE=$BUILD_EXIT)"; echo '```'; tail -40 /tmp/build.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit 1
       - name: Unit tests with coverage
         run: bunx vitest run --coverage
