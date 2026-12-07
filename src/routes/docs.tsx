@@ -83,9 +83,20 @@ function DocsIndexPage() {
         {docs.isLoading ? (
           <p className="text-xs text-muted-foreground">আসছে…</p>
         ) : grouped.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            এখনো কোনো প্রকাশিত ডকুমেন্ট নেই। IT Console → ডকুমেন্টেশন থেকে প্রথম পাতাটি লিখুন।
-          </p>
+          <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm">
+            <p className="text-muted-foreground">এখনো কোনো প্রকাশিত ডকুমেন্ট নেই।</p>
+            <p className="mt-2">
+              <Link
+                to="/manual"
+                className="font-semibold text-primary underline underline-offset-2"
+              >
+                বাংলা ব্যবহার নির্দেশিকা পড়ুন
+              </Link>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              IT Console → ডকুমেন্টেশন থেকে এখানে পাতা যোগ করা যায়।
+            </p>
+          </div>
         ) : (
           grouped.map(([category, pages]) => (
             <section key={category} className="card-elevated space-y-2 p-4">

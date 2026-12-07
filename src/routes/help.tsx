@@ -99,9 +99,25 @@ function HelpCentre() {
         )}
 
         {!kb.isLoading && articles.length === 0 && (
-          <p className="mt-10 rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-            No published articles yet. Start a chat and the team will help you directly.
-          </p>
+          <div className="mt-10 rounded-xl border border-border bg-card p-6 text-center text-sm">
+            <p className="text-muted-foreground">
+              {t({ bn: "এখনো কোনো নিবন্ধ প্রকাশিত হয়নি।", en: "No published articles yet." })}
+            </p>
+            <p className="mt-2">
+              <Link
+                to="/manual"
+                className="font-semibold text-primary underline underline-offset-2"
+              >
+                {t({ bn: "বাংলা ব্যবহার নির্দেশিকা পড়ুন", en: "Read the Bengali guide" })}
+              </Link>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t({
+                bn: "চ্যাট শুরু করলে টিম সরাসরি সাহায্য করবে।",
+                en: "Start a chat and the team will help you directly.",
+              })}
+            </p>
+          </div>
         )}
 
         <div className="mt-8 space-y-8">

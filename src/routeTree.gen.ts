@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentActivityRouteImport } from './routes/agent-activity'
+import { Route as AgentGuideRouteImport } from './routes/agent-guide'
 import { Route as AuditLogRouteImport } from './routes/audit-log'
 import { Route as AuditReportRouteImport } from './routes/audit-report'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -151,6 +152,11 @@ const IndexRoute = IndexRouteImport.update({
 const AgentActivityRoute = AgentActivityRouteImport.update({
   id: '/agent-activity',
   path: '/agent-activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentGuideRoute = AgentGuideRouteImport.update({
+  id: '/agent-guide',
+  path: '/agent-guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuditLogRoute = AuditLogRouteImport.update({
@@ -841,6 +847,7 @@ const LovableEmailTransactionalPreviewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
+  '/agent-guide': typeof AgentGuideRoute
   '/audit-log': typeof AuditLogRoute
   '/audit-report': typeof AuditReportRoute
   '/auth': typeof AuthRoute
@@ -976,6 +983,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
+  '/agent-guide': typeof AgentGuideRoute
   '/audit-log': typeof AuditLogRoute
   '/audit-report': typeof AuditReportRoute
   '/auth': typeof AuthRoute
@@ -1112,6 +1120,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
+  '/agent-guide': typeof AgentGuideRoute
   '/audit-log': typeof AuditLogRoute
   '/audit-report': typeof AuditReportRoute
   '/auth': typeof AuthRoute
@@ -1249,6 +1258,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/agent-activity'
+    | '/agent-guide'
     | '/audit-log'
     | '/audit-report'
     | '/auth'
@@ -1384,6 +1394,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/agent-activity'
+    | '/agent-guide'
     | '/audit-log'
     | '/audit-report'
     | '/auth'
@@ -1519,6 +1530,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/agent-activity'
+    | '/agent-guide'
     | '/audit-log'
     | '/audit-report'
     | '/auth'
@@ -1655,6 +1667,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgentActivityRoute: typeof AgentActivityRoute
+  AgentGuideRoute: typeof AgentGuideRoute
   AuditLogRoute: typeof AuditLogRoute
   AuditReportRoute: typeof AuditReportRoute
   AuthRoute: typeof AuthRoute
@@ -1802,6 +1815,13 @@ declare module '@tanstack/react-router' {
       path: '/agent-activity'
       fullPath: '/agent-activity'
       preLoaderRoute: typeof AgentActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agent-guide': {
+      id: '/agent-guide'
+      path: '/agent-guide'
+      fullPath: '/agent-guide'
+      preLoaderRoute: typeof AgentGuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/audit-log': {
@@ -2727,6 +2747,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgentActivityRoute: AgentActivityRoute,
+  AgentGuideRoute: AgentGuideRoute,
   AuditLogRoute: AuditLogRoute,
   AuditReportRoute: AuditReportRoute,
   AuthRoute: AuthRoute,

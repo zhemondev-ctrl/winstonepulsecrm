@@ -51,6 +51,14 @@ function ManualPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Manual version {MANUAL_VERSION} · Last updated {MANUAL_UPDATED}
         </p>
+        <p className="mt-2 text-sm">
+          <a href="/agent-guide" className="font-semibold text-primary hover:underline">
+            বাংলায় সংক্ষিপ্ত ব্যবহার নির্দেশিকা
+          </a>{" "}
+          <span className="text-muted-foreground">
+            — এজেন্ট ও টিম লিডারের জন্য; নিচের পূর্ণ ম্যানুয়ালটি ইংরেজিতে।
+          </span>
+        </p>
         <a
           href={MANUAL_PDF_PATH}
           download
