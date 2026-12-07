@@ -108,17 +108,16 @@ export default defineConfig({
         plugins: [asyncHooksStub],
       },
     },
+    // NOTE: there used to be an alias forcing every `entities` import to the
+    // hoisted copy at node_modules/entities (v4.5, published before `entities/decode`
+    // existed as a subpath). That broke the build once @react-email/render pulled in
+    // html-to-text@10 -> htmlparser2@10, which imports `entities/decode` from its own
+    // nested entities@7. A bare specifier must now resolve from the importer's own
+    // node_modules, which is the default. Do not re-add a global `entities` alias:
+    // two major versions of that package are legitimately installed side by side.
     resolve: {
       alias: {
-        "entities/lib/decode.js": path.resolve(
-          import.meta.dirname,
-          "node_modules/entities/lib/decode.js",
-        ),
-        "entities/lib/encode.js": path.resolve(
-          import.meta.dirname,
-          "node_modules/entities/lib/encode.js",
-        ),
-        entities: path.resolve(import.meta.dirname, "node_modules/entities"),
+        // Nothing here yet. Keep the block so a targeted alias can be added later.
       },
     },
   },
@@ -130,6 +129,20 @@ export default defineConfig({
     // entirely. Discovery stays off: authenticated workspaces must never be
     // captured into a shared static file.
     pages: [{ path: "/" }],
-    prerender: { enabled: true, autoStaticPathsDiscovery: false },
+    prerender: {
+      enabled: true,
+      autoStaticPathsDiscovery: false,
+      // The manual links to /winstone-system-manual.pdf, so the crawler finds it and
+      // tries to prerender it as an HTML page. It is a static file served by Workers
+      // Assets, not a route: on the cloudflare-module preset the prerender server has
+      // no static handler and answers 404, which fails the whole build.
+      //
+      // `filter` receives the page object ({ path }), not the path string — the
+      // regex must be applied to page.path or every file is filtered out. Two public
+      // pages link to a committed file, so this must not exclude `public/docs`
+      // siblings either (see the collision guard in the lovable vite config).
+      filter: (page: { path: string }) =>
+        !/\.(pdf|png|jpe?g|svg|webp|ico|txt|xml|zip|apk)$/i.test(page.path),
+    },
   },
 });

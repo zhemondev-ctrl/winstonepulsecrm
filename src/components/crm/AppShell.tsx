@@ -102,6 +102,7 @@ export const NAV = [
   { to: "/tickets", label: "Tickets", scopes: ["authority", "agent"] },
   { to: "/customers", label: "Customers", scopes: ["authority", "agent"] },
   { to: "/support-admin", label: "Support Admin", scopes: ["authority"] },
+  { to: "/arena", label: "Model Arena", scopes: ["authority"] },
   { to: "/help", label: "Help Centre", scopes: ["authority", "agent", "none"] },
   { to: "/walkthrough", label: "CRM Walkthrough", scopes: ["authority", "agent", "none"] },
 ] as const satisfies ReadonlyArray<{ to: string; label: string; scopes: readonly Scope[] }>;
