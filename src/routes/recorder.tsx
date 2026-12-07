@@ -135,8 +135,8 @@ function RecorderPage() {
             </p>
             <p className="text-muted-foreground">
               {t({
-                bn: "Android: Winstone অ্যাপ প্রতিটি কল নিজে রেকর্ড করে বা ফোনের নিজস্ব কল রেকর্ডারের ফাইল তুলে নেয়, তারপর এখানে দেখায়। iPhone: Apple কোনো অ্যাপকে ফোন কল রেকর্ড করতে দেয় না — কলের পরে উপরের বোতামে ভয়েস নোট রাখুন।",
-                en: "Android: the Winstone app records each call itself, or picks up your phone's own call-recorder file, and shows it here. iPhone: Apple does not let apps record phone calls — tap the button above to keep a voice note after the call.",
+                bn: "Android: অ্যাপ নিজে রেকর্ড করে, বা ফোনের কল-রেকর্ডার ফাইল নিয়ে এখানে দেখায়। iPhone: Apple কল রেকর্ড করতে দেয় না — কলের পরে উপরের বোতামে ভয়েস নোট রাখুন।",
+                en: "Android: the app records the call, or picks up your phone's own recorder file, and lists it here. iPhone: Apple blocks call recording — after the call, keep a voice note with the button above.",
               })}
             </p>
           </CardContent>
