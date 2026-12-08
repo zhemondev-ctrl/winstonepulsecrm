@@ -1,198 +1,93 @@
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.messenger_messages (
-  "body" text DEFAULT '',
-  "body_ciphertext" text DEFAULT '',
-  "created_at" timestamptz DEFAULT now(),
-  "delivery_status" text DEFAULT '',
-  "direction" text NOT NULL,
-  "error_code" text DEFAULT '',
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "lead_id" uuid,
-  "mid" text DEFAULT '',
-  "sent_by" uuid,
-  "thread_id" uuid NOT NULL
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "body" text DEFAULT '';
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "body_ciphertext" text DEFAULT '';
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "delivery_status" text DEFAULT '';
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "direction" text NOT NULL;
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "error_code" text DEFAULT '';
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "lead_id" uuid;
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "mid" text DEFAULT '';
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "sent_by" uuid;
-ALTER TABLE public.messenger_messages ADD COLUMN IF NOT EXISTS "thread_id" uuid NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.messenger_messages ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_messages ALTER COLUMN "direction" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.messenger_outbox (
-  "attempts" integer DEFAULT 0,
-  "body" text NOT NULL,
-  "created_at" timestamptz DEFAULT now(),
-  "created_by" uuid,
-  "last_error" text DEFAULT '',
-  "next_retry_at" timestamptz DEFAULT now(),
-  "request_id" uuid NOT NULL,
-  "sent_mid" text DEFAULT '',
-  "thread_id" uuid NOT NULL
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "attempts" integer DEFAULT 0;
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "body" text NOT NULL;
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "created_by" uuid;
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "last_error" text DEFAULT '';
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "next_retry_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "request_id" uuid NOT NULL;
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "sent_mid" text DEFAULT '';
-ALTER TABLE public.messenger_outbox ADD COLUMN IF NOT EXISTS "thread_id" uuid NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.messenger_outbox ALTER COLUMN "attempts" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_outbox ALTER COLUMN "body" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_outbox ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.messenger_sync_decisions (
-  "action" text NOT NULL,
-  "actor" text DEFAULT '',
-  "actor_label" text DEFAULT '',
-  "created_at" timestamptz DEFAULT now(),
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "missing_tracks" text[] DEFAULT '{}'::text[],
-  "reason" text NOT NULL,
-  "verified_tracks" text[] DEFAULT '{}'::text[]
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.messenger_sync_decisions ADD COLUMN IF NOT EXISTS "action" text NOT NULL;
-ALTER TABLE public.messenger_sync_decisions ADD COLUMN IF NOT EXISTS "actor" text DEFAULT '';
-ALTER TABLE public.messenger_sync_decisions ADD COLUMN IF NOT EXISTS "actor_label" text DEFAULT '';
-ALTER TABLE public.messenger_sync_decisions ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_sync_decisions ADD COLUMN IF NOT EXISTS "missing_tracks" text[] DEFAULT '{}'::text[];
-ALTER TABLE public.messenger_sync_decisions ADD COLUMN IF NOT EXISTS "reason" text NOT NULL;
-ALTER TABLE public.messenger_sync_decisions ADD COLUMN IF NOT EXISTS "verified_tracks" text[] DEFAULT '{}'::text[];
-DO $guard$ BEGIN ALTER TABLE public.messenger_sync_decisions ALTER COLUMN "action" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_sync_decisions ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_sync_decisions ALTER COLUMN "missing_tracks" SET DEFAULT '{}'::text[]; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_sync_decisions ALTER COLUMN "reason" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_sync_decisions ALTER COLUMN "verified_tracks" SET DEFAULT '{}'::text[]; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.messenger_thread_events (
-  "action" text NOT NULL,
-  "actor" text DEFAULT '',
-  "created_at" timestamptz DEFAULT now(),
-  "detail" jsonb DEFAULT '{}'::jsonb,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "thread_id" uuid NOT NULL
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.messenger_thread_events ADD COLUMN IF NOT EXISTS "action" text NOT NULL;
-ALTER TABLE public.messenger_thread_events ADD COLUMN IF NOT EXISTS "actor" text DEFAULT '';
-ALTER TABLE public.messenger_thread_events ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_thread_events ADD COLUMN IF NOT EXISTS "detail" jsonb DEFAULT '{}'::jsonb;
-ALTER TABLE public.messenger_thread_events ADD COLUMN IF NOT EXISTS "thread_id" uuid NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.messenger_thread_events ALTER COLUMN "action" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_thread_events ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_thread_events ALTER COLUMN "detail" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.messenger_threads (
-  "assigned_agent_id" uuid,
-  "created_at" timestamptz DEFAULT now(),
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "last_inbound_at" timestamptz DEFAULT now(),
-  "last_message_at" timestamptz DEFAULT now(),
-  "lead_id" uuid,
-  "page_id" uuid NOT NULL,
-  "psid" text NOT NULL,
-  "status" text DEFAULT '',
-  "unread_count" integer DEFAULT 0
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "assigned_agent_id" uuid;
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "last_inbound_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "last_message_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "lead_id" uuid;
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "page_id" uuid NOT NULL;
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "psid" text NOT NULL;
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-ALTER TABLE public.messenger_threads ADD COLUMN IF NOT EXISTS "unread_count" integer DEFAULT 0;
-DO $guard$ BEGIN ALTER TABLE public.messenger_threads ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_threads ALTER COLUMN "psid" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_threads ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_threads ALTER COLUMN "unread_count" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.messenger_webhook_receipts (
-  "event_key" text NOT NULL,
-  "payload_sha256" text NOT NULL,
-  "processed_at" timestamptz DEFAULT now(),
-  "received_at" timestamptz DEFAULT now()
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.messenger_webhook_receipts ADD COLUMN IF NOT EXISTS "event_key" text NOT NULL;
-ALTER TABLE public.messenger_webhook_receipts ADD COLUMN IF NOT EXISTS "payload_sha256" text NOT NULL;
-ALTER TABLE public.messenger_webhook_receipts ADD COLUMN IF NOT EXISTS "processed_at" timestamptz DEFAULT now();
-ALTER TABLE public.messenger_webhook_receipts ADD COLUMN IF NOT EXISTS "received_at" timestamptz DEFAULT now();
-DO $guard$ BEGIN ALTER TABLE public.messenger_webhook_receipts ALTER COLUMN "event_key" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_webhook_receipts ALTER COLUMN "payload_sha256" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.messenger_webhook_receipts ALTER COLUMN "received_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.meta_page_connections (
-  "connected_at" timestamptz DEFAULT now(),
-  "connected_by" uuid,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "last_validated_at" timestamptz DEFAULT now(),
-  "page_id" uuid NOT NULL,
-  "page_name" text DEFAULT '',
-  "scopes" text[] DEFAULT '{}'::text[],
-  "status" text DEFAULT '',
-  "token_ciphertext" text DEFAULT ''
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "connected_at" timestamptz DEFAULT now();
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "connected_by" uuid;
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "last_validated_at" timestamptz DEFAULT now();
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "page_id" uuid NOT NULL;
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "page_name" text DEFAULT '';
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "scopes" text[] DEFAULT '{}'::text[];
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-ALTER TABLE public.meta_page_connections ADD COLUMN IF NOT EXISTS "token_ciphertext" text DEFAULT '';
-DO $guard$ BEGIN ALTER TABLE public.meta_page_connections ALTER COLUMN "connected_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.meta_page_connections ALTER COLUMN "scopes" SET DEFAULT '{}'::text[]; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.meta_page_connections ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.meta_verification_records (
-  "actor" text DEFAULT '',
-  "actor_label" text DEFAULT '',
-  "created_at" timestamptz DEFAULT now(),
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "note" text NOT NULL,
-  "outcome" text NOT NULL,
-  "track" text NOT NULL
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.meta_verification_records ADD COLUMN IF NOT EXISTS "actor" text DEFAULT '';
-ALTER TABLE public.meta_verification_records ADD COLUMN IF NOT EXISTS "actor_label" text DEFAULT '';
-ALTER TABLE public.meta_verification_records ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.meta_verification_records ADD COLUMN IF NOT EXISTS "note" text NOT NULL;
-ALTER TABLE public.meta_verification_records ADD COLUMN IF NOT EXISTS "outcome" text NOT NULL;
-ALTER TABLE public.meta_verification_records ADD COLUMN IF NOT EXISTS "track" text NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.meta_verification_records ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.meta_verification_records ALTER COLUMN "note" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.meta_verification_records ALTER COLUMN "outcome" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.meta_verification_records ALTER COLUMN "track" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.n8n_event_receipts (
-  "created_at" timestamptz DEFAULT now(),
-  "event_key" text NOT NULL,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "payload_sha256" text NOT NULL,
-  "status" text DEFAULT ''
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.n8n_event_receipts ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.n8n_event_receipts ADD COLUMN IF NOT EXISTS "event_key" text NOT NULL;
-ALTER TABLE public.n8n_event_receipts ADD COLUMN IF NOT EXISTS "payload_sha256" text NOT NULL;
-ALTER TABLE public.n8n_event_receipts ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-DO $guard$ BEGIN ALTER TABLE public.n8n_event_receipts ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.n8n_event_receipts ALTER COLUMN "event_key" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.n8n_event_receipts ALTER COLUMN "payload_sha256" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.n8n_event_receipts ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.payment_vouchers ALTER COLUMN "payment_ref" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.payment_vouchers ALTER COLUMN "plan_code" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.payment_vouchers ALTER COLUMN "total_cents" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.payment_vouchers ALTER COLUMN "vat_cents" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.payment_vouchers ALTER COLUMN "verified_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.payment_vouchers ALTER COLUMN "voucher_no" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ADD COLUMN IF NOT EXISTS "agent_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ADD COLUMN IF NOT EXISTS "call_uid" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ADD COLUMN IF NOT EXISTS "lead_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ADD COLUMN IF NOT EXISTS "outcome" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ADD COLUMN IF NOT EXISTS "result" jsonb NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ALTER COLUMN "call_uid" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ALTER COLUMN "outcome" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_outcome_receipts ALTER COLUMN "result" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "app_version" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "failed_count" integer DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "issue" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "phone_model" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "profile_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "results" jsonb NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ADD COLUMN IF NOT EXISTS "sent_to_it" boolean DEFAULT false; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ALTER COLUMN "failed_count" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ALTER COLUMN "phone_model" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ALTER COLUMN "results" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.phone_test_reports ALTER COLUMN "sent_to_it" SET DEFAULT false; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ADD COLUMN IF NOT EXISTS "blocked_until" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ADD COLUMN IF NOT EXISTS "failures" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ADD COLUMN IF NOT EXISTS "lease_id" uuid; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ADD COLUMN IF NOT EXISTS "lease_until" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ADD COLUMN IF NOT EXISTS "subject_hash" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ADD COLUMN IF NOT EXISTS "surface" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ALTER COLUMN "failures" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ALTER COLUMN "subject_hash" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_auth_attempt_state ALTER COLUMN "surface" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_rotations ALTER COLUMN "hint" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_rotations ALTER COLUMN "rotated_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_rotations ALTER COLUMN "surface" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_vault ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_vault ALTER COLUMN "hint" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_vault ALTER COLUMN "secret_cipher" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_vault ALTER COLUMN "surface" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pin_vault ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_events ALTER COLUMN "action" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_events ALTER COLUMN "ai_grounded" SET DEFAULT false; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_events ALTER COLUMN "correlation_key" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_events ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_events ALTER COLUMN "fact_ids" SET DEFAULT '{}'::text[]; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_events ALTER COLUMN "objection_code" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_templates ALTER COLUMN "body" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_templates ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_templates ALTER COLUMN "objection_code" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_templates ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_templates ALTER COLUMN "title" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_templates ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.pitch_templates ALTER COLUMN "version" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ADD COLUMN IF NOT EXISTS "account_kind" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ADD COLUMN IF NOT EXISTS "email" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ADD COLUMN IF NOT EXISTS "provisioned_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ADD COLUMN IF NOT EXISTS "provisioned_user_id" uuid; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ALTER COLUMN "account_kind" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.privileged_account_allowlist ALTER COLUMN "email" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS "pin_hash" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS "status" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "approval_status" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "avatar_hue" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "is_active" SET DEFAULT false; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "name" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "presence" SET DEFAULT 'on_call'::public.agent_presence; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "requested_role" SET DEFAULT 'admin'::public.app_role; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.profiles ALTER COLUMN "role" SET DEFAULT 'admin'::public.app_role; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "amenities" text[] DEFAULT '{}'::text[]; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "down_payment" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "extra_charges" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "facing" text[] DEFAULT '{}'::text[]; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "image_url" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "installment_plan" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "location" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "name" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "notes" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "parking_charge" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "price_max" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "price_min" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "price_per_sqft" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "status" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.project_catalog ADD COLUMN IF NOT EXISTS "total_price" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;

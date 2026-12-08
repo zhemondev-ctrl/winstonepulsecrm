@@ -1,130 +1,120 @@
+EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'ai_usage_events' AND c.conname = 'ai_usage_events_actor_profile_id_fkey') THEN
-    ALTER TABLE public.ai_usage_events ADD CONSTRAINT "ai_usage_events_actor_profile_id_fkey" FOREIGN KEY ("actor_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_ticket_events' AND c.conname = 'support_ticket_events_actor_profile_id_fkey') THEN
+    ALTER TABLE public.support_ticket_events ADD CONSTRAINT "support_ticket_events_actor_profile_id_fkey" FOREIGN KEY ("actor_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'ai_voice_sessions' AND c.conname = 'ai_voice_sessions_handoff_agent_id_fkey') THEN
-    ALTER TABLE public.ai_voice_sessions ADD CONSTRAINT "ai_voice_sessions_handoff_agent_id_fkey" FOREIGN KEY ("handoff_agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_ticket_events' AND c.conname = 'support_ticket_events_ticket_id_fkey') THEN
+    ALTER TABLE public.support_ticket_events ADD CONSTRAINT "support_ticket_events_ticket_id_fkey" FOREIGN KEY ("ticket_id") REFERENCES public.support_tickets ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'ai_voice_sessions' AND c.conname = 'ai_voice_sessions_lead_id_fkey') THEN
-    ALTER TABLE public.ai_voice_sessions ADD CONSTRAINT "ai_voice_sessions_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_assignee_profile_id_fkey') THEN
+    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_assignee_profile_id_fkey" FOREIGN KEY ("assignee_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'ai_voice_turns' AND c.conname = 'ai_voice_turns_session_row_id_fkey') THEN
-    ALTER TABLE public.ai_voice_turns ADD CONSTRAINT "ai_voice_turns_session_row_id_fkey" FOREIGN KEY ("session_row_id") REFERENCES public.ai_voice_sessions ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_conversation_id_fkey') THEN
+    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES public.support_conversations ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'arena_battles' AND c.conname = 'arena_battles_left_model_id_fkey') THEN
-    ALTER TABLE public.arena_battles ADD CONSTRAINT "arena_battles_left_model_id_fkey" FOREIGN KEY ("left_model_id") REFERENCES public.arena_models ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_created_by_profile_id_fkey') THEN
+    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_created_by_profile_id_fkey" FOREIGN KEY ("created_by_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'arena_battles' AND c.conname = 'arena_battles_right_model_id_fkey') THEN
-    ALTER TABLE public.arena_battles ADD CONSTRAINT "arena_battles_right_model_id_fkey" FOREIGN KEY ("right_model_id") REFERENCES public.arena_models ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_customer_id_fkey') THEN
+    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES public.support_customers ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'arena_ratings' AND c.conname = 'arena_ratings_model_id_fkey') THEN
-    ALTER TABLE public.arena_ratings ADD CONSTRAINT "arena_ratings_model_id_fkey" FOREIGN KEY ("model_id") REFERENCES public.arena_models ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'sync_events' AND c.conname = 'sync_events_agent_id_fkey') THEN
+    ALTER TABLE public.sync_events ADD CONSTRAINT "sync_events_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'arena_votes' AND c.conname = 'arena_votes_battle_id_fkey') THEN
-    ALTER TABLE public.arena_votes ADD CONSTRAINT "arena_votes_battle_id_fkey" FOREIGN KEY ("battle_id") REFERENCES public.arena_battles ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'sync_events' AND c.conname = 'sync_events_device_id_fkey') THEN
+    ALTER TABLE public.sync_events ADD CONSTRAINT "sync_events_device_id_fkey" FOREIGN KEY ("device_id") REFERENCES public.agent_devices ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'audit_logs' AND c.conname = 'audit_logs_actor_profile_id_fkey') THEN
-    ALTER TABLE public.audit_logs ADD CONSTRAINT "audit_logs_actor_profile_id_fkey" FOREIGN KEY ("actor_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'system_alerts' AND c.conname = 'system_alerts_acknowledged_by_fkey') THEN
+    ALTER TABLE public.system_alerts ADD CONSTRAINT "system_alerts_acknowledged_by_fkey" FOREIGN KEY ("acknowledged_by") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'audit_remediation_events' AND c.conname = 'audit_remediation_events_finding_key_fkey') THEN
-    ALTER TABLE public.audit_remediation_events ADD CONSTRAINT "audit_remediation_events_finding_key_fkey" FOREIGN KEY ("finding_key") REFERENCES public.audit_findings ("finding_key") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_admins' AND c.conname = 'team_support_admins_profile_id_fkey') THEN
+    ALTER TABLE public.team_support_admins ADD CONSTRAINT "team_support_admins_profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'bookings' AND c.conname = 'bookings_agent_id_fkey') THEN
-    ALTER TABLE public.bookings ADD CONSTRAINT "bookings_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_replies' AND c.conname = 'team_support_replies_author_profile_id_fkey') THEN
+    ALTER TABLE public.team_support_replies ADD CONSTRAINT "team_support_replies_author_profile_id_fkey" FOREIGN KEY ("author_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'bookings' AND c.conname = 'bookings_lead_id_fkey') THEN
-    ALTER TABLE public.bookings ADD CONSTRAINT "bookings_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_replies' AND c.conname = 'team_support_replies_ticket_id_fkey') THEN
+    ALTER TABLE public.team_support_replies ADD CONSTRAINT "team_support_replies_ticket_id_fkey" FOREIGN KEY ("ticket_id") REFERENCES public.team_support_tickets ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_processing_jobs' AND c.conname = 'call_processing_jobs_recording_id_fkey') THEN
-    ALTER TABLE public.call_processing_jobs ADD CONSTRAINT "call_processing_jobs_recording_id_fkey" FOREIGN KEY ("recording_id") REFERENCES public.call_recordings ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_tickets' AND c.conname = 'team_support_tickets_agent_profile_id_fkey') THEN
+    ALTER TABLE public.team_support_tickets ADD CONSTRAINT "team_support_tickets_agent_profile_id_fkey" FOREIGN KEY ("agent_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_recordings' AND c.conname = 'call_recordings_agent_id_fkey') THEN
-    ALTER TABLE public.call_recordings ADD CONSTRAINT "call_recordings_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_tickets' AND c.conname = 'team_support_tickets_assigned_profile_id_fkey') THEN
+    ALTER TABLE public.team_support_tickets ADD CONSTRAINT "team_support_tickets_assigned_profile_id_fkey" FOREIGN KEY ("assigned_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_recordings' AND c.conname = 'call_recordings_device_id_fkey') THEN
-    ALTER TABLE public.call_recordings ADD CONSTRAINT "call_recordings_device_id_fkey" FOREIGN KEY ("device_id") REFERENCES public.agent_devices ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'version_data_ledger' AND c.conname = 'version_data_ledger_device_id_fkey') THEN
+    ALTER TABLE public.version_data_ledger ADD CONSTRAINT "version_data_ledger_device_id_fkey" FOREIGN KEY ("device_id") REFERENCES public.agent_devices ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_recordings' AND c.conname = 'call_recordings_lead_id_fkey') THEN
-    ALTER TABLE public.call_recordings ADD CONSTRAINT "call_recordings_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'website_enquiries' AND c.conname = 'website_enquiries_lead_id_fkey') THEN
+    ALTER TABLE public.website_enquiries ADD CONSTRAINT "website_enquiries_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_reports' AND c.conname = 'call_reports_agent_id_fkey') THEN
-    ALTER TABLE public.call_reports ADD CONSTRAINT "call_reports_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'website_visit_requests' AND c.conname = 'website_visit_requests_lead_id_fkey') THEN
+    ALTER TABLE public.website_visit_requests ADD CONSTRAINT "website_visit_requests_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_reports' AND c.conname = 'call_reports_device_id_fkey') THEN
-    ALTER TABLE public.call_reports ADD CONSTRAINT "call_reports_device_id_fkey" FOREIGN KEY ("device_id") REFERENCES public.agent_devices ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'website_visit_requests' AND c.conname = 'website_visit_requests_site_visit_id_fkey') THEN
+    ALTER TABLE public.website_visit_requests ADD CONSTRAINT "website_visit_requests_site_visit_id_fkey" FOREIGN KEY ("site_visit_id") REFERENCES public.site_visits ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_reports' AND c.conname = 'call_reports_lead_id_fkey') THEN
-    ALTER TABLE public.call_reports ADD CONSTRAINT "call_reports_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'whatsapp_interactions' AND c.conname = 'whatsapp_interactions_agent_id_fkey') THEN
+    ALTER TABLE public.whatsapp_interactions ADD CONSTRAINT "whatsapp_interactions_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'call_reports' AND c.conname = 'call_reports_recording_id_fkey') THEN
-    ALTER TABLE public.call_reports ADD CONSTRAINT "call_reports_recording_id_fkey" FOREIGN KEY ("recording_id") REFERENCES public.call_recordings ("id") ON DELETE SET NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'whatsapp_interactions' AND c.conname = 'whatsapp_interactions_lead_id_fkey') THEN
+    ALTER TABLE public.whatsapp_interactions ADD CONSTRAINT "whatsapp_interactions_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'consent_records' AND c.conname = 'consent_records_lead_id_fkey') THEN
-    ALTER TABLE public.consent_records ADD CONSTRAINT "consent_records_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'consent_records' AND c.conname = 'consent_records_recorded_by_fkey') THEN
-    ALTER TABLE public.consent_records ADD CONSTRAINT "consent_records_recorded_by_fkey" FOREIGN KEY ("recorded_by") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'crm_activities' AND c.conname = 'crm_activities_agent_id_fkey') THEN
-    ALTER TABLE public.crm_activities ADD CONSTRAINT "crm_activities_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'crm_activities' AND c.conname = 'crm_activities_lead_id_fkey') THEN
-    ALTER TABLE public.crm_activities ADD CONSTRAINT "crm_activities_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'crm_usage_events' AND c.conname = 'crm_usage_events_lead_id_fkey') THEN
-    ALTER TABLE public.crm_usage_events ADD CONSTRAINT "crm_usage_events_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'do_not_contact' AND c.conname = 'do_not_contact_added_by_fkey') THEN
-    ALTER TABLE public.do_not_contact ADD CONSTRAINT "do_not_contact_added_by_fkey" FOREIGN KEY ("added_by") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_contribution_reviews TO anon, authenticated;
+GRANT ALL ON public.agent_contribution_reviews TO service_role;
+ALTER TABLE public.agent_contribution_reviews ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "agent_contribution_reviews team access" ON public.agent_contribution_reviews FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_daily_contributions TO anon, authenticated;
+GRANT ALL ON public.agent_daily_contributions TO service_role;
+ALTER TABLE public.agent_daily_contributions ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "agent_daily_contributions team access" ON public.agent_daily_contributions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_daily_target_history TO anon, authenticated;
+GRANT ALL ON public.agent_daily_target_history TO service_role;
+ALTER TABLE public.agent_daily_target_history ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "agent_daily_target_history team access" ON public.agent_daily_target_history FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_demerit_cancellations TO anon, authenticated;
+GRANT ALL ON public.agent_demerit_cancellations TO service_role;
+ALTER TABLE public.agent_demerit_cancellations ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "agent_demerit_cancellations team access" ON public.agent_demerit_cancellations FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_lead_drafts TO anon, authenticated;
+GRANT ALL ON public.agent_lead_drafts TO service_role;

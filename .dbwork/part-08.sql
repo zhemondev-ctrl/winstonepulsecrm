@@ -1,185 +1,93 @@
-DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "title" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.drive_agent_folders (
-  "created_at" timestamptz DEFAULT now(),
-  "folder_id" uuid NOT NULL,
-  "folder_name" text NOT NULL,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "last_synced_at" timestamptz DEFAULT now(),
-  "parent_folder_id" uuid NOT NULL,
-  "profile_id" uuid NOT NULL,
-  "updated_at" timestamptz DEFAULT now()
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.drive_agent_folders ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.drive_agent_folders ADD COLUMN IF NOT EXISTS "folder_id" uuid NOT NULL;
-ALTER TABLE public.drive_agent_folders ADD COLUMN IF NOT EXISTS "folder_name" text NOT NULL;
-ALTER TABLE public.drive_agent_folders ADD COLUMN IF NOT EXISTS "last_synced_at" timestamptz DEFAULT now();
-ALTER TABLE public.drive_agent_folders ADD COLUMN IF NOT EXISTS "parent_folder_id" uuid NOT NULL;
-ALTER TABLE public.drive_agent_folders ADD COLUMN IF NOT EXISTS "profile_id" uuid NOT NULL;
-ALTER TABLE public.drive_agent_folders ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "folder_name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "last_synced_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.drive_documents (
-  "content" text DEFAULT '',
-  "created_at" timestamptz DEFAULT now(),
-  "file_id" uuid NOT NULL,
-  "folder_id" uuid,
-  "folder_name" text DEFAULT '',
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "indexed_at" timestamptz DEFAULT now(),
-  "mime_type" text DEFAULT '',
-  "modified_time" text DEFAULT '',
-  "name" text NOT NULL,
-  "updated_at" timestamptz DEFAULT now(),
-  "web_view_link" text DEFAULT '',
-  "word_count" integer DEFAULT 0
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "content" text DEFAULT '';
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "file_id" uuid NOT NULL;
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "folder_id" uuid;
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "folder_name" text DEFAULT '';
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "indexed_at" timestamptz DEFAULT now();
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "mime_type" text DEFAULT '';
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "modified_time" text DEFAULT '';
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "name" text NOT NULL;
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "web_view_link" text DEFAULT '';
-ALTER TABLE public.drive_documents ADD COLUMN IF NOT EXISTS "word_count" integer DEFAULT 0;
-DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "content" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "indexed_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "mime_type" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "word_count" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.drive_recording_imports (
-  "agent_id" uuid,
-  "call_recording_id" uuid,
-  "created_at" timestamptz DEFAULT now(),
-  "drive_file_id" uuid NOT NULL,
-  "drive_link" text DEFAULT '',
-  "file_created_at" timestamptz DEFAULT now(),
-  "file_name" text NOT NULL,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "lead_id" uuid,
-  "linked_by" uuid,
-  "match_method" text DEFAULT '',
-  "mime_type" text DEFAULT '',
-  "status" text DEFAULT '',
-  "updated_at" timestamptz DEFAULT now()
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "agent_id" uuid;
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "call_recording_id" uuid;
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "drive_file_id" uuid NOT NULL;
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "drive_link" text DEFAULT '';
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "file_created_at" timestamptz DEFAULT now();
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "file_name" text NOT NULL;
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "lead_id" uuid;
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "linked_by" uuid;
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "match_method" text DEFAULT '';
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "mime_type" text DEFAULT '';
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-ALTER TABLE public.drive_recording_imports ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-DO $guard$ BEGIN ALTER TABLE public.drive_recording_imports ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_recording_imports ALTER COLUMN "file_name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_recording_imports ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.drive_recording_imports ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.email_event_receipts (
-  "event_key" text NOT NULL,
-  "event_type" text NOT NULL,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "mailbox" text DEFAULT '',
-  "payload_hash" text NOT NULL,
-  "provider" text DEFAULT '',
-  "received_at" timestamptz DEFAULT now(),
-  "status" text DEFAULT ''
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.email_event_receipts ADD COLUMN IF NOT EXISTS "event_key" text NOT NULL;
-ALTER TABLE public.email_event_receipts ADD COLUMN IF NOT EXISTS "event_type" text NOT NULL;
-ALTER TABLE public.email_event_receipts ADD COLUMN IF NOT EXISTS "mailbox" text DEFAULT '';
-ALTER TABLE public.email_event_receipts ADD COLUMN IF NOT EXISTS "payload_hash" text NOT NULL;
-ALTER TABLE public.email_event_receipts ADD COLUMN IF NOT EXISTS "provider" text DEFAULT '';
-ALTER TABLE public.email_event_receipts ADD COLUMN IF NOT EXISTS "received_at" timestamptz DEFAULT now();
-ALTER TABLE public.email_event_receipts ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-DO $guard$ BEGIN ALTER TABLE public.email_event_receipts ALTER COLUMN "event_key" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.email_event_receipts ALTER COLUMN "event_type" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.email_event_receipts ALTER COLUMN "payload_hash" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.email_event_receipts ALTER COLUMN "provider" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.email_event_receipts ALTER COLUMN "received_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.email_event_receipts ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.executive_vip_recovery_reviews (
-  "action" text NOT NULL,
-  "actor_id" uuid,
-  "actor_name" text NOT NULL,
-  "cohort_key" text NOT NULL,
-  "created_at" timestamptz DEFAULT now(),
-  "decision" text NOT NULL,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "lead_id" uuid NOT NULL,
-  "note" text NOT NULL,
-  "request_id" uuid NOT NULL
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "action" text NOT NULL;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "actor_id" uuid;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "actor_name" text NOT NULL;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "cohort_key" text NOT NULL;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "decision" text NOT NULL;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "lead_id" uuid NOT NULL;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "note" text NOT NULL;
-ALTER TABLE public.executive_vip_recovery_reviews ADD COLUMN IF NOT EXISTS "request_id" uuid NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.executive_vip_recovery_reviews ALTER COLUMN "action" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.executive_vip_recovery_reviews ALTER COLUMN "actor_name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.executive_vip_recovery_reviews ALTER COLUMN "cohort_key" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.executive_vip_recovery_reviews ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.executive_vip_recovery_reviews ALTER COLUMN "decision" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.executive_vip_recovery_reviews ALTER COLUMN "note" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.follow_up_changes (
-  "action" text NOT NULL,
-  "changed_at" timestamptz DEFAULT now(),
-  "changed_by" uuid,
-  "correlation_id" uuid,
-  "follow_up_id" uuid NOT NULL,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "lead_id" uuid,
-  "new_scheduled_at" timestamptz DEFAULT now(),
-  "new_status" text DEFAULT '',
-  "note" text DEFAULT '',
-  "old_note" text DEFAULT '',
-  "old_reason_code" text DEFAULT '',
-  "old_scheduled_at" timestamptz DEFAULT now(),
-  "old_status" text DEFAULT '',
-  "reason_code" text DEFAULT ''
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "action" text NOT NULL;
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "changed_at" timestamptz DEFAULT now();
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "changed_by" uuid;
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "correlation_id" uuid;
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "follow_up_id" uuid NOT NULL;
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "lead_id" uuid;
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "new_scheduled_at" timestamptz DEFAULT now();
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "new_status" text DEFAULT '';
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "note" text DEFAULT '';
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "old_note" text DEFAULT '';
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "old_reason_code" text DEFAULT '';
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "old_scheduled_at" timestamptz DEFAULT now();
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "old_status" text DEFAULT '';
-ALTER TABLE public.follow_up_changes ADD COLUMN IF NOT EXISTS "reason_code" text DEFAULT '';
-DO $guard$ BEGIN ALTER TABLE public.follow_up_changes ALTER COLUMN "action" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.follow_up_changes ALTER COLUMN "changed_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "event_type" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "evidence" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "month_bucket" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "occurred_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "operation" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "recorded_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "source" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.crm_usage_events ALTER COLUMN "usage_class" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ADD COLUMN IF NOT EXISTS "assigned_to" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ADD COLUMN IF NOT EXISTS "status" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ADD COLUMN IF NOT EXISTS "target_metrics" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ADD COLUMN IF NOT EXISTS "target_range" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ADD COLUMN IF NOT EXISTS "title" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ALTER COLUMN "target_metrics" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.custom_reports ALTER COLUMN "title" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ADD COLUMN IF NOT EXISTS "captured_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ADD COLUMN IF NOT EXISTS "db_size_bytes" numeric NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ADD COLUMN IF NOT EXISTS "top_queries" jsonb DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ADD COLUMN IF NOT EXISTS "total_calls" numeric NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ADD COLUMN IF NOT EXISTS "total_exec_ms" integer NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ALTER COLUMN "captured_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ALTER COLUMN "db_size_bytes" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ALTER COLUMN "top_queries" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ALTER COLUMN "total_calls" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.db_performance_snapshots ALTER COLUMN "total_exec_ms" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "android_version" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "app_version" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "call_detected" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "call_type" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "network" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "notes" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "perm_call_log" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "perm_microphone" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "perm_notifications" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "perm_phone" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "phone_model" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "profile_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "recording" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ADD COLUMN IF NOT EXISTS "summary" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "android_version" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "call_detected" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "call_type" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "network" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "perm_call_log" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "perm_microphone" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "perm_notifications" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "perm_phone" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "phone_model" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "recording" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.device_call_tests ALTER COLUMN "summary" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ADD COLUMN IF NOT EXISTS "blocked" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ADD COLUMN IF NOT EXISTS "per_agent" jsonb DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ADD COLUMN IF NOT EXISTS "taken_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ADD COLUMN IF NOT EXISTS "target_day" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ADD COLUMN IF NOT EXISTS "would_assign" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ALTER COLUMN "blocked" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ALTER COLUMN "per_agent" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ALTER COLUMN "taken_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ALTER COLUMN "target_day" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_forecast_snapshots ALTER COLUMN "would_assign" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ADD COLUMN IF NOT EXISTS "blocked" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ADD COLUMN IF NOT EXISTS "mode" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ADD COLUMN IF NOT EXISTS "target_day" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ADD COLUMN IF NOT EXISTS "viewed_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ADD COLUMN IF NOT EXISTS "weekday" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ALTER COLUMN "blocked" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ALTER COLUMN "mode" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ALTER COLUMN "target_day" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ALTER COLUMN "viewed_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.distribution_preview_views ALTER COLUMN "weekday" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.do_not_contact ALTER COLUMN "channel" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.do_not_contact ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.do_not_contact ALTER COLUMN "phone_number" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.do_not_contact ALTER COLUMN "source" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "body_markdown" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "category" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "slug" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "sort_order" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "source" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "title" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.doc_pages ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "folder_name" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "last_synced_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.drive_agent_folders ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.drive_documents ALTER COLUMN "content" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;

@@ -1,204 +1,96 @@
+DO $guard$ BEGIN ALTER TABLE public.webhook_deliveries ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.webhook_deliveries ALTER COLUMN "event_type" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.webhook_deliveries ALTER COLUMN "payload" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.webhook_deliveries ALTER COLUMN "provider" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.webhook_deliveries ALTER COLUMN "signature_valid" SET DEFAULT false; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.webhook_deliveries ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "amenities" text[] DEFAULT '{}'::text[]; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "budget_max_bdt" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "budget_min_bdt" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "customer_name" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "facing" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "hub_request_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "lead_id" uuid; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "message" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "outcome" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "page_url" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "phone" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "project" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "property_type" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "utm_campaign" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "utm_medium" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ADD COLUMN IF NOT EXISTS "utm_source" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ALTER COLUMN "amenities" SET DEFAULT '{}'::text[]; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ALTER COLUMN "customer_name" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ALTER COLUMN "outcome" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_enquiries ALTER COLUMN "phone" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_pages ALTER COLUMN "content" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_pages ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_pages ALTER COLUMN "fetched_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_pages ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_pages ALTER COLUMN "url" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_pages ALTER COLUMN "word_count" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "customer_name" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "decided_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "decided_by" uuid; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "hub_request_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "lead_id" uuid; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "notes" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "phone" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "preferred_date" date; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "preferred_time" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "project" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "site_visit_id" uuid; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "status" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ADD COLUMN IF NOT EXISTS "visitors" numeric DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ALTER COLUMN "phone" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.website_visit_requests ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_interactions ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_interactions ALTER COLUMN "message_type" SET DEFAULT 'text'::public.message_type; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_interactions ALTER COLUMN "provider" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_interactions ALTER COLUMN "sender_type" SET DEFAULT 'agent'::public.sender_type; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_interactions ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "attempts" integer DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "delivery_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "event" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "next_attempt_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "payload" jsonb NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "processed_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "processing_error" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ADD COLUMN IF NOT EXISTS "received_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ALTER COLUMN "attempts" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ALTER COLUMN "event" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ALTER COLUMN "next_attempt_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ALTER COLUMN "payload" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.whatsapp_webhook_events ALTER COLUMN "received_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.workspace_role_grants ADD COLUMN IF NOT EXISTS "grant_reason" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.workspace_role_grants ADD COLUMN IF NOT EXISTS "granted_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.workspace_role_grants ADD COLUMN IF NOT EXISTS "role" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.workspace_role_grants ADD COLUMN IF NOT EXISTS "user_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.workspace_role_grants ALTER COLUMN "grant_reason" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.workspace_role_grants ALTER COLUMN "granted_at" SET DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.workspace_role_grants ALTER COLUMN "role" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
+
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.shift_summaries (
-  "agents" jsonb DEFAULT '{}'::jsonb,
-  "created_at" timestamptz DEFAULT now(),
-  "generated_at" timestamptz DEFAULT now(),
-  "hq_visible" boolean DEFAULT false,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "shift_key" text NOT NULL,
-  "shift_label" text NOT NULL,
-  "totals" jsonb DEFAULT '{}'::jsonb,
-  "window_end" text NOT NULL,
-  "window_start" text NOT NULL
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "agents" jsonb DEFAULT '{}'::jsonb;
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "generated_at" timestamptz DEFAULT now();
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "hq_visible" boolean DEFAULT false;
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "shift_key" text NOT NULL;
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "shift_label" text NOT NULL;
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "totals" jsonb DEFAULT '{}'::jsonb;
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "window_end" text NOT NULL;
-ALTER TABLE public.shift_summaries ADD COLUMN IF NOT EXISTS "window_start" text NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "agents" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "generated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "hq_visible" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "shift_key" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "shift_label" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "totals" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "window_end" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.shift_summaries ALTER COLUMN "window_start" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'agent_accountability_reviews' AND c.conname = 'agent_accountability_reviews_agent_id_fkey') THEN
+    ALTER TABLE public.agent_accountability_reviews ADD CONSTRAINT "agent_accountability_reviews_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  END IF;
+EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.site_visits (
-  "agent_id" uuid,
-  "created_at" timestamptz DEFAULT now(),
-  "created_by" uuid NOT NULL,
-  "created_by_profile_id" uuid,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "lead_id" uuid NOT NULL,
-  "notes" text DEFAULT '',
-  "outcome" text DEFAULT '',
-  "outcome_at" timestamptz DEFAULT now(),
-  "outcome_by" uuid,
-  "outcome_interest" text DEFAULT '',
-  "project" text DEFAULT '',
-  "status" text DEFAULT '',
-  "team_calendar_added_at" timestamptz DEFAULT now(),
-  "team_calendar_added_by" uuid,
-  "team_calendar_event_id" uuid,
-  "updated_at" timestamptz DEFAULT now(),
-  "updated_by" uuid,
-  "visit_at" timestamptz NOT NULL
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "agent_id" uuid;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "created_by" uuid NOT NULL;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "created_by_profile_id" uuid;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "lead_id" uuid NOT NULL;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "notes" text DEFAULT '';
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "outcome" text DEFAULT '';
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "outcome_at" timestamptz DEFAULT now();
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "outcome_by" uuid;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "outcome_interest" text DEFAULT '';
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "project" text DEFAULT '';
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "team_calendar_added_at" timestamptz DEFAULT now();
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "team_calendar_added_by" uuid;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "team_calendar_event_id" uuid;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "updated_by" uuid;
-ALTER TABLE public.site_visits ADD COLUMN IF NOT EXISTS "visit_at" timestamptz NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.site_visits ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.site_visits ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.site_visits ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.site_visits ALTER COLUMN "visit_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'agent_briefing_acknowledgements' AND c.conname = 'agent_briefing_acknowledgements_agent_id_fkey') THEN
+    ALTER TABLE public.agent_briefing_acknowledgements ADD CONSTRAINT "agent_briefing_acknowledgements_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  END IF;
+EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.social_activity_logs (
-  "agent_id" uuid NOT NULL,
-  "created_at" timestamptz DEFAULT now(),
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "kind" text NOT NULL,
-  "lead_id" uuid,
-  "link" text DEFAULT '',
-  "note" text DEFAULT '',
-  "page_id" uuid,
-  "reply_count" integer DEFAULT 0,
-  "voided_at" timestamptz DEFAULT now(),
-  "voided_by" uuid
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "agent_id" uuid NOT NULL;
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "kind" text NOT NULL;
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "lead_id" uuid;
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "link" text DEFAULT '';
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "note" text DEFAULT '';
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "page_id" uuid;
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "reply_count" integer DEFAULT 0;
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "voided_at" timestamptz DEFAULT now();
-ALTER TABLE public.social_activity_logs ADD COLUMN IF NOT EXISTS "voided_by" uuid;
-DO $guard$ BEGIN ALTER TABLE public.social_activity_logs ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_activity_logs ALTER COLUMN "kind" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_activity_logs ALTER COLUMN "reply_count" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'agent_contribution_reviews' AND c.conname = 'agent_contribution_reviews_report_id_fkey') THEN
+    ALTER TABLE public.agent_contribution_reviews ADD CONSTRAINT "agent_contribution_reviews_report_id_fkey" FOREIGN KEY ("report_id") REFERENCES public.agent_daily_contributions ("id") ON DELETE SET NULL;
+  END IF;
+EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.social_pages (
-  "active" boolean DEFAULT false,
-  "created_at" timestamptz DEFAULT now(),
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "kind" text DEFAULT '',
-  "name" text NOT NULL,
-  "url" text DEFAULT ''
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.social_pages ADD COLUMN IF NOT EXISTS "active" boolean DEFAULT false;
-ALTER TABLE public.social_pages ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.social_pages ADD COLUMN IF NOT EXISTS "kind" text DEFAULT '';
-ALTER TABLE public.social_pages ADD COLUMN IF NOT EXISTS "name" text NOT NULL;
-ALTER TABLE public.social_pages ADD COLUMN IF NOT EXISTS "url" text DEFAULT '';
-DO $guard$ BEGIN ALTER TABLE public.social_pages ALTER COLUMN "active" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_pages ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_pages ALTER COLUMN "kind" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_pages ALTER COLUMN "name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.social_reply_templates (
-  "active" boolean DEFAULT false,
-  "body" text NOT NULL,
-  "created_at" timestamptz DEFAULT now(),
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "title" text NOT NULL,
-  "updated_at" timestamptz DEFAULT now()
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.social_reply_templates ADD COLUMN IF NOT EXISTS "active" boolean DEFAULT false;
-ALTER TABLE public.social_reply_templates ADD COLUMN IF NOT EXISTS "body" text NOT NULL;
-ALTER TABLE public.social_reply_templates ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.social_reply_templates ADD COLUMN IF NOT EXISTS "title" text NOT NULL;
-ALTER TABLE public.social_reply_templates ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-DO $guard$ BEGIN ALTER TABLE public.social_reply_templates ALTER COLUMN "active" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_reply_templates ALTER COLUMN "body" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_reply_templates ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_reply_templates ALTER COLUMN "title" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.social_reply_templates ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.subscriptions (
-  "buyer_email" text DEFAULT '',
-  "cancel_at_period_end" boolean DEFAULT false,
-  "created_at" timestamptz DEFAULT now(),
-  "current_period_end" text DEFAULT '',
-  "current_period_start" text DEFAULT '',
-  "environment" text DEFAULT '',
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "last_webhook_event_id" uuid,
-  "last_webhook_occurred_at" timestamptz DEFAULT now(),
-  "paddle_customer_id" uuid NOT NULL,
-  "paddle_subscription_id" uuid NOT NULL,
-  "price_id" uuid NOT NULL,
-  "product_id" uuid NOT NULL,
-  "seats" integer DEFAULT 0,
-  "status" text DEFAULT '',
-  "updated_at" timestamptz DEFAULT now(),
-  "user_id" uuid
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "buyer_email" text DEFAULT '';
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "cancel_at_period_end" boolean DEFAULT false;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "current_period_end" text DEFAULT '';
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "current_period_start" text DEFAULT '';
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "environment" text DEFAULT '';
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "last_webhook_event_id" uuid;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "last_webhook_occurred_at" timestamptz DEFAULT now();
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "paddle_customer_id" uuid NOT NULL;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "paddle_subscription_id" uuid NOT NULL;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "price_id" uuid NOT NULL;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "product_id" uuid NOT NULL;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "seats" integer DEFAULT 0;
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS "user_id" uuid;
-DO $guard$ BEGIN ALTER TABLE public.subscriptions ALTER COLUMN "cancel_at_period_end" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.subscriptions ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.subscriptions ALTER COLUMN "environment" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.subscriptions ALTER COLUMN "seats" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.subscriptions ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.subscriptions ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.support_article_categories (
-  "created_at" timestamptz DEFAULT now(),
-  "description" text DEFAULT '',
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "name" text NOT NULL,
-  "slug" text NOT NULL,
-  "sort_order" integer DEFAULT 0
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.support_article_categories ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.support_article_categories ADD COLUMN IF NOT EXISTS "description" text DEFAULT '';
-ALTER TABLE public.support_article_categories ADD COLUMN IF NOT EXISTS "name" text NOT NULL;
-ALTER TABLE public.support_article_categories ADD COLUMN IF NOT EXISTS "slug" text NOT NULL;
-ALTER TABLE public.support_article_categories ADD COLUMN IF NOT EXISTS "sort_order" integer DEFAULT 0;
-DO $guard$ BEGIN ALTER TABLE public.support_article_categories ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.support_article_categories ALTER COLUMN "name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'agent_daily_contributions' AND c.conname = 'agent_daily_contributions_agent_id_fkey') THEN
+    ALTER TABLE public.agent_daily_contributions ADD CONSTRAINT "agent_daily_contributions_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
+  END IF;

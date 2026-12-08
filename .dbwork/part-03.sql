@@ -1,192 +1,354 @@
-ALTER TABLE public.ai_usage_events ADD COLUMN IF NOT EXISTS "category" text NOT NULL;
-ALTER TABLE public.ai_usage_events ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.ai_usage_events ADD COLUMN IF NOT EXISTS "detail" text DEFAULT '';
-ALTER TABLE public.ai_usage_events ADD COLUMN IF NOT EXISTS "est_credits" numeric NOT NULL;
-ALTER TABLE public.ai_usage_events ADD COLUMN IF NOT EXISTS "model" text DEFAULT '';
-ALTER TABLE public.ai_usage_events ADD COLUMN IF NOT EXISTS "units" integer DEFAULT 0;
-DO $guard$ BEGIN ALTER TABLE public.ai_usage_events ALTER COLUMN "category" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_usage_events ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_usage_events ALTER COLUMN "est_credits" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_usage_events ALTER COLUMN "units" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.ai_voice_sessions (
-  "call_sid" text DEFAULT '',
-  "direction" text DEFAULT '',
-  "ended_at" timestamptz DEFAULT now(),
-  "error_message" text DEFAULT '',
-  "from_number" text DEFAULT '',
-  "handoff_agent_id" uuid,
-  "handoff_reason" text DEFAULT '',
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "language" text DEFAULT '',
-  "lead_id" uuid,
-  "session_id" uuid,
-  "started_at" timestamptz DEFAULT now(),
-  "status" text DEFAULT '',
-  "to_number" text DEFAULT '',
-  "turn_count" integer DEFAULT 0,
-  "updated_at" timestamptz DEFAULT now()
-);
-EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "call_sid" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "direction" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "ended_at" timestamptz DEFAULT now();
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "error_message" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "from_number" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "handoff_agent_id" uuid;
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "handoff_reason" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "language" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "lead_id" uuid;
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "session_id" uuid;
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "started_at" timestamptz DEFAULT now();
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "to_number" text DEFAULT '';
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "turn_count" integer DEFAULT 0;
-ALTER TABLE public.ai_voice_sessions ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_sessions ALTER COLUMN "direction" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_sessions ALTER COLUMN "language" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_sessions ALTER COLUMN "started_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_sessions ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_sessions ALTER COLUMN "turn_count" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_sessions ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.ai_voice_turns (
-  "content" text NOT NULL,
+CREATE TABLE IF NOT EXISTS public.project_sales_updates (
+  "agent_id" uuid,
   "created_at" timestamptz DEFAULT now(),
+  "created_by" uuid NOT NULL,
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "interrupted" boolean DEFAULT false,
-  "language" text DEFAULT '',
-  "role" text NOT NULL,
-  "session_row_id" uuid NOT NULL,
-  "turn_index" integer NOT NULL
+  "interest" text NOT NULL,
+  "lead_id" uuid NOT NULL,
+  "note" text DEFAULT '',
+  "offered_price" numeric DEFAULT 0,
+  "project_id" uuid NOT NULL
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.ai_voice_turns ADD COLUMN IF NOT EXISTS "content" text NOT NULL;
-ALTER TABLE public.ai_voice_turns ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.ai_voice_turns ADD COLUMN IF NOT EXISTS "interrupted" boolean DEFAULT false;
-ALTER TABLE public.ai_voice_turns ADD COLUMN IF NOT EXISTS "language" text DEFAULT '';
-ALTER TABLE public.ai_voice_turns ADD COLUMN IF NOT EXISTS "role" text NOT NULL;
-ALTER TABLE public.ai_voice_turns ADD COLUMN IF NOT EXISTS "session_row_id" uuid NOT NULL;
-ALTER TABLE public.ai_voice_turns ADD COLUMN IF NOT EXISTS "turn_index" integer NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_turns ALTER COLUMN "content" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_turns ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_turns ALTER COLUMN "interrupted" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_turns ALTER COLUMN "role" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.ai_voice_turns ALTER COLUMN "turn_index" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.app_config (
-  "data" jsonb DEFAULT '{}'::jsonb,
+CREATE TABLE IF NOT EXISTS public.project_units (
+  "bathrooms" numeric DEFAULT 0,
+  "bedrooms" numeric DEFAULT 0,
+  "code" text NOT NULL,
+  "created_at" timestamptz DEFAULT now(),
+  "floor" text DEFAULT '',
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "kind" text NOT NULL,
+  "price_bdt" numeric DEFAULT 0,
+  "project_id" uuid NOT NULL,
+  "project_name" text NOT NULL,
+  "size_katha" numeric DEFAULT 0,
+  "size_sqft" numeric DEFAULT 0,
+  "status" text DEFAULT '',
+  "updated_at" timestamptz DEFAULT now(),
+  "updated_by" uuid
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.record_audit_log (
+  "action" text NOT NULL,
+  "actor_id" uuid,
+  "at" text DEFAULT '',
+  "changes" jsonb DEFAULT '{}'::jsonb,
+  "id" text NOT NULL DEFAULT gen_random_uuid(),
+  "record_id" uuid NOT NULL,
+  "table_name" text NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.recorder_insights (
+  "action_items" jsonb DEFAULT '{}'::jsonb,
+  "agent_id" uuid NOT NULL,
+  "created_at" timestamptz DEFAULT now(),
+  "duration_seconds" integer DEFAULT 0,
+  "error_message" text DEFAULT '',
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "mime_type" text DEFAULT '',
+  "recording_id" uuid,
+  "source" text NOT NULL,
+  "status" text DEFAULT '',
+  "storage_path" text DEFAULT '',
+  "summary" text DEFAULT '',
+  "takeaways" jsonb DEFAULT '{}'::jsonb,
+  "title" text DEFAULT '',
+  "transcript" text DEFAULT '',
   "updated_at" timestamptz DEFAULT now()
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.app_config ADD COLUMN IF NOT EXISTS "data" jsonb DEFAULT '{}'::jsonb;
-ALTER TABLE public.app_config ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-DO $guard$ BEGIN ALTER TABLE public.app_config ALTER COLUMN "data" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.app_config ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.app_releases (
+CREATE TABLE IF NOT EXISTS public.recording_doc_backups (
+  "created_at" timestamptz DEFAULT now(),
+  "date_key" text NOT NULL,
+  "doc_id" uuid,
+  "drive_file_id" uuid,
+  "drive_file_name" text DEFAULT '',
+  "drive_file_url" text DEFAULT '',
+  "drive_folder_id" uuid,
+  "error_message" text DEFAULT '',
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "is_mandatory" boolean DEFAULT false,
-  "release_notes" text DEFAULT '',
-  "released_at" timestamptz DEFAULT now(),
-  "storage_path" text DEFAULT '',
-  "version_code" integer NOT NULL,
-  "version_name" text NOT NULL
+  "status" text DEFAULT '',
+  "updated_at" timestamptz DEFAULT now()
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.app_releases ADD COLUMN IF NOT EXISTS "is_mandatory" boolean DEFAULT false;
-ALTER TABLE public.app_releases ADD COLUMN IF NOT EXISTS "release_notes" text DEFAULT '';
-ALTER TABLE public.app_releases ADD COLUMN IF NOT EXISTS "released_at" timestamptz DEFAULT now();
-ALTER TABLE public.app_releases ADD COLUMN IF NOT EXISTS "storage_path" text DEFAULT '';
-ALTER TABLE public.app_releases ADD COLUMN IF NOT EXISTS "version_code" integer NOT NULL;
-ALTER TABLE public.app_releases ADD COLUMN IF NOT EXISTS "version_name" text NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.app_releases ALTER COLUMN "is_mandatory" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.app_releases ALTER COLUMN "released_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.app_releases ALTER COLUMN "storage_path" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.app_releases ALTER COLUMN "version_code" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.app_releases ALTER COLUMN "version_name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.architect_auth_attempts (
-  "at" text DEFAULT '',
-  "email" text DEFAULT '',
+CREATE TABLE IF NOT EXISTS public.recording_drive_backups (
+  "bytes" numeric DEFAULT 0,
+  "call_recording_id" uuid,
+  "created_at" timestamptz DEFAULT now(),
+  "drive_file_id" uuid,
+  "drive_file_name" text DEFAULT '',
+  "drive_file_url" text DEFAULT '',
+  "drive_folder_id" uuid,
+  "error_message" text DEFAULT '',
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "ip" text DEFAULT '',
-  "stage" text NOT NULL,
+  "mime_type" text DEFAULT '',
+  "status" text DEFAULT '',
+  "updated_at" timestamptz DEFAULT now()
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.runtime_error_issues (
+  "fingerprint" text NOT NULL,
+  "first_seen" text DEFAULT '',
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "kind" text NOT NULL,
+  "last_seen" text DEFAULT '',
+  "message" text NOT NULL,
+  "occurrences" numeric DEFAULT 0,
+  "reopened_count" integer DEFAULT 0,
+  "resolution_note" text DEFAULT '',
+  "resolved_at" timestamptz DEFAULT now(),
+  "resolved_by" uuid,
+  "routes" text[] DEFAULT '{}'::text[],
+  "source" text DEFAULT '',
+  "status" text DEFAULT ''
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.runtime_error_occurrences (
+  "browser" text DEFAULT '',
+  "detail" text DEFAULT '',
+  "id" text NOT NULL DEFAULT gen_random_uuid(),
+  "issue_id" uuid NOT NULL,
+  "occurred_at" timestamptz DEFAULT now(),
+  "recovery_outcome" text DEFAULT '',
+  "route" text NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.sales_drafts (
+  "agent_id" uuid NOT NULL,
+  "ai_output" text NOT NULL,
+  "created_at" timestamptz DEFAULT now(),
+  "edited_at" timestamptz DEFAULT now(),
+  "edited_output" text DEFAULT '',
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "injection_flagged" boolean DEFAULT false,
+  "lead_id" uuid,
+  "model" text NOT NULL,
+  "workflow" text NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.score_formula_versions (
+  "approved_by" uuid NOT NULL,
+  "created_at" timestamptz DEFAULT now(),
+  "definition" jsonb DEFAULT '{}'::jsonb,
+  "effective_from" text NOT NULL,
+  "formula" text NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid()
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.security_findings (
+  "created_at" timestamptz DEFAULT now(),
+  "entered_by" uuid NOT NULL,
+  "finding_key" text NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "is_new" boolean DEFAULT false,
+  "level" text NOT NULL,
+  "report_id" uuid NOT NULL,
+  "status" text DEFAULT '',
+  "title" text NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.security_scan_reports (
+  "created_at" timestamptz DEFAULT now(),
+  "entered_by" uuid NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "notes" text DEFAULT '',
+  "scanned_at" timestamptz NOT NULL,
+  "scanner" text NOT NULL,
+  "status" text NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.self_lead_attribution (
+  "collector_id" uuid NOT NULL,
+  "created_at" timestamptz DEFAULT now(),
+  "evidence" text NOT NULL,
+  "lead_id" uuid NOT NULL,
+  "receipt_id" uuid
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.service_bill_review_attempts (
+  "actor_email" text DEFAULT '',
+  "actor_user_id" uuid,
+  "attempted_at" timestamptz DEFAULT now(),
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "ip_hash" text NOT NULL,
+  "reason_code" text NOT NULL,
   "success" boolean NOT NULL
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.architect_auth_attempts ADD COLUMN IF NOT EXISTS "at" text DEFAULT '';
-ALTER TABLE public.architect_auth_attempts ADD COLUMN IF NOT EXISTS "email" text DEFAULT '';
-ALTER TABLE public.architect_auth_attempts ADD COLUMN IF NOT EXISTS "ip" text DEFAULT '';
-ALTER TABLE public.architect_auth_attempts ADD COLUMN IF NOT EXISTS "stage" text NOT NULL;
-ALTER TABLE public.architect_auth_attempts ADD COLUMN IF NOT EXISTS "success" boolean NOT NULL;
-DO $guard$ BEGIN ALTER TABLE public.architect_auth_attempts ALTER COLUMN "at" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.architect_auth_attempts ALTER COLUMN "stage" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.architect_auth_attempts ALTER COLUMN "success" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.arena_battles (
-  "category" text DEFAULT '',
-  "completed_at" timestamptz DEFAULT now(),
+CREATE TABLE IF NOT EXISTS public.sheet_change_proposals (
+  "created_at" timestamptz DEFAULT now(),
+  "current_value" text DEFAULT '',
+  "decided_at" timestamptz DEFAULT now(),
+  "decided_by" uuid,
+  "fingerprint" text NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "kind" text NOT NULL,
+  "lead_id" uuid,
+  "proposed" jsonb NOT NULL,
+  "result_note" text DEFAULT '',
+  "sheet_date" date NOT NULL,
+  "status" text DEFAULT ''
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.sheet_lead_intake_receipts (
+  "created_at" timestamptz DEFAULT now(),
+  "lead_id" uuid,
+  "outcome" text NOT NULL,
+  "row_hash" text NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.sheet_lead_intake_runs (
+  "finished_at" timestamptz DEFAULT now(),
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "result" jsonb DEFAULT '{}'::jsonb,
+  "slot" text NOT NULL,
+  "started_at" timestamptz DEFAULT now(),
+  "status" text DEFAULT ''
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.social_activity_logs (
+  "agent_id" uuid NOT NULL,
   "created_at" timestamptz DEFAULT now(),
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "latency_left_ms" integer DEFAULT 0,
-  "latency_right_ms" integer DEFAULT 0,
-  "left_model_id" uuid NOT NULL,
-  "prompt" text NOT NULL,
-  "response_left" text DEFAULT '',
-  "response_right" text DEFAULT '',
-  "right_model_id" uuid NOT NULL,
-  "session_hash" text NOT NULL,
-  "status" text DEFAULT '',
-  "style_left" numeric DEFAULT 0,
-  "style_right" numeric DEFAULT 0,
-  "turnstile_ok" boolean DEFAULT false,
+  "kind" text NOT NULL,
+  "lead_id" uuid,
+  "link" text DEFAULT '',
+  "note" text DEFAULT '',
+  "page_id" uuid,
+  "reply_count" integer DEFAULT 0,
+  "voided_at" timestamptz DEFAULT now(),
+  "voided_by" uuid
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.social_pages (
+  "active" boolean DEFAULT false,
+  "created_at" timestamptz DEFAULT now(),
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "kind" text DEFAULT '',
+  "name" text NOT NULL,
+  "url" text DEFAULT ''
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.social_reply_templates (
+  "active" boolean DEFAULT false,
+  "body" text NOT NULL,
+  "created_at" timestamptz DEFAULT now(),
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "title" text NOT NULL,
   "updated_at" timestamptz DEFAULT now()
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "category" text DEFAULT '';
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "completed_at" timestamptz DEFAULT now();
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "latency_left_ms" integer DEFAULT 0;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "latency_right_ms" integer DEFAULT 0;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "left_model_id" uuid NOT NULL;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "prompt" text NOT NULL;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "response_left" text DEFAULT '';
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "response_right" text DEFAULT '';
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "right_model_id" uuid NOT NULL;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "session_hash" text NOT NULL;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "status" text DEFAULT '';
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "style_left" numeric DEFAULT 0;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "style_right" numeric DEFAULT 0;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "turnstile_ok" boolean DEFAULT false;
-ALTER TABLE public.arena_battles ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now();
-DO $guard$ BEGIN ALTER TABLE public.arena_battles ALTER COLUMN "category" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_battles ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_battles ALTER COLUMN "prompt" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_battles ALTER COLUMN "session_hash" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_battles ALTER COLUMN "status" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_battles ALTER COLUMN "turnstile_ok" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_battles ALTER COLUMN "updated_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
 DO $guard$ BEGIN
-CREATE TABLE IF NOT EXISTS public.arena_models (
-  "created_at" timestamptz DEFAULT now(),
-  "display_name" text NOT NULL,
-  "endpoint_model_id" uuid NOT NULL,
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "is_active" boolean DEFAULT false,
-  "provider" text NOT NULL,
-  "weight" numeric DEFAULT 0
+CREATE TABLE IF NOT EXISTS public.system_settings (
+  "key" text NOT NULL,
+  "updated_at" timestamptz DEFAULT now(),
+  "value" jsonb NOT NULL
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-ALTER TABLE public.arena_models ADD COLUMN IF NOT EXISTS "created_at" timestamptz DEFAULT now();
-ALTER TABLE public.arena_models ADD COLUMN IF NOT EXISTS "display_name" text NOT NULL;
-ALTER TABLE public.arena_models ADD COLUMN IF NOT EXISTS "endpoint_model_id" uuid NOT NULL;
-ALTER TABLE public.arena_models ADD COLUMN IF NOT EXISTS "is_active" boolean DEFAULT false;
-ALTER TABLE public.arena_models ADD COLUMN IF NOT EXISTS "provider" text NOT NULL;
-ALTER TABLE public.arena_models ADD COLUMN IF NOT EXISTS "weight" numeric DEFAULT 0;
-DO $guard$ BEGIN ALTER TABLE public.arena_models ALTER COLUMN "created_at" SET DEFAULT now(); EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_models ALTER COLUMN "display_name" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_models ALTER COLUMN "is_active" SET DEFAULT false; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_models ALTER COLUMN "provider" SET DEFAULT ''; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN ALTER TABLE public.arena_models ALTER COLUMN "weight" SET DEFAULT 0; EXCEPTION WHEN undefined_column THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.unit_inventory_backups (
+  "checksum" text NOT NULL,
+  "created_at" timestamptz DEFAULT now(),
+  "created_by" uuid,
+  "filename" text NOT NULL,
+  "format_version" integer NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "payload" jsonb NOT NULL,
+  "reason" text NOT NULL,
+  "record_count" integer NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.website_enquiries (
+  "amenities" text[] DEFAULT '{}'::text[],
+  "budget_max_bdt" numeric DEFAULT 0,
+  "budget_min_bdt" numeric DEFAULT 0,
+  "created_at" timestamptz DEFAULT now(),
+  "customer_name" text NOT NULL,
+  "facing" text DEFAULT '',
+  "hub_request_id" uuid NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "lead_id" uuid,
+  "message" text DEFAULT '',
+  "outcome" text NOT NULL,
+  "page_url" text DEFAULT '',
+  "phone" text NOT NULL,
+  "project" text DEFAULT '',
+  "property_type" text DEFAULT '',
+  "utm_campaign" text DEFAULT '',
+  "utm_medium" text DEFAULT '',
+  "utm_source" text DEFAULT ''
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.website_visit_requests (
+  "created_at" timestamptz DEFAULT now(),
+  "customer_name" text DEFAULT '',
+  "decided_at" timestamptz DEFAULT now(),
+  "decided_by" uuid,
+  "hub_request_id" uuid NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "lead_id" uuid,
+  "notes" text DEFAULT '',
+  "phone" text NOT NULL,
+  "preferred_date" date,
+  "preferred_time" text DEFAULT '',
+  "project" text DEFAULT '',
+  "site_visit_id" uuid,
+  "status" text DEFAULT '',
+  "visitors" numeric DEFAULT 0
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.whatsapp_webhook_events (
+  "attempts" integer DEFAULT 0,
+  "delivery_id" uuid NOT NULL,
+  "event" text NOT NULL,
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "next_attempt_at" timestamptz DEFAULT now(),
+  "payload" jsonb NOT NULL,
+  "processed_at" timestamptz DEFAULT now(),
+  "processing_error" text DEFAULT '',
+  "received_at" timestamptz DEFAULT now()
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN
+CREATE TABLE IF NOT EXISTS public.workspace_role_grants (
+  "grant_reason" text NOT NULL,
+  "granted_at" timestamptz DEFAULT now(),
+  "role" text NOT NULL,
+  "user_id" uuid NOT NULL
+);
+EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
+
+DO $guard$ BEGIN CREATE TYPE public.agent_presence AS ENUM ('on_call','idle','offline'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.app_role AS ENUM ('admin','team_leader','agent'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.call_direction AS ENUM ('outgoing','incoming_callback'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.call_sentiment AS ENUM ('positive','neutral','negative','critical'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.lead_pipeline_stage AS ENUM ('enquiry','proposal','offer','booking','close'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.lead_status AS ENUM ('pending','contacted','follow_up','closed'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.maintenance_payment_status AS ENUM ('unpaid','pending','verified'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.maintenance_unlock_status AS ENUM ('none','requested','approved','denied','expired'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.message_type AS ENUM ('text','voice_note','image','document'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.sender_type AS ENUM ('agent','customer'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN CREATE TYPE public.sync_status AS ENUM ('uploaded','verified','failed'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
