@@ -28,6 +28,7 @@ import { Route as DispatchRouteImport } from './routes/dispatch'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as DocsAdminRouteImport } from './routes/docs-admin'
 import { Route as FacebookAdsRouteImport } from './routes/facebook-ads'
+import { Route as FirstDayRouteImport } from './routes/first-day'
 import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HqRouteImport } from './routes/hq'
@@ -238,6 +239,11 @@ const DocsAdminRoute = DocsAdminRouteImport.update({
 const FacebookAdsRoute = FacebookAdsRouteImport.update({
   id: '/facebook-ads',
   path: '/facebook-ads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirstDayRoute = FirstDayRouteImport.update({
+  id: '/first-day',
+  path: '/first-day',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HandoverRoute = HandoverRouteImport.update({
@@ -870,6 +876,7 @@ export interface FileRoutesByFullPath {
   '/docs': typeof DocsRoute
   '/docs-admin': typeof DocsAdminRoute
   '/facebook-ads': typeof FacebookAdsRoute
+  '/first-day': typeof FirstDayRoute
   '/handover': typeof HandoverRoute
   '/help': typeof HelpRoute
   '/hq': typeof HqRoute
@@ -1007,6 +1014,7 @@ export interface FileRoutesByTo {
   '/docs': typeof DocsRoute
   '/docs-admin': typeof DocsAdminRoute
   '/facebook-ads': typeof FacebookAdsRoute
+  '/first-day': typeof FirstDayRoute
   '/handover': typeof HandoverRoute
   '/help': typeof HelpRoute
   '/hq': typeof HqRoute
@@ -1145,6 +1153,7 @@ export interface FileRoutesById {
   '/docs': typeof DocsRoute
   '/docs-admin': typeof DocsAdminRoute
   '/facebook-ads': typeof FacebookAdsRoute
+  '/first-day': typeof FirstDayRoute
   '/handover': typeof HandoverRoute
   '/help': typeof HelpRoute
   '/hq': typeof HqRoute
@@ -1284,6 +1293,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/docs-admin'
     | '/facebook-ads'
+    | '/first-day'
     | '/handover'
     | '/help'
     | '/hq'
@@ -1421,6 +1431,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/docs-admin'
     | '/facebook-ads'
+    | '/first-day'
     | '/handover'
     | '/help'
     | '/hq'
@@ -1558,6 +1569,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/docs-admin'
     | '/facebook-ads'
+    | '/first-day'
     | '/handover'
     | '/help'
     | '/hq'
@@ -1696,6 +1708,7 @@ export interface RootRouteChildren {
   DocsRoute: typeof DocsRoute
   DocsAdminRoute: typeof DocsAdminRoute
   FacebookAdsRoute: typeof FacebookAdsRoute
+  FirstDayRoute: typeof FirstDayRoute
   HandoverRoute: typeof HandoverRoute
   HelpRoute: typeof HelpRoute
   HqRoute: typeof HqRoute
@@ -1947,6 +1960,13 @@ declare module '@tanstack/react-router' {
       path: '/facebook-ads'
       fullPath: '/facebook-ads'
       preLoaderRoute: typeof FacebookAdsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/first-day': {
+      id: '/first-day'
+      path: '/first-day'
+      fullPath: '/first-day'
+      preLoaderRoute: typeof FirstDayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/handover': {
@@ -2784,6 +2804,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsRoute: DocsRoute,
   DocsAdminRoute: DocsAdminRoute,
   FacebookAdsRoute: FacebookAdsRoute,
+  FirstDayRoute: FirstDayRoute,
   HandoverRoute: HandoverRoute,
   HelpRoute: HelpRoute,
   HqRoute: HqRoute,

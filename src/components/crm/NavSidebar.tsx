@@ -91,7 +91,7 @@ const GROUPS: { title: { bn: string; en: string }; routes: string[] }[] = [
     title: { bn: "আইটি ও নিরাপত্তা", en: "IT & security" },
     routes: ["/integrations", "/system", "/runtime-errors", "/load-diagnostics", "/sync-failures", "/security", "/ingest", "/migration", "/migration-export"],
   },
-  { title: { bn: "সহায়তা", en: "Help" }, routes: ["/walkthrough", "/docs", "/docs-admin", "/help"] },
+  { title: { bn: "সহায়তা", en: "Help" }, routes: ["/first-day", "/walkthrough", "/docs", "/docs-admin", "/help"] },
 ];
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar";
@@ -255,9 +255,30 @@ function SidebarAccount({ collapsed }: { collapsed: boolean }) {
 }
 
 /** Left-side navigation drawer for tablet and mobile widths. */
-export function MobileNavDrawer({ items }: { items: readonly Item[] }) {
+/**
+ * The phone navigation drawer.
+ *
+ * Two controls open it: the hamburger in the header, and the "More" button at the end
+ * of the header's actions, where the language switch, log-out and app download also
+ * live. On a 360px phone those actions no longer fit as a row of unlabelled icons, so
+ * the drawer owns them instead of the header hiding them.
+ *
+ * `open`/`onOpenChange` make it controllable; without them it keeps its own state and
+ * renders its own trigger, which is what the header's hamburger uses.
+ */
+export function MobileNavDrawer({
+  items,
+  open: openProp,
+  onOpenChange,
+}: {
+  items: readonly Item[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const contentRef = useRef<HTMLDivElement>(null);
   const keyboardOpen = useRef(false);
   useEffect(() => {
@@ -274,16 +295,18 @@ export function MobileNavDrawer({ items }: { items: readonly Item[] }) {
   }, [open]);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <button
-          type="button"
-          aria-label={t({ bn: "নেভিগেশন মেনু খুলুন (Alt+M)", en: "Open navigation menu (Alt+M)" })}
-          aria-keyshortcuts="Alt+M"
-          className={`${FOCUS} inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-all duration-200 hover:bg-accent/60 lg:hidden`}
-        >
-          <Menu className="size-4.5" />
-        </button>
-      </SheetTrigger>
+      {openProp === undefined && (
+        <SheetTrigger asChild>
+          <button
+            type="button"
+            aria-label={t({ bn: "নেভিগেশন মেনু খুলুন (Alt+M)", en: "Open navigation menu (Alt+M)" })}
+            aria-keyshortcuts="Alt+M"
+            className={`${FOCUS} inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-all duration-200 hover:bg-accent/60 lg:hidden`}
+          >
+            <Menu className="size-4.5" />
+          </button>
+        </SheetTrigger>
+      )}
       <SheetContent
         ref={contentRef}
         onOpenAutoFocus={(event) => {

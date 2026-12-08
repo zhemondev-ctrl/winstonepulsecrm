@@ -79,4 +79,5 @@ export const NAV_LABELS: Record<string, { bn: string; en: string }> = {
   "/support-admin": { bn: "সাপোর্ট ব্যবস্থা", en: "Support Setup" },
   "/help": { bn: "সহায্যের কেন্দ্র", en: "Help Centre" },
   "/walkthrough": { bn: "সিস্টেম শিখুন", en: "Learn the System" },
+  "/first-day": { bn: "প্রথম এক ঘণ্টা", en: "Your first hour" },
 };

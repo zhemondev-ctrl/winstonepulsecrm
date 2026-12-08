@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Lock, LockOpen, LogOut, Smartphone, Sparkles } from "lucide-react";
+import { Lock, LockOpen, LogOut, MoreHorizontal, Smartphone, Sparkles } from "lucide-react";
 import { MobileNavDrawer, NavSidebar, NAV_ICONS } from "@/components/crm/NavSidebar";
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -105,6 +105,7 @@ export const NAV = [
   { to: "/customers", label: "Customers", scopes: ["authority", "agent"] },
   { to: "/support-admin", label: "Support Admin", scopes: ["authority"] },
   { to: "/help", label: "Help Centre", scopes: ["authority", "agent", "none"] },
+  { to: "/first-day", label: "Your first hour", scopes: ["authority", "agent", "none"] },
   { to: "/walkthrough", label: "CRM Walkthrough", scopes: ["authority", "agent", "none"] },
 ] as const satisfies ReadonlyArray<{ to: string; label: string; scopes: readonly Scope[] }>;
 
@@ -135,6 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const signOut = useSignOut();
   const leadHubToken = useLeadHubToken();
   const [pinOpen, setPinOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lang = useLang();
   const t = useT();
   useEffect(() => {
@@ -162,8 +164,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <Link to="/" className="flex min-w-0 shrink items-center gap-2.5">
             <BrandMark className="size-8 shadow-sm" />
-            <span className="hidden min-w-0 leading-tight min-[480px]:block">
-              <span className="block truncate text-[13px] font-bold tracking-tight">
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-sm font-bold tracking-tight">
                 {BRAND_NAME}
               </span>
               <span className="hidden truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:block">
@@ -288,6 +290,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline xl:hidden">Agent App</span>
             </Button>
 
+            {/* Phones: everything above is icon-only and still wraps on a 360px screen.
+                The drawer's header already holds the brand, language and log-out, so a
+                single labelled control points there instead of a row of unlabelled dots. */}
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 rounded-full px-2.5 text-xs font-semibold xl:hidden"
+              aria-label={t({ bn: "আরও — মেনু, ভাষা, লগআউট", en: "More — menu, language, log out" })}
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <MoreHorizontal className="size-4" aria-hidden />
+              <span className="hidden sm:inline">{t({ bn: "আরও", en: "More" })}</span>
+            </Button>
+
             {/* Honest connection badge. It used to be permanently green, so an agent
                 with no data saw "Live" and assumed the desk was working. Offline, the
                 dot stops pulsing and the label says so in both languages. */}
@@ -410,6 +426,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <RuntimeAlertWatcher />
         </Suspense>
       )}
+      <MobileNavDrawer
+        items={nav}
+        open={mobileMenuOpen}
+        onOpenChange={setMobileMenuOpen}
+      />
       <AdminPinDialog open={pinOpen} onOpenChange={setPinOpen} />
     </div>
   );

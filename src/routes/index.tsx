@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUpRight,
-  BookOpen,
   BarChart3,
   ChevronRight,
   Globe,
@@ -11,6 +10,7 @@ import {
   Monitor,
   Smartphone,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -188,8 +188,8 @@ function EntryHall() {
                 variant="outline"
                 className="h-auto w-full gap-2 border-gold/50 bg-background px-4 py-3 text-base font-medium active:border-gold-hover active:bg-accent focus-visible:ring-charcoal sm:w-auto sm:px-5"
               >
-                <Link to="/walkthrough">
-                  <BookOpen aria-hidden className="size-5" />
+                <Link to="/first-day">
+                  <Sparkles aria-hidden className="size-5" />
                   <span lang="en">See how a day works</span>
                 </Link>
               </Button>

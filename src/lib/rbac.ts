@@ -39,7 +39,7 @@ export const ROLE_SURFACES: Record<RoleKey, RoleSurface> = {
   },
   guest: {
     label: "সাইন-ইন করা হয়নি",
-    routes: ["/", "/docs", "/help"],
+    routes: ["/", "/docs", "/help", "/first-day"],
     powers: [],
   },
 };

@@ -35,6 +35,7 @@ export const SHARED_NAV_ROUTES = [
   "/docs",
   "/docs-admin",
   "/help",
+  "/first-day",
   "/walkthrough",
 ] as const;
 
