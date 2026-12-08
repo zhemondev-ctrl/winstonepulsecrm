@@ -2,6 +2,7 @@ package com.winstone.connect.data.sync
 
 import com.winstone.connect.data.remote.SyncHttpException
 import java.io.IOException
+import java.net.SocketTimeoutException
 
 /** Why a queued item did not reach the CRM. */
 enum class SyncErrorKind {
@@ -45,9 +46,20 @@ object SyncErrorClassifier {
 
     fun classify(error: Throwable): SyncFailure = when (error) {
         is SyncHttpException -> classify(error.code, error.message.orEmpty())
-        is IOException -> of(SyncErrorKind.NETWORK)
+        // A socket that opened and then went quiet is the server's pace, not the
+        // agent's signal. OkHttp surfaces it as SocketTimeoutException.
+        is SocketTimeoutException -> of(SyncErrorKind.SERVER_SLOW)
+        is IOException ->
+            if (TIMEOUT_WORDS.containsMatchIn(error.message.orEmpty().lowercase())) {
+                of(SyncErrorKind.SERVER_SLOW)
+            } else {
+                of(SyncErrorKind.NETWORK)
+            }
         else -> of(SyncErrorKind.UNKNOWN)
     }
+
+    /** Message wording that means "the answer never came", on any HTTP stack. */
+    private val TIMEOUT_WORDS = Regex("timeout|timed out|aborted|ETIMEDOUT")
 
     fun classify(httpCode: Int, serverMessage: String): SyncFailure {
         val msg = serverMessage.lowercase()
