@@ -340,7 +340,6 @@ CREATE TABLE IF NOT EXISTS public.workspace_role_grants (
   "user_id" uuid NOT NULL
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
-
 DO $guard$ BEGIN CREATE TYPE public.agent_presence AS ENUM ('on_call','idle','offline'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
 DO $guard$ BEGIN CREATE TYPE public.app_role AS ENUM ('admin','team_leader','agent'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
 DO $guard$ BEGIN CREATE TYPE public.call_direction AS ENUM ('outgoing','incoming_callback'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;

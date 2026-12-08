@@ -1,120 +1,119 @@
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_ticket_events' AND c.conname = 'support_ticket_events_actor_profile_id_fkey') THEN
-    ALTER TABLE public.support_ticket_events ADD CONSTRAINT "support_ticket_events_actor_profile_id_fkey" FOREIGN KEY ("actor_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_ticket_events' AND c.conname = 'support_ticket_events_ticket_id_fkey') THEN
-    ALTER TABLE public.support_ticket_events ADD CONSTRAINT "support_ticket_events_ticket_id_fkey" FOREIGN KEY ("ticket_id") REFERENCES public.support_tickets ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_assignee_profile_id_fkey') THEN
-    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_assignee_profile_id_fkey" FOREIGN KEY ("assignee_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_conversation_id_fkey') THEN
-    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES public.support_conversations ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_created_by_profile_id_fkey') THEN
-    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_created_by_profile_id_fkey" FOREIGN KEY ("created_by_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'support_tickets' AND c.conname = 'support_tickets_customer_id_fkey') THEN
-    ALTER TABLE public.support_tickets ADD CONSTRAINT "support_tickets_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES public.support_customers ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'sync_events' AND c.conname = 'sync_events_agent_id_fkey') THEN
-    ALTER TABLE public.sync_events ADD CONSTRAINT "sync_events_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'sync_events' AND c.conname = 'sync_events_device_id_fkey') THEN
-    ALTER TABLE public.sync_events ADD CONSTRAINT "sync_events_device_id_fkey" FOREIGN KEY ("device_id") REFERENCES public.agent_devices ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'system_alerts' AND c.conname = 'system_alerts_acknowledged_by_fkey') THEN
-    ALTER TABLE public.system_alerts ADD CONSTRAINT "system_alerts_acknowledged_by_fkey" FOREIGN KEY ("acknowledged_by") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_admins' AND c.conname = 'team_support_admins_profile_id_fkey') THEN
-    ALTER TABLE public.team_support_admins ADD CONSTRAINT "team_support_admins_profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_replies' AND c.conname = 'team_support_replies_author_profile_id_fkey') THEN
-    ALTER TABLE public.team_support_replies ADD CONSTRAINT "team_support_replies_author_profile_id_fkey" FOREIGN KEY ("author_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_replies' AND c.conname = 'team_support_replies_ticket_id_fkey') THEN
-    ALTER TABLE public.team_support_replies ADD CONSTRAINT "team_support_replies_ticket_id_fkey" FOREIGN KEY ("ticket_id") REFERENCES public.team_support_tickets ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_tickets' AND c.conname = 'team_support_tickets_agent_profile_id_fkey') THEN
-    ALTER TABLE public.team_support_tickets ADD CONSTRAINT "team_support_tickets_agent_profile_id_fkey" FOREIGN KEY ("agent_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'team_support_tickets' AND c.conname = 'team_support_tickets_assigned_profile_id_fkey') THEN
-    ALTER TABLE public.team_support_tickets ADD CONSTRAINT "team_support_tickets_assigned_profile_id_fkey" FOREIGN KEY ("assigned_profile_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'version_data_ledger' AND c.conname = 'version_data_ledger_device_id_fkey') THEN
-    ALTER TABLE public.version_data_ledger ADD CONSTRAINT "version_data_ledger_device_id_fkey" FOREIGN KEY ("device_id") REFERENCES public.agent_devices ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'website_enquiries' AND c.conname = 'website_enquiries_lead_id_fkey') THEN
-    ALTER TABLE public.website_enquiries ADD CONSTRAINT "website_enquiries_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'website_visit_requests' AND c.conname = 'website_visit_requests_lead_id_fkey') THEN
-    ALTER TABLE public.website_visit_requests ADD CONSTRAINT "website_visit_requests_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'website_visit_requests' AND c.conname = 'website_visit_requests_site_visit_id_fkey') THEN
-    ALTER TABLE public.website_visit_requests ADD CONSTRAINT "website_visit_requests_site_visit_id_fkey" FOREIGN KEY ("site_visit_id") REFERENCES public.site_visits ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'whatsapp_interactions' AND c.conname = 'whatsapp_interactions_agent_id_fkey') THEN
-    ALTER TABLE public.whatsapp_interactions ADD CONSTRAINT "whatsapp_interactions_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES public.profiles ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-DO $guard$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace WHERE n.nspname = 'public' AND t.relname = 'whatsapp_interactions' AND c.conname = 'whatsapp_interactions_lead_id_fkey') THEN
-    ALTER TABLE public.whatsapp_interactions ADD CONSTRAINT "whatsapp_interactions_lead_id_fkey" FOREIGN KEY ("lead_id") REFERENCES public.leads ("id") ON DELETE SET NULL;
-  END IF;
-EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; WHEN undefined_column THEN NULL; END $guard$;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_contribution_reviews TO anon, authenticated;
-GRANT ALL ON public.agent_contribution_reviews TO service_role;
-ALTER TABLE public.agent_contribution_reviews ENABLE ROW LEVEL SECURITY;
-DO $guard$ BEGIN CREATE POLICY "agent_contribution_reviews team access" ON public.agent_contribution_reviews FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_daily_contributions TO anon, authenticated;
-GRANT ALL ON public.agent_daily_contributions TO service_role;
-ALTER TABLE public.agent_daily_contributions ENABLE ROW LEVEL SECURITY;
-DO $guard$ BEGIN CREATE POLICY "agent_daily_contributions team access" ON public.agent_daily_contributions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_daily_target_history TO anon, authenticated;
-GRANT ALL ON public.agent_daily_target_history TO service_role;
-ALTER TABLE public.agent_daily_target_history ENABLE ROW LEVEL SECURITY;
-DO $guard$ BEGIN CREATE POLICY "agent_daily_target_history team access" ON public.agent_daily_target_history FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_demerit_cancellations TO anon, authenticated;
-GRANT ALL ON public.agent_demerit_cancellations TO service_role;
-ALTER TABLE public.agent_demerit_cancellations ENABLE ROW LEVEL SECURITY;
-DO $guard$ BEGIN CREATE POLICY "agent_demerit_cancellations team access" ON public.agent_demerit_cancellations FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.agent_lead_drafts TO anon, authenticated;
-GRANT ALL ON public.agent_lead_drafts TO service_role;
+ALTER TABLE public.messenger_outbox ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "messenger_outbox team access" ON public.messenger_outbox FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.messenger_sync_decisions TO anon, authenticated;
+GRANT ALL ON public.messenger_sync_decisions TO service_role;
+ALTER TABLE public.messenger_sync_decisions ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "messenger_sync_decisions team access" ON public.messenger_sync_decisions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.messenger_thread_events TO anon, authenticated;
+GRANT ALL ON public.messenger_thread_events TO service_role;
+ALTER TABLE public.messenger_thread_events ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "messenger_thread_events team access" ON public.messenger_thread_events FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.messenger_threads TO anon, authenticated;
+GRANT ALL ON public.messenger_threads TO service_role;
+ALTER TABLE public.messenger_threads ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "messenger_threads team access" ON public.messenger_threads FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.messenger_webhook_receipts TO anon, authenticated;
+GRANT ALL ON public.messenger_webhook_receipts TO service_role;
+ALTER TABLE public.messenger_webhook_receipts ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "messenger_webhook_receipts team access" ON public.messenger_webhook_receipts FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.meta_page_connections TO anon, authenticated;
+GRANT ALL ON public.meta_page_connections TO service_role;
+ALTER TABLE public.meta_page_connections ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "meta_page_connections team access" ON public.meta_page_connections FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.meta_verification_records TO anon, authenticated;
+GRANT ALL ON public.meta_verification_records TO service_role;
+ALTER TABLE public.meta_verification_records ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "meta_verification_records team access" ON public.meta_verification_records FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.n8n_event_receipts TO anon, authenticated;
+GRANT ALL ON public.n8n_event_receipts TO service_role;
+ALTER TABLE public.n8n_event_receipts ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "n8n_event_receipts team access" ON public.n8n_event_receipts FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.objection_answers TO anon, authenticated;
+GRANT ALL ON public.objection_answers TO service_role;
+ALTER TABLE public.objection_answers ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "objection_answers team access" ON public.objection_answers FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.payment_vouchers TO anon, authenticated;
+GRANT ALL ON public.payment_vouchers TO service_role;
+ALTER TABLE public.payment_vouchers ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "payment_vouchers team access" ON public.payment_vouchers FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.phone_outcome_receipts TO anon, authenticated;
+GRANT ALL ON public.phone_outcome_receipts TO service_role;
+ALTER TABLE public.phone_outcome_receipts ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "phone_outcome_receipts team access" ON public.phone_outcome_receipts FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.phone_test_reports TO anon, authenticated;
+GRANT ALL ON public.phone_test_reports TO service_role;
+ALTER TABLE public.phone_test_reports ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "phone_test_reports team access" ON public.phone_test_reports FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.pin_auth_attempt_state TO anon, authenticated;
+GRANT ALL ON public.pin_auth_attempt_state TO service_role;
+ALTER TABLE public.pin_auth_attempt_state ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "pin_auth_attempt_state team access" ON public.pin_auth_attempt_state FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.privileged_account_allowlist TO anon, authenticated;
+GRANT ALL ON public.privileged_account_allowlist TO service_role;
+ALTER TABLE public.privileged_account_allowlist ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "privileged_account_allowlist team access" ON public.privileged_account_allowlist FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.project_catalog TO anon, authenticated;
+GRANT ALL ON public.project_catalog TO service_role;
+ALTER TABLE public.project_catalog ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "project_catalog team access" ON public.project_catalog FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.project_discussion_notes TO anon, authenticated;
+GRANT ALL ON public.project_discussion_notes TO service_role;
+ALTER TABLE public.project_discussion_notes ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "project_discussion_notes team access" ON public.project_discussion_notes FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.project_sales_updates TO anon, authenticated;
+GRANT ALL ON public.project_sales_updates TO service_role;
+ALTER TABLE public.project_sales_updates ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "project_sales_updates team access" ON public.project_sales_updates FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.project_units TO anon, authenticated;
+GRANT ALL ON public.project_units TO service_role;
+ALTER TABLE public.project_units ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "project_units team access" ON public.project_units FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.record_audit_log TO anon, authenticated;
+GRANT ALL ON public.record_audit_log TO service_role;
+ALTER TABLE public.record_audit_log ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "record_audit_log team access" ON public.record_audit_log FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.recorder_insights TO anon, authenticated;
+GRANT ALL ON public.recorder_insights TO service_role;
+ALTER TABLE public.recorder_insights ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "recorder_insights team access" ON public.recorder_insights FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.recording_doc_backups TO anon, authenticated;
+GRANT ALL ON public.recording_doc_backups TO service_role;
+ALTER TABLE public.recording_doc_backups ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "recording_doc_backups team access" ON public.recording_doc_backups FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.recording_drive_backups TO anon, authenticated;
+GRANT ALL ON public.recording_drive_backups TO service_role;
+ALTER TABLE public.recording_drive_backups ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "recording_drive_backups team access" ON public.recording_drive_backups FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.runtime_error_issues TO anon, authenticated;
+GRANT ALL ON public.runtime_error_issues TO service_role;
+ALTER TABLE public.runtime_error_issues ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "runtime_error_issues team access" ON public.runtime_error_issues FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.runtime_error_occurrences TO anon, authenticated;
+GRANT ALL ON public.runtime_error_occurrences TO service_role;
+ALTER TABLE public.runtime_error_occurrences ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "runtime_error_occurrences team access" ON public.runtime_error_occurrences FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.sales_drafts TO anon, authenticated;
+GRANT ALL ON public.sales_drafts TO service_role;
+ALTER TABLE public.sales_drafts ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "sales_drafts team access" ON public.sales_drafts FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.score_formula_versions TO anon, authenticated;
+GRANT ALL ON public.score_formula_versions TO service_role;
+ALTER TABLE public.score_formula_versions ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "score_formula_versions team access" ON public.score_formula_versions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.security_findings TO anon, authenticated;
+GRANT ALL ON public.security_findings TO service_role;
+ALTER TABLE public.security_findings ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "security_findings team access" ON public.security_findings FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.security_scan_reports TO anon, authenticated;
+GRANT ALL ON public.security_scan_reports TO service_role;
+ALTER TABLE public.security_scan_reports ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "security_scan_reports team access" ON public.security_scan_reports FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.self_lead_attribution TO anon, authenticated;
+GRANT ALL ON public.self_lead_attribution TO service_role;
+ALTER TABLE public.self_lead_attribution ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "self_lead_attribution team access" ON public.self_lead_attribution FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.service_bill_review_attempts TO anon, authenticated;
+GRANT ALL ON public.service_bill_review_attempts TO service_role;
+ALTER TABLE public.service_bill_review_attempts ENABLE ROW LEVEL SECURITY;
+DO $guard$ BEGIN CREATE POLICY "service_bill_review_attempts team access" ON public.service_bill_review_attempts FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.sheet_change_proposals TO anon, authenticated;
