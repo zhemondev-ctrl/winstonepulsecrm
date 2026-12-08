@@ -88,7 +88,9 @@ function createSupabaseClient() {
       ...(!SUPABASE_URL ? ["SUPABASE_URL"] : []),
       ...(!SUPABASE_PUBLISHABLE_KEY ? ["SUPABASE_PUBLISHABLE_KEY"] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Connect Supabase in Lovable Cloud.`;
+    // The browser half reads VITE_ names (inlined at build time); naming the pair in
+    // the error is what turns "blank page, no clue" into a one-line fix.
+    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then rebuild — Vite inlines them at build time.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }

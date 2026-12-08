@@ -123,8 +123,11 @@ export const Route = createFileRoute("/api/public/agent/login")({
           const parsed = Body.safeParse(raw);
           if (!parsed.success) return json({ error: "ইমেইল ও পাসওয়ার্ড দিন" }, 400);
 
-          const url = process.env["SUPABASE_URL"];
-          const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
+          // Both env spellings come from one place, so the Android sign-in accepts the
+          // same deployment configuration as the web sign-in.
+          const { supabaseUrl, supabasePublicKey } = await import("@/lib/supabase-env.server");
+          const url = supabaseUrl();
+          const key = supabasePublicKey();
           if (!url || !key) return json({ error: "Auth not configured" }, 500);
 
           const auth = createClient<Database>(url, key, {

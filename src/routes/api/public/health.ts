@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import {
+  supabasePublicKey,
+  supabaseServiceRoleKey,
+  supabaseUrl,
+} from "@/lib/supabase-env.server";
+
 /**
  * GET /api/public/health
  *
@@ -14,18 +20,27 @@ import { createFileRoute } from "@tanstack/react-router";
  * project host — the publishable key that ships in the bundle is not a secret, but
  * there is no reason to print infrastructure detail either.
  */
-const REQUIRED = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY"] as const;
+// Asked through the same resolver the app uses, so this endpoint cannot report
+// "ok" for a configuration the server functions would still reject.
+const CHECKS = [
+  ["SUPABASE_URL or VITE_SUPABASE_URL", supabaseUrl],
+  ["SUPABASE_PUBLISHABLE_KEY or VITE_SUPABASE_PUBLISHABLE_KEY", supabasePublicKey],
+  ["SUPABASE_SERVICE_ROLE_KEY", supabaseServiceRoleKey],
+] as const;
 
 export const Route = createFileRoute("/api/public/health")({
   server: {
     handlers: {
       GET: () => {
-        const missing = REQUIRED.filter((name) => !process.env[name]);
+        const env = Object.fromEntries(
+          CHECKS.map(([name, read]) => [name.split(" ")[0], read() ? "set" : "missing"]),
+        );
+        const missing = CHECKS.filter(([, read]) => !read()).map(([name]) => name);
         const body = {
           ok: missing.length === 0,
           app: "winflux",
           checkedAt: new Date().toISOString(),
-          env: Object.fromEntries(REQUIRED.map((name) => [name, process.env[name] ? "set" : "missing"])),
+          env,
         };
         return new Response(JSON.stringify(body), {
           status: 200,
