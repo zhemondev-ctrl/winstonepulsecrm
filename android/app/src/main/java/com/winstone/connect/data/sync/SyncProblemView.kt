@@ -50,6 +50,7 @@ object SyncProblemView {
     /** Action line for one error kind; never claims the CRM received anything. */
     fun action(errorKind: String): String = when (errorKind) {
         "NETWORK" -> "ইন্টারনেট ফিরলে নিজে থেকেই পাঠানো হবে · sends when online"
+        "SERVER_SLOW" -> "CRM সময়মতো উত্তর দেয়নি — আবার চেষ্টা হবে · CRM was slow to answer, retrying"
         "SERVER_BUSY", "SERVER_ERROR" -> "CRM ব্যস্ত — কিছুক্ষণ পর আবার চেষ্টা হবে · retrying shortly"
         "SIGN_IN_REQUIRED" -> "আবার সাইন ইন করুন · sign in again to send"
         "BRIEFING_REQUIRED" -> "আজকের ৯:০৫ ব্রিফিং স্বীকার করুন · accept today's briefing"
