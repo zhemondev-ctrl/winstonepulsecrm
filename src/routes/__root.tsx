@@ -23,7 +23,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isModuleLoadError, MODULE_LOAD_ERROR_PATTERN } from "../lib/module-load-error";
 import { describeFailure, isRetryable } from "../lib/network-error";
 import { buildDeployRecoveryScript } from "../lib/deploy-recovery-script";
-import { BRAND_NAME, BRAND_TITLE } from "@/lib/brand";
+import { BRAND_COLORS, BRAND_NAME, BRAND_TITLE } from "@/lib/brand";
 
 const DEPLOY_RECOVERY_SCRIPT = buildDeployRecoveryScript({
   dev: import.meta.env.DEV,
@@ -133,7 +133,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       // Home-screen install (manifest-only; no offline caching).
-      { name: "theme-color", content: "#F6F8FC" },
+      // The browser chrome tint must match the app background, and the installed
+      // app's splash must match the brand. Both were hardcoded here while the
+      // manifest carried an unrelated green (#1f9d55) left over from an earlier
+      // palette, so an installed app flashed the wrong colour on every launch.
+      { name: "theme-color", content: BRAND_COLORS.midnightNavy },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },

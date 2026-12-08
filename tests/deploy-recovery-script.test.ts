@@ -332,4 +332,46 @@ describe("offline shell service worker", () => {
   it("still serves hashed build assets for the offline shell", () => {
     expect(loadWorker()("/assets/index-NEW.js")).toBe(true);
   });
+
+  it("pre-caches a shell on install, so the first repeat visit is not blank", () => {
+    // Without this the worker existed but held nothing until the agent had already
+    // visited a page: a second visit still showed the browser's offline error.
+    const sw = readFileSync("public/sw.js", "utf8");
+    expect(sw).toMatch(/const PRECACHE = \[/);
+    expect(sw).toMatch(/cache\.add\(url\)/); // per-URL, so one 404 cannot kill install
+    expect(sw).toMatch(/skipWaiting/);
+  });
+
+  it("treats hashed assets as immutable and never revalidates them from cache", () => {
+    const sw = readFileSync("public/sw.js", "utf8");
+    expect(sw).toMatch(/const immutable =\s/); // prettier may wrap the assignment
+    expect(sw).toContain('url.pathname.startsWith("/assets/")');
+    expect(sw).toMatch(/request\.destination === "script"|request\.destination ===\s*$/m);
+  });
+
+  it("marks a page served while offline, instead of passing it off as live", () => {
+    const sw = readFileSync("public/sw.js", "utf8");
+    expect(sw).toContain("withOfflineHeader");
+    expect(sw).toContain('headers.set("x-served-from-cache", "1")');
+  });
+
+  it("keeps the installed app's colours on the brand, not a leftover palette", () => {
+    // The manifest carried #1f9d55 (a green from an earlier palette) while the app
+    // itself is navy/electric-blue/white, so every launch flashed the wrong colour.
+    const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+    const brand = readFileSync("src/lib/brand.ts", "utf8");
+    // The manifest value must be one the brand module actually declares.
+    expect(brand.toLowerCase()).toContain(manifest.theme_color.toLowerCase());
+    expect(manifest.theme_color.toUpperCase()).toBe("#002161");
+    expect(manifest.background_color.toUpperCase()).toBe("#F6F8FC");
+    const root = readFileSync("src/routes/__root.tsx", "utf8");
+    expect(root).toContain("BRAND_COLORS.midnightNavy");
+    expect(root).not.toContain('content: "#F6F8FC"'); // no second hardcoded source
+  });
+
+  it("bumps the cache version so an old shell is dropped on deploy", () => {
+    const sw = readFileSync("public/sw.js", "utf8");
+    const version = Number((sw.match(/const CACHE = "winstone-shell-v(\d+)"/) || [])[1]);
+    expect(version).toBeGreaterThanOrEqual(5);
+  });
 });
