@@ -34,7 +34,7 @@ const toIncident = (row: IncidentRow): CredentialIncident => ({
 
 /** Staff read of the incident log; newest first, bounded. */
 export const listCredentialIncidents = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -61,7 +61,7 @@ export const listCredentialIncidents = createServerFn({ method: "POST" })
  * blocks updates and deletes).
  */
 export const recordCredentialIncident = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       service: z.enum(SERVICE_IDS),
       status: z.enum(STATUS_IDS),

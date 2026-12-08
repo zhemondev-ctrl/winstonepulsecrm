@@ -9,7 +9,10 @@ describe("Winstone AI copilot boundaries", () => {
     expect(tools).not.toContain('"assign_leads"');
   });
   it("a forged assign_leads call fails closed with no lead writes", () => {
-    const block = server.slice(server.indexOf('if (name === "assign_leads")'), server.indexOf("Unknown tool"));
+    const block = server.slice(
+      server.indexOf('if (name === "assign_leads")'),
+      server.indexOf("Unknown tool"),
+    );
     expect(block).toContain("mutated: false");
     expect(block).toContain("LeadHub Nexus");
     expect(server).not.toMatch(/from\("leads"\)\s*\.update/);
@@ -20,7 +23,11 @@ describe("Winstone AI copilot boundaries", () => {
     expect(server).not.toContain("Billing — ");
   });
   it("UI renders the copilot only for IT Console (full) scope", () => {
-    expect(readFileSync("src/lib/copilot.functions.ts", "utf8")).toMatch(/adminTokenScope\(data\.adminToken\) === "full"/);
-    expect(readFileSync("src/components/crm/CopilotDrawer.tsx", "utf8")).toMatch(/if \(!adminToken \|\| !access\.data\?\.allowed\) return null;/);
+    expect(readFileSync("src/lib/copilot.functions.ts", "utf8")).toMatch(
+      /adminTokenScope\(data\.adminToken\) === "full"/,
+    );
+    expect(readFileSync("src/components/crm/CopilotDrawer.tsx", "utf8")).toMatch(
+      /if \(!adminToken \|\| !access\.data\?\.allowed\) return null;/,
+    );
   });
 });

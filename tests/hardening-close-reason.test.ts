@@ -5,27 +5,55 @@ import { contactCloseReasonLabel, CONTACT_CLOSE_REASONS } from "@/lib/contact-cl
 import { briefingRequiredAt } from "@/lib/agent-briefing.server";
 
 const base = {
-  category: "not_interested", summary: "কথা হয়েছে", note: "নোট", reason: "দাম বেশি", direction: "outgoing",
-  callStatus: "connected", durationSeconds: 40, temperature: "cold", grade: "C", requireCallFacts: true, connected: true, followUpAt: null, followUpNeeded: false,
+  category: "not_interested",
+  summary: "কথা হয়েছে",
+  note: "নোট",
+  reason: "দাম বেশি",
+  direction: "outgoing",
+  callStatus: "connected",
+  durationSeconds: 40,
+  temperature: "cold",
+  grade: "C",
+  requireCallFacts: true,
+  connected: true,
+  followUpAt: null,
+  followUpNeeded: false,
 } as never;
 
 describe("contact-close reason contract", () => {
   it("rejects closing contact without a structured reason", () => {
-    const r = validateReport({ ...(base as object), noFollowUpReason: null, followUpNote: "কিছু" } as never);
+    const r = validateReport({
+      ...(base as object),
+      noFollowUpReason: null,
+      followUpNote: "কিছু",
+    } as never);
     expect(r).not.toBeNull();
   });
   it("rejects 'other' without a note, accepts with a note", () => {
-    expect(validateReport({ ...(base as object), noFollowUpReason: "other", followUpNote: "" } as never)).not.toBeNull();
-    expect(validateReport({ ...(base as object), noFollowUpReason: "other", followUpNote: "দেশের বাইরে" } as never)?.field).not.toBe("followUpAt");
+    expect(
+      validateReport({ ...(base as object), noFollowUpReason: "other", followUpNote: "" } as never),
+    ).not.toBeNull();
+    expect(
+      validateReport({
+        ...(base as object),
+        noFollowUpReason: "other",
+        followUpNote: "দেশের বাইরে",
+      } as never)?.field,
+    ).not.toBe("followUpAt");
   });
   it("rejects unknown codes", () => {
-    expect(validateReport({ ...(base as object), noFollowUpReason: "whatever" } as never)?.field).toBe("noFollowUpReason");
+    expect(
+      validateReport({ ...(base as object), noFollowUpReason: "whatever" } as never)?.field,
+    ).toBe("noFollowUpReason");
   });
   it("shows the Other note in labels", () => {
     expect(contactCloseReasonLabel("other", "বিদেশে")).toBe("Other — বিদেশে");
   });
   it("Android picker mirrors the canonical list", () => {
-    const kt = readFileSync("android/app/src/main/java/com/winstone/connect/ui/ContactCloseReasons.kt", "utf8");
+    const kt = readFileSync(
+      "android/app/src/main/java/com/winstone/connect/ui/ContactCloseReasons.kt",
+      "utf8",
+    );
     for (const r of CONTACT_CLOSE_REASONS) expect(kt).toContain(`"${r.code}" to "${r.label}"`);
   });
 });
@@ -63,7 +91,9 @@ describe("9:05 gate", () => {
     const whatsapp = readFileSync("src/lib/whatsapp.functions.ts", "utf8");
     expect(desk.match(/assertBriefingForCaller/g)?.length).toBeGreaterThanOrEqual(2);
     expect(whatsapp).toContain("assertBriefingForCaller(caller)");
-    expect(calls.match(/assertAgentBriefing|assertBriefingForCaller/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(
+      calls.match(/assertAgentBriefing|assertBriefingForCaller/g)?.length,
+    ).toBeGreaterThanOrEqual(3);
     // Pending report completion is deliberately ungated (owner decision 2026-10-30).
     expect(api).not.toContain("requireAgentBriefing");
   });
@@ -73,7 +103,9 @@ describe("no silent truncation", () => {
   it("agent follow-ups are paged, not limited to 500", () => {
     const calls = readFileSync("src/lib/call-reports.functions.ts", "utf8");
     const i = calls.indexOf("export const myFollowUps");
-    expect(calls.slice(i, calls.indexOf("export const completeFollowUp")).includes(".limit(500)")).toBe(false);
+    expect(
+      calls.slice(i, calls.indexOf("export const completeFollowUp")).includes(".limit(500)"),
+    ).toBe(false);
   });
 });
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));

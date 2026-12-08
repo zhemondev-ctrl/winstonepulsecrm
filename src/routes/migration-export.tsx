@@ -13,17 +13,30 @@ import {
   EXPORT_TABLES,
   SOURCE_PROJECT_ID,
   TARGET_PROJECT_ID,
+  type TableChunk,
   exportTableChunk,
   getExportCounts,
 } from "@/lib/migration-export.functions";
 
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+
 export const Route = createFileRoute("/migration-export")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Migration export"
+      whatBn="মাইগ্রেশন এক্সপোর্ট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Migration Export Center — Winstone Pulse" },
+      { title: "Migration Export Center — WinFlux" },
       { name: "description", content: "Read-only CRM1 → CRM2 data export bundle for IT." },
-      { property: "og:title", content: "Migration Export Center — Winstone Pulse" },
-      { property: "og:description", content: "Read-only migration bundle with manifest and checksums." },
+      { property: "og:title", content: "Migration Export Center — WinFlux" },
+      {
+        property: "og:description",
+        content: "Read-only migration bundle with manifest and checksums.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -90,8 +103,10 @@ function ExportCenter() {
         let total = 0;
         const chunks: Array<Record<string, unknown>> = [];
         do {
-          const raw = await exportTableChunk({ data: { adminToken, table, afterCursor } });
-          const res = {
+          const raw: TableChunk = await exportTableChunk({
+            data: { adminToken, table, afterCursor },
+          });
+          const res: { rows: Array<Record<string, unknown>>; nextAfterCursor: string | null } = {
             rows: JSON.parse(raw.rowsJson) as Array<Record<string, unknown>>,
             nextAfterCursor: raw.nextAfterCursor,
           };
@@ -112,12 +127,20 @@ function ExportCenter() {
           });
           afterCursor = res.nextAfterCursor;
         } while (afterCursor);
-        manifest.push({ table, status: "ok", source_count: c[table], exported_rows: total, chunks });
+        manifest.push({
+          table,
+          status: "ok",
+          source_count: c[table],
+          exported_rows: total,
+          chunks,
+        });
         setDone((d) => d + 1);
       }
       files["manifest.json"] = strToU8(
         JSON.stringify(
           {
+            // A format identifier, not branding: a bundle written before the rename
+            // must stay readable, so this string does not change.
             kind: "winstone-pulse-migration-bundle",
             mode: "READ_ONLY_EXPORT",
             source_project_id: SOURCE_PROJECT_ID,
@@ -140,7 +163,7 @@ function ExportCenter() {
       const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = `winstone-pulse-migration-${exportedAt.slice(0, 19).replace(/[:T]/g, "-")}.zip`;
+      a.download = `winflux-migration-${exportedAt.slice(0, 19).replace(/[:T]/g, "-")}.zip`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success("Migration bundle downloaded");
@@ -163,8 +186,14 @@ function ExportCenter() {
       </section>
       <section className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-5">
         <dl className="grid gap-2 text-xs sm:grid-cols-2">
-          <div><dt className="text-muted-foreground">Source (CRM1)</dt><dd className="font-mono break-all">{SOURCE_PROJECT_ID}</dd></div>
-          <div><dt className="text-muted-foreground">Target (CRM2)</dt><dd className="font-mono break-all">{TARGET_PROJECT_ID}</dd></div>
+          <div>
+            <dt className="text-muted-foreground">Source (CRM1)</dt>
+            <dd className="font-mono break-all">{SOURCE_PROJECT_ID}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Target (CRM2)</dt>
+            <dd className="font-mono break-all">{TARGET_PROJECT_ID}</dd>
+          </div>
         </dl>
         <Button className="mt-4" onClick={run} disabled={running}>
           <Download className="mr-2 size-4" />

@@ -9,7 +9,7 @@ import { AppConfigSchema, DEFAULT_CONFIG, parseConfig } from "@/lib/crm-config";
  * valid master/IT PIN. Everyone else receives the config with it stripped.
  */
 export const getAppConfig = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}),
   )
   .handler(async ({ data }) => {
@@ -43,7 +43,7 @@ export const getAppConfig = createServerFn({ method: "GET" })
 
 /** Saves the IT customizer. Master or IT console PIN required. */
 export const saveAppConfig = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().min(1), config: AppConfigSchema }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -59,7 +59,7 @@ export const saveAppConfig = createServerFn({ method: "POST" })
 
 /** Restores the shipped defaults. */
 export const resetAppConfig = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     const { requireAdminToken } = await import("@/lib/admin-gate.server");
     requireAdminToken(data.adminToken);

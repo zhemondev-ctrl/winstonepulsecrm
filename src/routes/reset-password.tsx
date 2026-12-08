@@ -8,14 +8,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { clearMustChangePassword } from "@/lib/accounts.functions";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/reset-password")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Password reset"
+      whatBn="পাসওয়ার্ড রিসেট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "নতুন পাসওয়ার্ড সেট করুন — Winstone Pulse" },
-      { name: "description", content: "Winstone Pulse এজেন্টদের জন্য নিরাপদ নতুন পাসওয়ার্ড সেট করার পেজ।" },
-      { property: "og:title", content: "নতুন পাসওয়ার্ড সেট করুন — Winstone Pulse" },
-      { property: "og:description", content: "একবার ব্যবহারযোগ্য লিংক দিয়ে নিজের নতুন পাসওয়ার্ড সেট করুন।" },
+      { title: "নতুন পাসওয়ার্ড সেট করুন — WinFlux" },
+      {
+        name: "description",
+        content: "WinFlux এজেন্টদের জন্য নিরাপদ নতুন পাসওয়ার্ড সেট করার পেজ।",
+      },
+      { property: "og:title", content: "নতুন পাসওয়ার্ড সেট করুন — WinFlux" },
+      {
+        property: "og:description",
+        content: "একবার ব্যবহারযোগ্য লিংক দিয়ে নিজের নতুন পাসওয়ার্ড সেট করুন।",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -52,8 +66,14 @@ function ResetPasswordPage() {
       toast.error("বর্তমান পাসওয়ার্ডটি দিন");
       return;
     }
-    if (pw.length < 8) { toast.error("কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন"); return; }
-    if (pw !== pw2) { toast.error("দুটি পাসওয়ার্ড মেলেনি"); return; }
+    if (pw.length < 8) {
+      toast.error("কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন");
+      return;
+    }
+    if (pw !== pw2) {
+      toast.error("দুটি পাসওয়ার্ড মেলেনি");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.updateUser(
       isRecovery ? { password: pw } : { password: pw, current_password: currentPw },
@@ -97,8 +117,18 @@ function ResetPasswordPage() {
                 onChange={(e) => setCurrentPw(e.target.value)}
               />
             )}
-            <Input type="password" placeholder="নতুন পাসওয়ার্ড" value={pw} onChange={(e) => setPw(e.target.value)} />
-            <Input type="password" placeholder="আবার লিখুন" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+            <Input
+              type="password"
+              placeholder="নতুন পাসওয়ার্ড"
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+            />
+            <Input
+              type="password"
+              placeholder="আবার লিখুন"
+              value={pw2}
+              onChange={(e) => setPw2(e.target.value)}
+            />
             <Button className="w-full" disabled={busy || !ready} onClick={() => void save()}>
               {busy && <Loader2 className="size-4 animate-spin" />} সেভ করুন
             </Button>

@@ -12,20 +12,29 @@ import { SnapshotSkeleton } from "@/components/crm/SnapshotSkeleton";
 import { Button } from "@/components/ui/button";
 import { PIN_ROLE_VIEWS, type PinRoleKey } from "@/lib/pin-guide";
 import { useMyAccount } from "@/lib/session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/security")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="PIN & access"
+      whatBn="পিন ও অ্যাক্সেস"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Security History & Access — Winstone Pulse" },
+      { title: "Security History & Access — WinFlux" },
       {
         name: "description",
         content:
           "Role-scoped access guidance and authority-only dated security evidence with scan and code revision comparisons.",
       },
-      { property: "og:title", content: "Security History & Access — Winstone Pulse" },
+      { property: "og:title", content: "Security History & Access — WinFlux" },
       {
         property: "og:description",
-        content: "Recorded security checks, code revisions and verification gaps alongside the existing access guide.",
+        content:
+          "Recorded security checks, code revisions and verification gaps alongside the existing access guide.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -43,7 +52,7 @@ function SecurityPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator", "agent"]}
+        allow={["authority", "agent"]}
         icon={<ShieldCheck className="size-7" />}
         title="পিন ও অ্যাক্সেস"
         description="কে কোন বোর্ড খুলতে পারে আর পিন কীভাবে রক্ষণাবেক্ষণ হয় — নিজের অংশটুকু দেখতে সাইন ইন করুন।"
@@ -58,18 +67,26 @@ function SecurityViews() {
   const { scope } = useMyAccount();
   const t = useT();
   if (scope !== "authority") return <SecurityBoard />;
-  return <Tabs defaultValue="history" className="space-y-5">
-    <TabsList><TabsTrigger value="history">{t({ en: "Scan history", bn: "স্ক্যানের ইতিহাস" })}</TabsTrigger><TabsTrigger value="access">{t({ en: "PIN & access", bn: "পিন ও অ্যাক্সেস" })}</TabsTrigger></TabsList>
-    <TabsContent value="history"><SecurityHistoryPanel /></TabsContent>
-    <TabsContent value="access"><SecurityBoard /></TabsContent>
-  </Tabs>;
+  return (
+    <Tabs defaultValue="history" className="space-y-5">
+      <TabsList>
+        <TabsTrigger value="history">{t({ en: "Scan history", bn: "স্ক্যানের ইতিহাস" })}</TabsTrigger>
+        <TabsTrigger value="access">{t({ en: "PIN & access", bn: "পিন ও অ্যাক্সেস" })}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="history">
+        <SecurityHistoryPanel />
+      </TabsContent>
+      <TabsContent value="access">
+        <SecurityBoard />
+      </TabsContent>
+    </Tabs>
+  );
 }
 
 function SecurityBoard() {
   const { scope } = useMyAccount();
   // Everyone sees their own part only; authority sees all three boards.
-  const allowed: PinRoleKey[] =
-    scope === "authority" ? ["hq", "it", "agent"] : scope === "coordinator" ? ["agent"] : ["agent"];
+  const allowed: PinRoleKey[] = scope === "authority" ? ["hq", "it", "agent"] : ["agent"];
   const views = PIN_ROLE_VIEWS.filter((view) => allowed.includes(view.key));
   const [active, setActive] = useState<PinRoleKey>(views[0]?.key ?? "agent");
   const view = views.find((item) => item.key === active) ?? views[0];

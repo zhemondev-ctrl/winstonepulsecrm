@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ calls: [] as string[], scope: "full" as string }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
-    const b = { inputValidator: () => b, handler: (fn: unknown) => fn };
+    const b = { validator: () => b, handler: (fn: unknown) => fn };
     return b;
   },
 }));
@@ -20,7 +20,8 @@ vi.mock("@/lib/paddle.server", () => ({
 }));
 
 import { resolvePaddlePrice } from "@/lib/payments.functions";
-const call = (data: unknown) => (resolvePaddlePrice as unknown as (a: { data: unknown }) => Promise<string>)({ data });
+const call = (data: unknown) =>
+  (resolvePaddlePrice as unknown as (a: { data: unknown }) => Promise<string>)({ data });
 const ok = { plan: "pro_monthly", environment: "live", adminToken: "valid-full" };
 
 beforeEach(() => {

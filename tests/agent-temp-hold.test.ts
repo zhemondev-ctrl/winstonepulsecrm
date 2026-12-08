@@ -14,6 +14,9 @@ describe("one-day management hold", () => {
     expect(tempHoldFor(SABBIR, true, Date.parse("2026-11-04T04:00:00Z")).active).toBe(false);
   });
   it("never holds unlisted agents", () => {
-    expect(tempHoldFor("00000000-0000-0000-0000-000000000000", false, Date.parse("2026-11-04T04:00:00Z")).active).toBe(false);
+    expect(
+      tempHoldFor("00000000-0000-0000-0000-000000000000", false, Date.parse("2026-11-04T04:00:00Z"))
+        .active,
+    ).toBe(false);
   });
 });

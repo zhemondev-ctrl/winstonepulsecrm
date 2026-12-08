@@ -5,7 +5,7 @@ const Surface = z.enum(["master", "it_console", "leadhub"]);
 
 /** Vault status + rotation history. Full IT Console session required. */
 export const getPinVault = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     const { adminTokenScope } = await import("@/lib/admin-gate.server");
     // HQ/LeadHub/expired tokens: no vault, and no page crash.
@@ -16,7 +16,7 @@ export const getPinVault = createServerFn({ method: "GET" })
 
 /** Reveals one stored PIN. Logged every time, so reveals stay accountable. */
 export const revealPinValue = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().min(1), surface: Surface }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -37,7 +37,7 @@ export const revealPinValue = createServerFn({ method: "POST" })
 
 /** Stores or rotates a PIN. The new value takes effect for unlocks immediately. */
 export const rotatePinValue = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().min(1),

@@ -19,7 +19,7 @@ export type DeliverySummaryResult =
  * error is reported as not-ready, never as an empty history.
  */
 export const getMessengerDeliverySummary = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }): Promise<DeliverySummaryResult> => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

@@ -1,14 +1,34 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createRateLimiter } from "@/lib/rate-limit";
-import { categoryForScore, evaluate, MAX_SCORE, parseAnswers, priorityFor } from "@/lib/lead-evaluation";
+import {
+  categoryForScore,
+  evaluate,
+  MAX_SCORE,
+  parseAnswers,
+  priorityFor,
+} from "@/lib/lead-evaluation";
 
 describe("locked V2 evaluation", () => {
   it("points, max and bands", () => {
-    const all = parseAnswers({ project_interest: true, asked_price: true, wanted_info: true, visit_interest: true, decision_30d: true, wants_follow_up: true })!;
+    const all = parseAnswers({
+      project_interest: true,
+      asked_price: true,
+      wanted_info: true,
+      visit_interest: true,
+      decision_30d: true,
+      wants_follow_up: true,
+    })!;
     expect(evaluate(all, false).score).toBe(90);
     expect(MAX_SCORE).toBe(90);
-    expect([0, 20, 21, 50, 51, 90].map(categoryForScore)).toEqual(["cold", "cold", "warm", "warm", "hot", "hot"]);
+    expect([0, 20, 21, 50, 51, 90].map(categoryForScore)).toEqual([
+      "cold",
+      "cold",
+      "warm",
+      "warm",
+      "hot",
+      "hot",
+    ]);
   });
   it("follow-up priority independent of score", () => {
     expect(priorityFor("hot", false)).toBeNull();
@@ -45,9 +65,33 @@ describe("inbound lead intake", () => {
 import { evaluationAuditDetail } from "@/lib/lead-evaluation";
 describe("evaluation audit", () => {
   it("records rule version, raw answers, score and ids", () => {
-    const answers = parseAnswers({ project_interest: true, asked_price: true, wanted_info: false, visit_interest: true, decision_30d: false, wants_follow_up: true })!;
-    const d = JSON.parse(evaluationAuditDetail({ answers, followUpPending: true, reportId: "r1", recordingId: "c1", agentId: "a1", at: "2026-10-03T00:00:00Z" }));
-    expect(d).toMatchObject({ rule_version: "v2_six_question", report_id: "r1", call_id: "c1", agent_id: "a1", score: 60, category: "hot", priority: "high" });
+    const answers = parseAnswers({
+      project_interest: true,
+      asked_price: true,
+      wanted_info: false,
+      visit_interest: true,
+      decision_30d: false,
+      wants_follow_up: true,
+    })!;
+    const d = JSON.parse(
+      evaluationAuditDetail({
+        answers,
+        followUpPending: true,
+        reportId: "r1",
+        recordingId: "c1",
+        agentId: "a1",
+        at: "2026-10-03T00:00:00Z",
+      }),
+    );
+    expect(d).toMatchObject({
+      rule_version: "v2_six_question",
+      report_id: "r1",
+      call_id: "c1",
+      agent_id: "a1",
+      score: 60,
+      category: "hot",
+      priority: "high",
+    });
     expect(d.answers.wanted_info).toBe(false);
   });
 });

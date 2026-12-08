@@ -12,7 +12,7 @@ async function requireSupervisor(adminToken: string | null) {
 }
 
 export const leadReportSheetStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     await requireSupervisor(data.adminToken ?? null);
     const { readLeadReportSyncState, leadReportSheetUrl } = await import(
@@ -23,7 +23,7 @@ export const leadReportSheetStatus = createServerFn({ method: "POST" })
   });
 
 export const pushLeadReportSheet = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const caller = await requireSupervisor(data.adminToken ?? null);
     const { syncLeadReportToSheet } = await import("@/lib/lead-report-sheet.server");

@@ -23,6 +23,8 @@ describe("follow-up priority", () => {
     const hot = { id: "a", scheduled_at: at, priority: "high" };
     const warm = { id: "b", scheduled_at: at, priority: "medium" };
     const cold = { id: "c", scheduled_at: at, priority: "low" };
-    expect([cold, warm, hot].sort((a, b) => compareFollowUpPriority(a, b, now)).map((row) => row.id)).toEqual(["a", "b", "c"]);
+    expect(
+      [cold, warm, hot].sort((a, b) => compareFollowUpPriority(a, b, now)).map((row) => row.id),
+    ).toEqual(["a", "b", "c"]);
   });
 });

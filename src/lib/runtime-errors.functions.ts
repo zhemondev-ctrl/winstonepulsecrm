@@ -12,7 +12,7 @@ async function authority(token: string | null | undefined) {
 
 /** HQ/IT: recent issues, newest first. */
 export const listRuntimeIssues = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.extend({ days: z.number().int().min(1).max(90).default(14) }).parse(i))
+  .validator((i: unknown) => Token.extend({ days: z.number().int().min(1).max(90).default(14) }).parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -29,7 +29,7 @@ export const listRuntimeIssues = createServerFn({ method: "POST" })
 
 /** Lightweight poll for the alert watcher. */
 export const runtimeAlertSummary = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.parse(i))
+  .validator((i: unknown) => Token.parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -43,7 +43,7 @@ export const runtimeAlertSummary = createServerFn({ method: "POST" })
   });
 
 export const listRuntimeOccurrences = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.extend({ issueId: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => Token.extend({ issueId: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -57,7 +57,7 @@ export const listRuntimeOccurrences = createServerFn({ method: "POST" })
   });
 
 export const setRuntimeIssueStatus = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     Token.extend({
       issueId: z.string().uuid(),
       status: z.enum(["open", "resolved"]),
@@ -81,7 +81,7 @@ export const setRuntimeIssueStatus = createServerFn({ method: "POST" })
 
 /** Manual "check now" for the deployment health of the live site. */
 export const runHealthCheckNow = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Token.parse(i))
+  .validator((i: unknown) => Token.parse(i))
   .handler(async ({ data }) => {
     const caller = await authority(data.adminToken);
     const { requireWrite } = await import("@/lib/access.server");

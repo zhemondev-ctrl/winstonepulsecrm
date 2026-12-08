@@ -16,7 +16,7 @@ export type SupportAccess = {
   /** May reply / change status / change priority on any ticket. */
   manage: boolean;
   /** How this session earned the inbox — used for audit labels. */
-  via: "team_admin" | "authority" | "coordinator" | "none";
+  via: "team_admin" | "authority" | "none";
 };
 
 const NO_ACCESS: SupportAccess = { inbox: false, manage: false, via: "none" };
@@ -30,9 +30,6 @@ export async function supportAccess(caller: Caller): Promise<SupportAccess> {
   }
   if (caller.scope === "authority") {
     return { inbox: true, manage: !caller.readOnly, via: "authority" };
-  }
-  if (caller.scope === "coordinator") {
-    return { inbox: true, manage: !caller.readOnly, via: "coordinator" };
   }
   return NO_ACCESS;
 }
@@ -53,10 +50,7 @@ export async function requireInboxManage(caller: Caller): Promise<SupportAccess>
  * An agent may only touch their OWN ticket. Inbox owners may touch any ticket.
  * Returns which side of the conversation this caller is on.
  */
-export async function ticketSide(
-  caller: Caller,
-  ticketId: string,
-): Promise<"admin" | "agent"> {
+export async function ticketSide(caller: Caller, ticketId: string): Promise<"admin" | "agent"> {
   const access = await supportAccess(caller);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: ticket } = await supabaseAdmin

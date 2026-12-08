@@ -21,9 +21,14 @@ import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isModuleLoadError, MODULE_LOAD_ERROR_PATTERN } from "../lib/module-load-error";
+import { describeFailure, isRetryable } from "../lib/network-error";
 import { buildDeployRecoveryScript } from "../lib/deploy-recovery-script";
+import { BRAND_COLORS, BRAND_NAME, BRAND_TITLE } from "@/lib/brand";
 
-const DEPLOY_RECOVERY_SCRIPT = buildDeployRecoveryScript({ dev: import.meta.env.DEV, pattern: MODULE_LOAD_ERROR_PATTERN });
+const DEPLOY_RECOVERY_SCRIPT = buildDeployRecoveryScript({
+  dev: import.meta.env.DEV,
+  pattern: MODULE_LOAD_ERROR_PATTERN,
+});
 
 function NotFoundComponent() {
   return (
@@ -35,7 +40,9 @@ function NotFoundComponent() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
-          <Button asChild><Link to="/">Go home</Link></Button>
+          <Button asChild>
+            <Link to="/">Go home</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -46,11 +53,20 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const appError = error instanceof Error ? error : new Error(String(error));
   const moduleFailure = isModuleLoadError(appError);
   const router = useRouter();
+  // A network failure and a crash used to look identical: both said "This page
+  // didn't load" and both offered "Try again", even when there was no connection to
+  // try with. Naming the cause is the difference between waiting and panicking.
+  const failure = describeFailure(
+    appError,
+    typeof navigator !== "undefined" && navigator.onLine === false,
+  );
   useEffect(() => {
     // Router-caught lazy-import errors do not necessarily reach window.onerror
     // or Vite's preload event. Feed them into the same bounded recovery path.
     if (moduleFailure) {
-      window.dispatchEvent(new CustomEvent("winstone:module-load-error", { detail: appError.message }));
+      window.dispatchEvent(
+        new CustomEvent("winstone:module-load-error", { detail: appError.message }),
+      );
       return;
     }
     console.error(appError);
@@ -61,24 +77,28 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {moduleFailure ? "Loading the latest version" : "This page didn't load"}
+          {moduleFailure ? "Loading the latest version" : failure.title}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {moduleFailure ? "Your saved work is unchanged. Please wait, or refresh this page." : "Something went wrong on our end. You can try refreshing or head back home."}
+          {moduleFailure
+            ? "Your saved work is unchanged. Please wait, or refresh this page."
+            : failure.body}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Button
-            onClick={() => {
-              if (moduleFailure) {
-                window.location.reload();
-                return;
-              }
-              router.invalidate();
-              reset();
-            }}
-          >
-            Try again
-          </Button>
+          {(moduleFailure || isRetryable(failure.kind)) && (
+            <Button
+              onClick={() => {
+                if (moduleFailure) {
+                  window.location.reload();
+                  return;
+                }
+                router.invalidate();
+                reset();
+              }}
+            >
+              Try again
+            </Button>
+          )}
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -98,15 +118,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "google-site-verification", content: "pUD5ufdP9fb3xS36_ge0Nh6wa0gj1bYVww3jofy2f10" },
       {
         name: "viewport",
-        content:
-          "width=device-width, initial-scale=1, viewport-fit=cover",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { title: "Winstone Pulse — The Premium Real Estate CRM" },
+      { title: BRAND_TITLE },
       {
         name: "description",
         content: "উইনস্টোন টিমের কল, লিড ও রিপোর্ট — ফোনের হোম স্ক্রিন থেকেই চলবে।",
       },
-      { property: "og:title", content: "Winstone Pulse — The Premium Real Estate CRM" },
+      { property: "og:title", content: BRAND_TITLE },
       {
         property: "og:description",
         content: "উইনস্টোন টিমের কল, লিড ও রিপোর্ট — ফোনের হোম স্ক্রিন থেকেই চলবে।",
@@ -114,19 +133,35 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       // Home-screen install (manifest-only; no offline caching).
-      { name: "theme-color", content: "#F5F2EA" },
+      // The browser chrome tint must match the app background, and the installed
+      // app's splash must match the brand. Both were hardcoded here while the
+      // manifest carried an unrelated green (#1f9d55) left over from an earlier
+      // palette, so an installed app flashed the wrong colour on every launch.
+      { name: "theme-color", content: BRAND_COLORS.midnightNavy },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "Winstone" },
+      { name: "apple-mobile-web-app-title", content: BRAND_NAME },
     ],
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },
       // Self-hosted fonts (see @font-face in styles.css): preloading the two
       // first-paint faces removes the external Google Fonts round-trip that
       // used to block rendering.
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-400-latin.woff2", crossOrigin: "anonymous" },
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/hind-siliguri-400-bengali.woff2", crossOrigin: "anonymous" },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/inter-400-latin.woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/hind-siliguri-400-bengali.woff2",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -165,7 +200,10 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {/* Keep both account tags: router metadata deduplicates matching names. */}
-        <meta name="google-site-verification" content="tU1YnZ0DLOJD9UE-0F2T0SsLpryTRQddNltnpVWANvQ" />
+        <meta
+          name="google-site-verification"
+          content="tU1YnZ0DLOJD9UE-0F2T0SsLpryTRQddNltnpVWANvQ"
+        />
         {/* Recover from stale/failed script downloads (see deploy-recovery-script.ts):
             probe page + assets before reloading, at most three backed-off reloads,
             then a fallback screen with Try again. The flag clears once the app boots. */}
@@ -179,6 +217,11 @@ function RootShell({ children }: { children: ReactNode }) {
         {developmentCacheReset ? (
           <script dangerouslySetInnerHTML={{ __html: developmentCacheReset }} />
         ) : null}
+        {/* Keyboard users land on the first nav control on every page and had no
+            way past it; hidden until focused, then the first thing tab reaches. */}
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         {children}
         <Scripts />
       </body>
@@ -186,10 +229,40 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Give the page's own `<main>` the id the skip link targets.
+ *
+ * Pages are written independently (18 page-level <main> elements today), so a
+ * per-file attribute would be forgotten by the next page. This runs once after
+ * mount and only tags the first visible <main>; it does not touch markup,
+ * classes or routing.
+ */
+function useMainContentAnchor() {
+  useEffect(() => {
+    const tag = () => {
+      if (document.getElementById("main-content")) return;
+      const main = document.querySelector("main");
+      if (!main) return;
+      main.id = "main-content";
+      if (!main.hasAttribute("data-skip-anchor")) {
+        main.setAttribute("tabindex", "-1");
+        main.setAttribute("data-skip-anchor", "");
+      }
+    };
+    tag();
+    const observer = new MutationObserver(tag);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const sandboxOnly = useRouterState({ select: state => state.location.pathname === "/call-sandbox" });
+  const sandboxOnly = useRouterState({
+    select: (state) => state.location.pathname === "/call-sandbox",
+  });
+  useMainContentAnchor();
 
   // The app booted — clear the one-time deployment reload flag so the next
   // deployment can recover normally again.
@@ -227,13 +300,21 @@ function RootComponent() {
     // A service worker must never cache Vite's development module graph. Mixing
     // modules from two HMR revisions can load two incompatible React runtimes.
     if (import.meta.env.DEV) {
-      void navigator.serviceWorker.getRegistrations().then((registrations) =>
-        Promise.all(registrations.map((registration) => registration.unregister())),
-      );
-      if (typeof caches !== "undefined") {
-        void caches.keys().then((keys) =>
-          Promise.all(keys.filter((key) => key.startsWith("winstone-shell-")).map((key) => caches.delete(key))),
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) =>
+          Promise.all(registrations.map((registration) => registration.unregister())),
         );
+      if (typeof caches !== "undefined") {
+        void caches
+          .keys()
+          .then((keys) =>
+            Promise.all(
+              keys
+                .filter((key) => key.startsWith("winstone-shell-"))
+                .map((key) => caches.delete(key)),
+            ),
+          );
       }
       return;
     }
@@ -242,7 +323,6 @@ function RootComponent() {
       /* offline shell unavailable — the app still works online */
     });
   }, []);
-
 
   return (
     <QueryClientProvider client={queryClient}>

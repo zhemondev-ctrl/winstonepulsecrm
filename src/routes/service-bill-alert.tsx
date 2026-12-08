@@ -10,16 +10,24 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServiceBillAlert } from "@/lib/service-bill-review.functions";
 import { dhakaTime } from "@/lib/maintenance-rules";
 import { useAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/service-bill-alert")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Service bill alert"
+      whatBn="সার্ভিস বিল অ্যালার্ট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Service Bill Alert — Winstone Pulse" },
+      { title: "Service Bill Alert — WinFlux" },
       {
         name: "description",
-        content: "Winstone Pulse IT service bill awaiting authorized human review.",
+        content: "WinFlux IT service bill awaiting authorized human review.",
       },
-      { property: "og:title", content: "Service Bill Alert — Winstone Pulse" },
+      { property: "og:title", content: "Service Bill Alert — WinFlux" },
       { property: "og:description", content: "Review-only Winstone IT service bill notice." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -38,15 +46,22 @@ function ServiceBillAlertPage() {
     enabled: hydrated,
     retry: false,
   });
-  if (!bill) return (
-    <main className="min-h-screen bg-background px-4 py-14 text-foreground">
-      <div className="mx-auto max-w-xl space-y-4">
-        <h1 className="text-3xl font-bold">Service Bill Alert</h1>
-        <p>{isError ? "Only HQ/IT authority sessions can view the service bill." : "Loading…"}</p>
-        {isError && <Button asChild><Link to="/auth" search={{ role: "agent", mode: "signin" }}>Sign in</Link></Button>}
-      </div>
-    </main>
-  );
+  if (!bill)
+    return (
+      <main className="min-h-screen bg-background px-4 py-14 text-foreground">
+        <div className="mx-auto max-w-xl space-y-4">
+          <h1 className="text-3xl font-bold">Service Bill Alert</h1>
+          <p>{isError ? "Only HQ/IT authority sessions can view the service bill." : "Loading…"}</p>
+          {isError && (
+            <Button asChild>
+              <Link to="/auth" search={{ role: "agent", mode: "signin" }}>
+                Sign in
+              </Link>
+            </Button>
+          )}
+        </div>
+      </main>
+    );
 
   return (
     <main className="min-h-screen bg-background">
@@ -107,16 +122,15 @@ function ServiceBillAlertPage() {
               <LockKeyhole className="size-4" />
               <AlertTitle>Human review required</AlertTitle>
               <AlertDescription>
-                বিস্তারিত দেখতে authorized CRM admin-কে sign in এবং secure PIN verification করতে
-                হবে।
+                বিস্তারিত দেখতে authorized CRM admin-কে sign in এবং secure PIN verification করতে হবে।
               </AlertDescription>
             </Alert>
             <div className="rounded-lg border border-border bg-surface p-5">
               <CalendarClock className="size-5 text-primary" />
               <p className="mt-3 text-sm font-semibold">Review-only workflow</p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                Review access কোনো payment status বদলায় না এবং কোনো financial instruction submit
-                করে না।
+                Review access কোনো payment status বদলায় না এবং কোনো financial instruction submit করে
+                না।
               </p>
               <Button asChild className="mt-5 w-full">
                 <Link to="/service-bill-unlock">Authorized review</Link>

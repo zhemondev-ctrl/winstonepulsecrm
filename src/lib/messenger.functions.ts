@@ -7,7 +7,7 @@ const Base = z.object({ adminToken: z.string().nullable().optional() });
 
 /** Read-only saved message → linked lead; disconnected paths never read customer rows. */
 export const getMessengerLeadDetails = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ messageId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Base.extend({ messageId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -31,7 +31,7 @@ export const getMessengerLeadDetails = createServerFn({ method: "POST" })
 
 /** Role view + connection state. Uses the existing caller check; reads no Messenger data. */
 export const getMessengerStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -47,7 +47,7 @@ export const getMessengerStatus = createServerFn({ method: "POST" })
  * it refuses with a safe blocker list — nothing is sent or stored.
  */
 export const sendMessengerReply = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       threadId: z.string().uuid(),
       leadId: z.string().uuid().nullable().optional(),
@@ -87,7 +87,7 @@ export const sendMessengerReply = createServerFn({ method: "POST" })
  * rows can never become CRM records.
  */
 export const reviewMessengerLead = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       messageId: z.string().min(1).max(200),
       name: z.string().min(1).max(200),

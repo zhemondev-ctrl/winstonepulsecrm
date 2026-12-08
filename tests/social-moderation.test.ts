@@ -3,14 +3,20 @@ import { describe, expect, it } from "vitest";
 import { dhakaDayStart, SOCIAL_LEAD_SOURCE, summariseSocial } from "@/lib/social.functions";
 
 const src = readFileSync("src/lib/social.functions.ts", "utf8");
-const mig = readdirSync("drizzle/migrations").filter((f) => f.includes("social_moderation"))
-  .map((f) => readFileSync(`drizzle/migrations/${f}`, "utf8")).join("\n");
+const mig = readdirSync("drizzle/migrations")
+  .filter((f) => f.includes("social_moderation"))
+  .map((f) => readFileSync(`drizzle/migrations/${f}`, "utf8"))
+  .join("\n");
 
 describe("social moderation (Method A)", () => {
   it("converted leads are always unassigned and go through the shared intake/dedupe path", () => {
     expect(src).toMatch(/intakeLead\(\{[\s\S]*ownerId: null/);
     expect(src).not.toMatch(/assigned_to|assigned_agent_id/);
-    expect(Object.values(SOCIAL_LEAD_SOURCE)).toEqual(["facebook_inbox", "facebook_comment", "facebook_group"]);
+    expect(Object.values(SOCIAL_LEAD_SOURCE)).toEqual([
+      "facebook_inbox",
+      "facebook_comment",
+      "facebook_group",
+    ]);
   });
 
   it("agent id comes from the session and every agent write passes the briefing gate", () => {
@@ -19,8 +25,12 @@ describe("social moderation (Method A)", () => {
     const activityIdx = src.indexOf("const Activity = Base.extend({");
     const activityBlock = src.slice(activityIdx, src.indexOf("\n});", activityIdx));
     expect(activityBlock).not.toContain("agentId");
-    expect(src).toMatch(/Activity\.extend\(\{ name: z\.string\(\)\.trim\(\)\.min\(1\)\.max\(120\), phone: z\.string\(\)\.trim\(\)\.min\(6\)\.max\(40\) \}\)/);
-    expect(src).toMatch(/voidSocialActivity[\s\S]{0,200}Base\.extend\(\{ id: z\.string\(\)\.uuid\(\) \}\)/);
+    expect(src).toMatch(
+      /Activity\.extend\(\{ name: z\.string\(\)\.trim\(\)\.min\(1\)\.max\(120\), phone: z\.string\(\)\.trim\(\)\.min\(6\)\.max\(40\) \}\)/,
+    );
+    expect(src).toMatch(
+      /voidSocialActivity[\s\S]{0,200}Base\.extend\(\{ id: z\.string\(\)\.uuid\(\) \}\)/,
+    );
     expect(src).toMatch(/assertBriefingForCaller\(c\.caller\)/);
     for (const fn of ["logSocialActivity", "voidSocialActivity", "convertSocialToLead"]) {
       expect(src).toMatch(new RegExp(`${fn}[\\s\\S]*?agentCtx\\(`));
@@ -57,7 +67,9 @@ describe("social moderation (Method A)", () => {
         { agent_id: "a", reply_count: 9, lead_id: null, voided_at: "2026-10-11T00:00:00Z" },
         { agent_id: "b", reply_count: 1, lead_id: "L2", voided_at: null },
       ],
-      new Map([["a", "Rina"]]), new Set(["L1"]), new Set<string>(),
+      new Map([["a", "Rina"]]),
+      new Set(["L1"]),
+      new Set<string>(),
     );
     expect(rows).toEqual([
       { agentId: "a", name: "Rina", entries: 1, replies: 3, leads: 1, visits: 1, bookings: 0 },

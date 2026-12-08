@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, parseAnswers, scoreAnswers, categoryForScore, priorityFor, MAX_SCORE } from "@/lib/lead-evaluation";
+import {
+  evaluate,
+  parseAnswers,
+  scoreAnswers,
+  categoryForScore,
+  priorityFor,
+  MAX_SCORE,
+} from "@/lib/lead-evaluation";
 
 const all = (v: boolean) => ({
-  project_interest: v, asked_price: v, wanted_info: v, visit_interest: v, decision_30d: v, wants_follow_up: v,
+  project_interest: v,
+  asked_price: v,
+  wanted_info: v,
+  visit_interest: v,
+  decision_30d: v,
+  wants_follow_up: v,
 });
 
 describe("locked V2 lead evaluation", () => {

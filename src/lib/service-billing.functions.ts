@@ -25,7 +25,7 @@ async function writer(adminToken: string | null | undefined) {
 
 /** Invoice history, current period and whether the service is covered today. */
 export const serviceBillingOverview = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     await reader(data.adminToken);
     const { billingState, architectAccount } = await import("@/lib/service-billing.server");
@@ -43,7 +43,7 @@ const VerifyInput = TokenInput.extend({
 
 /** Verify a received payment once: invoice paid → service active → share split. */
 export const verifyServiceInvoice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => VerifyInput.parse(input))
+  .validator((input: unknown) => VerifyInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await writer(data.adminToken);
     const { verifyServicePayment } = await import("@/lib/service-billing.server");
@@ -65,7 +65,7 @@ const PayoutInput = TokenInput.extend({
 
 /** Record the ৳1,000 architect payout once for a settled invoice. */
 export const recordServicePayout = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => PayoutInput.parse(input))
+  .validator((input: unknown) => PayoutInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await writer(data.adminToken);
     const { recordArchitectPayout } = await import("@/lib/service-billing.server");

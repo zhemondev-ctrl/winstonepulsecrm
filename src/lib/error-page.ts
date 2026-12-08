@@ -28,3 +28,33 @@ export function renderErrorPage(): string {
   </body>
 </html>`;
 }
+
+/**
+ * The 500 response for a caller, in the shape that caller can parse.
+ *
+ * Machine clients (the Android app, the arena page, every /api route) read the body
+ * with .json(). Handing them the HTML page turns a handled server failure into an
+ * unhandled parse crash on the device, which is what happened in production before
+ * this existed. Browser navigations still get the page, because a person needs words.
+ */
+export function errorResponseFor(request: Request): Response {
+  const path = new URL(request.url).pathname;
+  const accept = request.headers.get("accept") ?? "";
+  const wantsJson =
+    path.startsWith("/api/") || (accept.includes("application/json") && !accept.includes("text/html"));
+
+  if (wantsJson) {
+    return new Response(
+      JSON.stringify({
+        error: "Something went wrong on our side. Please try again.",
+        code: "internal_error",
+      }),
+      { status: 500, headers: { "content-type": "application/json", "cache-control": "no-store" } },
+    );
+  }
+
+  return new Response(renderErrorPage(), {
+    status: 500,
+    headers: { "content-type": "text/html; charset=utf-8" },
+  });
+}

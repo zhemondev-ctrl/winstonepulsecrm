@@ -13,7 +13,9 @@ describe("canonical taxonomy", () => {
   it("separates Head Lead Store from agent queue", () => {
     expect(assignmentState({ assigned_to: null })).toBe("HEAD_STORE");
     expect(assignmentState({ assigned_to: "a" })).toBe("AGENT_QUEUE");
-    expect(assignmentState({ assigned_to: null, assignment_source: "duplicate_skipped" })).toBe("PARKED");
+    expect(assignmentState({ assigned_to: null, assignment_source: "duplicate_skipped" })).toBe(
+      "PARKED",
+    );
   });
 
   it("derives one lifecycle stage", () => {
@@ -29,9 +31,15 @@ describe("canonical taxonomy", () => {
   it("classifies follow-up state", () => {
     const now = Date.parse("2026-09-28T06:00:00Z");
     expect(followUpStatus(null, now)).toBe("NONE");
-    expect(followUpStatus({ scheduled_at: "2026-09-28T05:00:00Z", status: "upcoming" }, now)).toBe("OVERDUE");
-    expect(followUpStatus({ scheduled_at: "2026-09-28T07:00:00Z", status: "upcoming" }, now)).toBe("DUE");
-    expect(followUpStatus({ scheduled_at: "2026-09-28T05:00:00Z", status: "done" }, now)).toBe("COMPLETED");
+    expect(followUpStatus({ scheduled_at: "2026-09-28T05:00:00Z", status: "upcoming" }, now)).toBe(
+      "OVERDUE",
+    );
+    expect(followUpStatus({ scheduled_at: "2026-09-28T07:00:00Z", status: "upcoming" }, now)).toBe(
+      "DUE",
+    );
+    expect(followUpStatus({ scheduled_at: "2026-09-28T05:00:00Z", status: "done" }, now)).toBe(
+      "COMPLETED",
+    );
   });
 
   it("normalises temperature, grade and masks phones", () => {

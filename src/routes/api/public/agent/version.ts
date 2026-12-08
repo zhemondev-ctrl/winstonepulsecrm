@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { jsonSafe } from "@/lib/device-auth.server";
+
 /**
  * Update check for the Android app.
  *
@@ -18,28 +20,29 @@ function json(body: unknown, status = 200): Response {
 export const Route = createFileRoute("/api/public/agent/version")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const url = new URL(request.url);
-        const current = Number(url.searchParams.get("version_code") ?? 0);
+      GET: ({ request }) =>
+        jsonSafe(async () => {
+          const url = new URL(request.url);
+          const current = Number(url.searchParams.get("version_code") ?? 0);
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: latest } = await supabaseAdmin
-          .from("app_releases")
-          .select("version_code, version_name, is_mandatory")
-          .order("version_code", { ascending: false })
-          .limit(1)
-          .maybeSingle();
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: latest } = await supabaseAdmin
+            .from("app_releases")
+            .select("version_code, version_name, is_mandatory")
+            .order("version_code", { ascending: false })
+            .limit(1)
+            .maybeSingle();
 
-        if (!latest) return json({ update_available: false, latest: null });
+          if (!latest) return json({ update_available: false, latest: null });
 
-        return json({
-          update_available: latest.version_code > current,
-          mandatory: latest.version_code > current && latest.is_mandatory,
-          download_url: "/api/public/download/apk",
-          // Public check: only version numbers, never internal release notes.
-          latest: { version_code: latest.version_code, version_name: latest.version_name },
-        });
-      },
+          return json({
+            update_available: latest.version_code > current,
+            mandatory: latest.version_code > current && latest.is_mandatory,
+            download_url: "/api/public/download/apk",
+            // Public check: only version numbers, never internal release notes.
+            latest: { version_code: latest.version_code, version_name: latest.version_name },
+          });
+        }, "version"),
     },
   },
 });

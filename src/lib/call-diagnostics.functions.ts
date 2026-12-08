@@ -25,7 +25,7 @@ export const getMyCallDiagnostics = createServerFn({ method: "GET" }).handler(as
 });
 /** HQ/IT only: fleet compatibility by phone model + Android version, last 30 days, aggregates only. */
 export const getDeviceCompatibilityReport = createServerFn({ method: "GET" })
-  .inputValidator((i: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken ?? null));

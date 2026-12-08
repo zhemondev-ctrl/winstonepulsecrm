@@ -7,7 +7,6 @@ import {
   META_MODEL_API_BASE_URL,
   aiCallFailureMessage,
   aiFailureLabel,
-
   isProviderConfigured,
   parseAiModelChoice,
   readAiHistory,
@@ -206,7 +205,11 @@ describe("withLastFailure — status normalisation", () => {
 
   it("keeps the success timestamp when a later failure is recorded", () => {
     expect(
-      withLastFailure({ model: "openai", last_success_at: "s" }, "2026-10-25T01:30:00Z", AI_NO_RESPONSE_STATUS),
+      withLastFailure(
+        { model: "openai", last_success_at: "s" },
+        "2026-10-25T01:30:00Z",
+        AI_NO_RESPONSE_STATUS,
+      ),
     ).toEqual({
       model: "openai",
       last_success_at: "s",
@@ -221,10 +224,7 @@ describe("AI call history — safe rolling window", () => {
   it("keeps newest first and caps the window at the limit", () => {
     let data: unknown = { model: "meta" };
     for (let i = 1; i <= 12; i++) {
-      data =
-        i % 2 === 0
-          ? withLastFailure(data, `t${i}`, 402)
-          : withLastSuccess(data, `t${i}`);
+      data = i % 2 === 0 ? withLastFailure(data, `t${i}`, 402) : withLastSuccess(data, `t${i}`);
     }
     const history = readAiHistory(data);
     expect(history).toHaveLength(AI_HISTORY_LIMIT);
@@ -270,10 +270,7 @@ describe("AI call history — safe rolling window", () => {
       403,
     );
     for (const entry of merged.history) {
-      expect(Object.keys(entry).sort()).toEqual(
-        entry.ok ? ["at", "ok"] : ["at", "ok", "status"],
-      );
+      expect(Object.keys(entry).sort()).toEqual(entry.ok ? ["at", "ok"] : ["at", "ok", "status"]);
     }
   });
 });
-

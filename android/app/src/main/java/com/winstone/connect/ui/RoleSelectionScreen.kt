@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.Card
@@ -78,12 +77,6 @@ fun RoleSelectionScreen(
                 title = "Sales Agent",
                 subtitle = "Your own lead queue, call log, AI coaching.",
                 icon = Icons.Filled.Person,
-            ),
-            RoleCard(
-                key = "coordinator",
-                title = "Coordinator",
-                subtitle = "Assign and balance leads, import lists.",
-                icon = Icons.Filled.Groups,
             ),
             RoleCard(
                 key = "executive",

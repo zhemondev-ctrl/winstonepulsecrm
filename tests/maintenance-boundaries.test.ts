@@ -42,7 +42,9 @@ describe.each(periods)("maintenance calendar %s (Asia/Dhaka)", (period) => {
     expect(stage("15", "00:00:00")).toEqual({ locked: true, stage: "locked" });
   });
   it("paid month never locks, even late in the month", () => {
-    expect(decide({ ...unpaid(period), paymentStatus: "verified", now: at("28", "12:00:00") }).locked).toBe(false);
+    expect(
+      decide({ ...unpaid(period), paymentStatus: "verified", now: at("28", "12:00:00") }).locked,
+    ).toBe(false);
   });
   it("billing period follows the Dhaka date, not UTC", () => {
     expect(dhakaPeriod(at("01", "00:30:00"))).toBe(period);

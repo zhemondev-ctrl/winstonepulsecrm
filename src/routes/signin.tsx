@@ -9,27 +9,37 @@ import { useMyAccount } from "@/lib/session";
 import { useT } from "@/lib/i18n";
 import { scrollToTopAdaptive } from "@/lib/motion";
 import { DailyPerformance } from "@/components/crm/DailyPerformance";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/signin")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Sign in"
+      whatBn="সাইন ইন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Sign in to your workspace — Winstone Pulse" },
+      { title: `Sign in to your workspace — ${BRAND_NAME}` },
       {
         name: "description",
-        content:
-          "আপনার Winstone Pulse কর্মঘরে প্রবেশ করুন — সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল, এক জায়গা থেকে।",
+        content: `আপনার ${BRAND_NAME} কর্মঘরে প্রবেশ করুন — সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল, এক জায়গা থেকে।`,
       },
-      { property: "og:title", content: "Sign in to your workspace — Winstone Pulse" },
+      { property: "og:title", content: `Sign in to your workspace — ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল — এক জায়গা থেকে প্রবেশ করুন।",
+        content:
+          "সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল — এক জায়গা থেকে প্রবেশ করুন।",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Sign in to your workspace — Winstone Pulse" },
+      { name: "twitter:title", content: `Sign in to your workspace — ${BRAND_NAME}` },
       {
         name: "twitter:description",
-        content: "সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল — এক জায়গা থেকে প্রবেশ করুন।",
+        content:
+          "সেলস এজেন্ট, লিডহাব নেক্সাস, এক্সিকিউটিভ এইচকিউ ও আইটি কনসোল — এক জায়গা থেকে প্রবেশ করুন।",
       },
     ],
   }),
@@ -89,7 +99,10 @@ function WorkspaceSigninPage() {
           <EntryCard
             icon={<Headphones className="size-6" />}
             title={t({ bn: "সেলস এজেন্ট", en: "Sales Agent" })}
-            description={t({ bn: "আপনার নিজের লিড, কল, ফলো-আপ আর এআই কোচিং — সব এক জায়গায়।", en: "Your own leads, calls, follow-ups and AI coaching — all in one place." })}
+            description={t({
+              bn: "আপনার নিজের লিড, কল, ফলো-আপ আর এআই কোচিং — সব এক জায়গায়।",
+              en: "Your own leads, calls, follow-ups and AI coaching — all in one place.",
+            })}
             primary={
               <Button asChild variant="plate" className="flex-1">
                 <Link to="/auth" search={{ role: "agent", mode: "signin" }}>
@@ -109,7 +122,10 @@ function WorkspaceSigninPage() {
           <EntryCard
             icon={<Database className="size-6" />}
             title={t({ bn: "লিডহাব নেক্সাস", en: "LeadHub Nexus" })}
-            description={t({ bn: "নতুন লিড যোগ ও এজেন্টদের মাঝে ভাগ করার মূল ঘর।", en: "The main home for adding new leads and sharing them with agents." })}
+            description={t({
+              bn: "নতুন লিড যোগ ও এজেন্টদের মাঝে ভাগ করার মূল ঘর।",
+              en: "The main home for adding new leads and sharing them with agents.",
+            })}
             primary={
               <Button variant="plate" className="flex-1" onClick={() => openPin("/leadhub")}>
                 <Lock className="size-4" /> {t({ bn: "পিন দিয়ে খুলুন", en: "Unlock PIN" })}
@@ -120,7 +136,10 @@ function WorkspaceSigninPage() {
           <EntryCard
             icon={<BarChart3 className="size-6" />}
             title={t({ bn: "এক্সিকিউটিভ এইচকিউ", en: "Executive Headquarters (HQ)" })}
-            description={t({ bn: "পুরো টিমের ফলাফল, রিপোর্ট আর ব্যবসার সংখ্যা — সব এক নজরে।", en: "Team performance, reports and business numbers — all at a glance." })}
+            description={t({
+              bn: "পুরো টিমের ফলাফল, রিপোর্ট আর ব্যবসার সংখ্যা — সব এক নজরে।",
+              en: "Team performance, reports and business numbers — all at a glance.",
+            })}
             primary={
               <Button variant="plate" className="flex-1" onClick={() => openPin("/hq")}>
                 <Lock className="size-4" /> {t({ bn: "পিন দিয়ে খুলুন", en: "Unlock PIN" })}
@@ -131,7 +150,10 @@ function WorkspaceSigninPage() {
           <EntryCard
             icon={<Server className="size-6" />}
             title={t({ bn: "আইটি কনসোল", en: "IT Console" })}
-            description={t({ bn: "অ্যাকাউন্ট, সেটিংস আর সংযোগ — টেকনিক্যাল কাজ এখানে হয়।", en: "Accounts, settings and connections — the technical home." })}
+            description={t({
+              bn: "অ্যাকাউন্ট, সেটিংস আর সংযোগ — টেকনিক্যাল কাজ এখানে হয়।",
+              en: "Accounts, settings and connections — the technical home.",
+            })}
             primary={
               <Button variant="plate" className="flex-1" onClick={() => openPin("/system")}>
                 <Lock className="size-4" /> {t({ bn: "পিন দিয়ে খুলুন", en: "Unlock PIN" })}

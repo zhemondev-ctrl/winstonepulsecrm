@@ -17,15 +17,29 @@ import {
 } from "@/lib/maintenance.functions";
 import { MAINTENANCE_FEE_LABEL, UNLOCK_PRESET_HOURS, dhakaTime } from "@/lib/maintenance-rules";
 import { requestArchitectReturnFocus } from "@/lib/access-focus";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/tech")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Tech console"
+      whatBn="টেক কনসোল"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   ssr: false,
   head: () => ({
     meta: [
-      { title: "System Architect Control Center — Winstone Pulse" },
-      { name: "description", content: "Restricted maintenance unlock control for the Winstone Pulse System Architect." },
-      { property: "og:title", content: "System Architect Control Center — Winstone Pulse" },
-      { property: "og:description", content: "Restricted maintenance unlock control for the Winstone Pulse System Architect." },
+      { title: "System Architect Control Center — WinFlux" },
+      {
+        name: "description",
+        content: "Restricted maintenance unlock control for the WinFlux System Architect.",
+      },
+      { property: "og:title", content: "System Architect Control Center — WinFlux" },
+      {
+        property: "og:description",
+        content: "Restricted maintenance unlock control for the WinFlux System Architect.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -54,12 +68,39 @@ function ArchitectPage() {
 
   const shell = (child: React.ReactNode) => (
     <main className="mx-auto min-h-screen max-w-3xl space-y-6 p-4 sm:p-8">
-      {canGoBack ? <Button variant="ghost" size="sm" onClick={() => { requestArchitectReturnFocus(); router.history.back(); }}><ArrowLeft className="size-4" />ফিরে যান</Button> : <Button asChild variant="ghost" size="sm"><Link to="/it-access" onClick={requestArchitectReturnFocus}><ArrowLeft className="size-4" />ফিরে যান</Link></Button>}
+      {canGoBack ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            requestArchitectReturnFocus();
+            router.history.back();
+          }}
+        >
+          <ArrowLeft className="size-4" />
+          ফিরে যান
+        </Button>
+      ) : (
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/it-access" onClick={requestArchitectReturnFocus}>
+            <ArrowLeft className="size-4" />
+            ফিরে যান
+          </Link>
+        </Button>
+      )}
       <header className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
         <ShieldCheck className="size-6 shrink-0 text-primary" />
         <h1 className="text-xl font-semibold">System Architect</h1>
         {hasSession && (
-          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => { setSession(null); void supabase.auth.signOut(); }}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="ml-auto"
+            onClick={() => {
+              setSession(null);
+              void supabase.auth.signOut();
+            }}
+          >
             <LogOut className="size-4" /> Sign out
           </Button>
         )}
@@ -91,7 +132,9 @@ function ArchitectPage() {
   if (!identity.data?.authorized) {
     return shell(
       <div className="card-elevated space-y-2 border-destructive/40 p-6">
-        <p className="flex items-center gap-2 font-bold text-destructive"><ShieldAlert className="size-5" /> ACCESS DENIED</p>
+        <p className="flex items-center gap-2 font-bold text-destructive">
+          <ShieldAlert className="size-5" /> ACCESS DENIED
+        </p>
         <p className="text-sm">This Google account is not authorized as System Architect.</p>
       </div>,
     );
@@ -104,14 +147,35 @@ function CredentialStep({ onSession }: { onSession: (s: string) => void }) {
   const [value, setValue] = useState("");
   const login = useMutation({
     mutationFn: () => architectLogin({ data: { credential: value } }),
-    onSuccess: (r) => { setValue(""); onSession(r.session); },
-    onError: (e: Error) => { setValue(""); toast.error(e.message); },
+    onSuccess: (r) => {
+      setValue("");
+      onSession(r.session);
+    },
+    onError: (e: Error) => {
+      setValue("");
+      toast.error(e.message);
+    },
   });
   return (
-    <form className="card-elevated space-y-3 p-6" onSubmit={(e) => { e.preventDefault(); login.mutate(); }}>
-      <p className="flex items-center gap-2 text-sm font-semibold"><KeyRound className="size-4" /> Secure architect credential</p>
-      <Input type="password" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} />
-      <Button type="submit" disabled={!value || login.isPending}>Verify</Button>
+    <form
+      className="card-elevated space-y-3 p-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        login.mutate();
+      }}
+    >
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <KeyRound className="size-4" /> Secure architect credential
+      </p>
+      <Input
+        type="password"
+        autoComplete="off"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      <Button type="submit" disabled={!value || login.isPending}>
+        Verify
+      </Button>
     </form>
   );
 }
@@ -125,7 +189,10 @@ function Dashboard({ session, onExpired }: { session: string; onExpired: () => v
     retry: false,
   });
   useEffect(() => {
-    if (q.error) { toast.error((q.error as Error).message); onExpired(); }
+    if (q.error) {
+      toast.error((q.error as Error).message);
+      onExpired();
+    }
   }, [q.error, onExpired]);
   if (!q.data) return <Loader2 className="size-5 animate-spin" />;
   const { state, requests } = q.data;
@@ -136,58 +203,97 @@ function Dashboard({ session, onExpired }: { session: string; onExpired: () => v
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <p className={`text-base font-semibold ${state.locked ? "text-destructive" : "text-success"}`}>{state.locked ? "SYSTEM LOCKED" : "SYSTEM ACTIVE"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{state.period} · {MAINTENANCE_FEE_LABEL}</p>
+          <p
+            className={`text-base font-semibold ${state.locked ? "text-destructive" : "text-success"}`}
+          >
+            {state.locked ? "SYSTEM LOCKED" : "SYSTEM ACTIVE"}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {state.period} · {MAINTENANCE_FEE_LABEL}
+          </p>
         </div>
         <p className="text-sm font-medium">Payment: {state.paymentStatus.toUpperCase()}</p>
       </div>
       <section className="space-y-3" aria-labelledby="payment-heading">
-        <h2 id="payment-heading" className="text-base font-semibold">Payment verification</h2>
-        <PaymentReview session={session} status={state.paymentStatus} paymentRef={state.paymentRef} period={state.period} onDone={() => void qc.invalidateQueries({ queryKey: ["architect-overview"] })} />
-        {(state.paymentStatus !== "pending" || !state.paymentRef) && <p className="text-sm text-muted-foreground">{state.paymentStatus === "verified" ? "Payment verified for this period." : "No payment reference awaiting verification."}</p>}
+        <h2 id="payment-heading" className="text-base font-semibold">
+          Payment verification
+        </h2>
+        <PaymentReview
+          session={session}
+          status={state.paymentStatus}
+          paymentRef={state.paymentRef}
+          period={state.period}
+          onDone={() => void qc.invalidateQueries({ queryKey: ["architect-overview"] })}
+        />
+        {(state.paymentStatus !== "pending" || !state.paymentRef) && (
+          <p className="text-sm text-muted-foreground">
+            {state.paymentStatus === "verified"
+              ? "Payment verified for this period."
+              : "No payment reference awaiting verification."}
+          </p>
+        )}
       </section>
       <section className="space-y-3" aria-labelledby="unlock-heading">
-        <h2 id="unlock-heading" className="text-base font-semibold">Temporary unlock approval</h2>
+        <h2 id="unlock-heading" className="text-base font-semibold">
+          Temporary unlock approval
+        </h2>
         {open.length === 0 && <p className="text-sm text-muted-foreground">No pending request.</p>}
         {open.map((r) => (
-          <RequestCard key={r.id} r={r} session={session} locked={state.locked} onDone={() => void qc.invalidateQueries({ queryKey: ["architect-overview"] })} />
+          <RequestCard
+            key={r.id}
+            r={r}
+            session={session}
+            locked={state.locked}
+            onDone={() => void qc.invalidateQueries({ queryKey: ["architect-overview"] })}
+          />
         ))}
       </section>
       {state.stage === "unlocked" && (
         <div className="card-elevated border-success/40 p-4 text-sm">
           <p className="font-bold text-success">SYSTEM UNLOCKED</p>
-          <p>Approved by: System Architect · Started {dhakaTime(state.unlockStartedAt)} · Expires {dhakaTime(state.unlockExpiresAt)}</p>
+          <p>
+            Approved by: System Architect · Started {dhakaTime(state.unlockStartedAt)} · Expires{" "}
+            {dhakaTime(state.unlockExpiresAt)}
+          </p>
           {state.approvalReason && <p>Reason: {state.approvalReason}</p>}
         </div>
       )}
       <details className="border-t border-border pt-4">
-        <summary className="cursor-pointer text-sm font-medium">Billing &amp; access details</summary>
-      <table className="mt-3 w-full text-sm">
-        <tbody>
-          {[
-            ["CRM Status", state.locked ? "LOCKED" : "ACTIVE"],
-            ["Maintenance Fee", MAINTENANCE_FEE_LABEL],
-            ["Billing Period", state.period],
-            ["Due Date", dhakaTime(state.dueDate)],
-            ["Payment Status", state.paymentStatus.toUpperCase()],
-            ["Payment Reference", state.paymentRef ?? "—"],
-            ["Unlock Request", open.length ? "PENDING" : (requests[0]?.status ?? "none").toUpperCase()],
-            ["Last Unlock", dhakaTime(last?.unlock_started_at)],
-            ["Unlock Expires", dhakaTime(state.unlockExpiresAt)],
-            ["Approved By", state.approvedBy ?? "—"],
-          ].map(([k, v]) => (
-            <tr key={k} className="border-b border-border last:border-0">
-              <td className="p-2 text-muted-foreground">{k}</td>
-              <td className="break-words p-2 font-semibold">{v}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="space-y-1 py-4 text-sm">
-        <p className="font-bold">Monthly architecture charge</p>
-        <p>{MAINTENANCE_FEE_LABEL}</p>
-        <p className="text-xs text-muted-foreground">Payment must be verified here before the 15th 00:00 Asia/Dhaka. Customer approval of an invoice is not payment; a verified late payment restores access.</p>
-      </div>
+        <summary className="cursor-pointer text-sm font-medium">
+          Billing &amp; access details
+        </summary>
+        <table className="mt-3 w-full text-sm">
+          <tbody>
+            {[
+              ["CRM Status", state.locked ? "LOCKED" : "ACTIVE"],
+              ["Maintenance Fee", MAINTENANCE_FEE_LABEL],
+              ["Billing Period", state.period],
+              ["Due Date", dhakaTime(state.dueDate)],
+              ["Payment Status", state.paymentStatus.toUpperCase()],
+              ["Payment Reference", state.paymentRef ?? "—"],
+              [
+                "Unlock Request",
+                open.length ? "PENDING" : (requests[0]?.status ?? "none").toUpperCase(),
+              ],
+              ["Last Unlock", dhakaTime(last?.unlock_started_at)],
+              ["Unlock Expires", dhakaTime(state.unlockExpiresAt)],
+              ["Approved By", state.approvedBy ?? "—"],
+            ].map(([k, v]) => (
+              <tr key={k} className="border-b border-border last:border-0">
+                <td className="p-2 text-muted-foreground">{k}</td>
+                <td className="break-words p-2 font-semibold">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="space-y-1 py-4 text-sm">
+          <p className="font-bold">Monthly architecture charge</p>
+          <p>{MAINTENANCE_FEE_LABEL}</p>
+          <p className="text-xs text-muted-foreground">
+            Payment must be verified here before the 15th 00:00 Asia/Dhaka. Customer approval of an
+            invoice is not payment; a verified late payment restores access.
+          </p>
+        </div>
       </details>
     </div>
   );
@@ -195,66 +301,164 @@ function Dashboard({ session, onExpired }: { session: string; onExpired: () => v
 
 type Req = Awaited<ReturnType<typeof architectOverview>>["requests"][number];
 
-function RequestCard({ r, session, locked, onDone }: { r: Req; session: string; locked: boolean; onDone: () => void }) {
+function RequestCard({
+  r,
+  session,
+  locked,
+  onDone,
+}: {
+  r: Req;
+  session: string;
+  locked: boolean;
+  onDone: () => void;
+}) {
   const [hours, setHours] = useState<number>(r.requested_hours);
   const [custom, setCustom] = useState("");
   const [reason, setReason] = useState("");
   const minutes = custom ? Math.round(Number(custom) * 60) : hours * 60;
   const decide = useMutation({
     mutationFn: (approve: boolean) =>
-      architectDecision({ data: { session, requestId: r.id, approve, minutes: approve ? minutes : undefined, reason: reason || undefined } }),
-    onSuccess: (res) => { toast.success(res.status === "approved" ? "System unlocked" : "Request denied"); onDone(); },
+      architectDecision({
+        data: {
+          session,
+          requestId: r.id,
+          approve,
+          minutes: approve ? minutes : undefined,
+          reason: reason || undefined,
+        },
+      }),
+    onSuccess: (res) => {
+      toast.success(res.status === "approved" ? "System unlocked" : "Request denied");
+      onDone();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
   return (
     <div className="card-elevated space-y-3 p-4 text-sm">
       <p className="font-semibold">IT Console has requested temporary system unlock.</p>
       <details>
-      <summary className="cursor-pointer text-xs font-medium">Request details</summary>
-      <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 text-xs [&_dd]:break-words">
-        <dt>Request ID</dt><dd className="break-all">{r.id}</dd>
-        <dt>Billing period</dt><dd>{r.billing_period}</dd>
-        <dt>Maintenance fee</dt><dd>{MAINTENANCE_FEE_LABEL}</dd>
-        <dt>Payment status</dt><dd className={r.payment_status_at_request === "verified" ? "text-success" : "text-destructive"}>{r.payment_status_at_request.toUpperCase()}</dd>
-        <dt>Payment verified</dt><dd>{dhakaTime(r.payment_verified_at_request)}</dd>
-        <dt>Requested by</dt><dd>{r.requested_by}</dd>
-        <dt>Requested at</dt><dd>{dhakaTime(r.requested_at)}</dd>
-        <dt>Reason</dt><dd>{r.reason ?? "—"}</dd>
-        <dt>Current system</dt><dd>{locked ? "LOCKED" : "ACTIVE"}</dd>
-      </dl>
+        <summary className="cursor-pointer text-xs font-medium">Request details</summary>
+        <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 text-xs [&_dd]:break-words">
+          <dt>Request ID</dt>
+          <dd className="break-all">{r.id}</dd>
+          <dt>Billing period</dt>
+          <dd>{r.billing_period}</dd>
+          <dt>Maintenance fee</dt>
+          <dd>{MAINTENANCE_FEE_LABEL}</dd>
+          <dt>Payment status</dt>
+          <dd
+            className={
+              r.payment_status_at_request === "verified" ? "text-success" : "text-destructive"
+            }
+          >
+            {r.payment_status_at_request.toUpperCase()}
+          </dd>
+          <dt>Payment verified</dt>
+          <dd>{dhakaTime(r.payment_verified_at_request)}</dd>
+          <dt>Requested by</dt>
+          <dd>{r.requested_by}</dd>
+          <dt>Requested at</dt>
+          <dd>{dhakaTime(r.requested_at)}</dd>
+          <dt>Reason</dt>
+          <dd>{r.reason ?? "—"}</dd>
+          <dt>Current system</dt>
+          <dd>{locked ? "LOCKED" : "ACTIVE"}</dd>
+        </dl>
       </details>
       <div className="flex flex-wrap gap-1">
         {UNLOCK_PRESET_HOURS.map((h) => (
-          <Button key={h} size="sm" variant={!custom && hours === h ? "default" : "secondary"} onClick={() => { setCustom(""); setHours(h); }}>{h} Hour{h > 1 ? "s" : ""}</Button>
+          <Button
+            key={h}
+            size="sm"
+            variant={!custom && hours === h ? "default" : "secondary"}
+            onClick={() => {
+              setCustom("");
+              setHours(h);
+            }}
+          >
+            {h} Hour{h > 1 ? "s" : ""}
+          </Button>
         ))}
-        <Input className="w-32" inputMode="decimal" placeholder="Custom hours" value={custom} onChange={(e) => setCustom(e.target.value)} />
+        <Input
+          className="w-32"
+          inputMode="decimal"
+          placeholder="Custom hours"
+          value={custom}
+          onChange={(e) => setCustom(e.target.value)}
+        />
       </div>
-      <Input placeholder="Reason (required to deny)" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <Input
+        placeholder="Reason (required to deny)"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+      />
       <div className="flex flex-wrap gap-2">
-        <Button disabled={decide.isPending} onClick={() => decide.mutate(true)}>APPROVE & UNLOCK</Button>
-        <Button variant="destructive" disabled={decide.isPending || reason.trim().length < 3} onClick={() => decide.mutate(false)}>DENY</Button>
+        <Button disabled={decide.isPending} onClick={() => decide.mutate(true)}>
+          APPROVE & UNLOCK
+        </Button>
+        <Button
+          variant="destructive"
+          disabled={decide.isPending || reason.trim().length < 3}
+          onClick={() => decide.mutate(false)}
+        >
+          DENY
+        </Button>
       </div>
     </div>
   );
 }
 
 /** Architect-only payment verification. IT can only submit a reference. */
-function PaymentReview({ session, status, paymentRef, period, onDone }: { session: string; status: string; paymentRef: string | null; period: string; onDone: () => void }) {
+function PaymentReview({
+  session,
+  status,
+  paymentRef,
+  period,
+  onDone,
+}: {
+  session: string;
+  status: string;
+  paymentRef: string | null;
+  period: string;
+  onDone: () => void;
+}) {
   const [reason, setReason] = useState("");
   const decide = useMutation({
-    mutationFn: (approve: boolean) => architectPaymentDecision({ data: { session, approve, reason } }),
-    onSuccess: (_d, approve) => { toast.success(approve ? "Payment verified — no lock this month" : "Payment rejected"); setReason(""); onDone(); },
+    mutationFn: (approve: boolean) =>
+      architectPaymentDecision({ data: { session, approve, reason } }),
+    onSuccess: (_d, approve) => {
+      toast.success(approve ? "Payment verified — no lock this month" : "Payment rejected");
+      setReason("");
+      onDone();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
   if (status !== "pending" || !paymentRef) return null;
   return (
     <div className="card-elevated space-y-2 border-warning/40 p-4 text-sm">
       <p className="font-bold">Payment submitted for verification — {period}</p>
-      <p className="break-words">Reference: <b>{paymentRef}</b> · {MAINTENANCE_FEE_LABEL}</p>
-      <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Audit reason (required)" />
+      <p className="break-words">
+        Reference: <b>{paymentRef}</b> · {MAINTENANCE_FEE_LABEL}
+      </p>
+      <Input
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder="Audit reason (required)"
+      />
       <div className="flex flex-wrap gap-2">
-        <Button disabled={reason.trim().length < 3 || decide.isPending} onClick={() => decide.mutate(true)}>Verify &amp; mark paid</Button>
-        <Button variant="destructive" disabled={reason.trim().length < 3 || decide.isPending} onClick={() => decide.mutate(false)}>Reject</Button>
+        <Button
+          disabled={reason.trim().length < 3 || decide.isPending}
+          onClick={() => decide.mutate(true)}
+        >
+          Verify &amp; mark paid
+        </Button>
+        <Button
+          variant="destructive"
+          disabled={reason.trim().length < 3 || decide.isPending}
+          onClick={() => decide.mutate(false)}
+        >
+          Reject
+        </Button>
       </div>
     </div>
   );

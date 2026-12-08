@@ -28,7 +28,7 @@ async function agentOf(adminToken: string | null) {
  * with "no report" instead of an error toast.
  */
 export const myPendingReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input))
+  .validator((input: unknown) => Base.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -39,7 +39,7 @@ export const myPendingReport = createServerFn({ method: "POST" })
 
 /** Gate before dialling: refuses while a report is unfinished. */
 export const startMyCall = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ leadId: z.string().uuid().nullable().optional() }).parse(input))
+  .validator((input: unknown) => Base.extend({ leadId: z.string().uuid().nullable().optional() }).parse(input))
   .handler(async ({ data }) => {
     const me = await agentOf(data.adminToken ?? null);
     const { requireAgentBriefing } = await import("@/lib/agent-briefing.server");
@@ -90,7 +90,7 @@ export const startMyCall = createServerFn({ method: "POST" })
  * connected — the agent records that in the report.
  */
 export const startMyWhatsappCall = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ leadId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Base.extend({ leadId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const me = await agentOf(data.adminToken ?? null);
     const { requireAgentBriefing } = await import("@/lib/agent-briefing.server");
@@ -119,7 +119,7 @@ export const startMyWhatsappCall = createServerFn({ method: "POST" })
 
 /** Call ended on the web desk -> open the durable report. */
 export const openMyReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       leadId: z.string().uuid(),
       durationSeconds: z.number().int().min(0).default(0),
@@ -154,7 +154,7 @@ export const openMyReport = createServerFn({ method: "POST" })
  * and land in the spreadsheet like every other report.
  */
 export const logIncomingCallback = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       leadId: z.string().uuid(),
       durationSeconds: z.number().int().min(0).max(86400).default(0),
@@ -229,7 +229,7 @@ export const logIncomingCallback = createServerFn({ method: "POST" })
  * the phone can end without a report waiting in the CRM.
  */
 export const logAnyNumberCall = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       phoneNumber: z.string().trim().min(5).max(30),
       name: z.string().trim().max(120).nullable().optional(),
@@ -334,7 +334,7 @@ export const logAnyNumberCall = createServerFn({ method: "POST" })
   });
 
 export const submitMyReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       reportId: z.string().uuid(),
       category: z.string().min(2).max(40),
@@ -408,7 +408,7 @@ export const submitMyReport = createServerFn({ method: "POST" })
 
 /** Calendar + notification feed. Agents see their own, supervisors see the floor. */
 export const myFollowUps = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       fromIso: z.string().nullable().optional(),
       toIso: z.string().nullable().optional(),
@@ -460,7 +460,7 @@ export const myFollowUps = createServerFn({ method: "POST" })
 
 const TransitionInput = Base.extend({ eventId: z.string().uuid(), reason: z.string().trim().min(1).max(2000), key: z.string().uuid() });
 export const completeFollowUp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TransitionInput.parse(input))
+  .validator((input: unknown) => TransitionInput.parse(input))
   .handler(async ({ data }) => {
     const caller = await (await import("@/lib/access.server")).resolveWorkCaller(data.adminToken ?? null);
     await (await import("@/lib/agent-briefing.server")).assertBriefingForCaller(caller);
@@ -468,7 +468,7 @@ export const completeFollowUp = createServerFn({ method: "POST" })
   });
 
 export const changeFollowUp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TransitionInput.extend({ action: z.enum(["cancel", "miss"]) }).parse(input))
+  .validator((input: unknown) => TransitionInput.extend({ action: z.enum(["cancel", "miss"]) }).parse(input))
   .handler(async ({ data }) => {
     const caller = await (await import("@/lib/access.server")).resolveWorkCaller(data.adminToken ?? null);
     await (await import("@/lib/agent-briefing.server")).assertBriefingForCaller(caller);
@@ -477,7 +477,7 @@ export const changeFollowUp = createServerFn({ method: "POST" })
 
 /** The agent's own submitted call reports plus the next upcoming follow-ups. */
 export const myCallReports = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ limit: z.number().int().min(1).max(100).optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -530,7 +530,7 @@ export const myCallReports = createServerFn({ method: "POST" })
 
 /** Gemini brief for one of the agent's own submitted reports (cached per report). */
 export const summarizeMyReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ reportId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -545,7 +545,7 @@ export const summarizeMyReport = createServerFn({ method: "POST" })
 
 /** Field correction on an already submitted update, inside the 09:00–12:45 window. */
 export const editMyReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       reportId: z.string().uuid(),
       category: z.string().min(2).max(40),
@@ -586,7 +586,7 @@ export const editMyReport = createServerFn({ method: "POST" })
  * duplicate.
  */
 export const syncOfflineCallEvent = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       clientEventId: z.string().min(8).max(64),
       leadId: z.string().uuid(),
@@ -665,7 +665,7 @@ export const syncOfflineCallEvent = createServerFn({ method: "POST" })
  * the report belongs to.
  */
 export const listCallReports = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       fromIso: z.string().nullable().optional(),
       toIso: z.string().nullable().optional(),
@@ -772,7 +772,7 @@ export const listCallReports = createServerFn({ method: "POST" })
  * follow-up. Agents only ever receive their own leads' rows.
  */
 export const myLeadExtras = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input))
+  .validator((input: unknown) => Base.parse(input))
   .handler(async ({ data }) => {
     const { resolveWorkCaller } = await import("@/lib/access.server");
     const caller = await resolveWorkCaller(data.adminToken ?? null);
@@ -818,7 +818,7 @@ export const myLeadExtras = createServerFn({ method: "POST" })
  * the change and who made it go to lead history and the audit log.
  */
 export const rescheduleFollowUp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TransitionInput.extend({ scheduledAt: z.string().datetime() }).parse(input))
+  .validator((input: unknown) => TransitionInput.extend({ scheduledAt: z.string().datetime() }).parse(input))
   .handler(async ({ data }) => {
     const caller = await (await import("@/lib/access.server")).resolveWorkCaller(data.adminToken ?? null);
     await (await import("@/lib/agent-briefing.server")).assertBriefingForCaller(caller);
@@ -833,7 +833,7 @@ export const DURATION_MISMATCH_TOLERANCE_SECONDS = 15;
  * the time the phone measured. Read-only — nothing is changed from here.
  */
 export const listDurationMismatches = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input))
+  .validator((input: unknown) => Base.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -881,7 +881,7 @@ export const listDurationMismatches = createServerFn({ method: "POST" })
 
 /** HQ/IT marks a flagged report's call time as reviewed. Only the review flag changes; times stay as recorded. */
 export const verifyDurationMismatch = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ reportId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Base.extend({ reportId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -909,7 +909,7 @@ export const verifyDurationMismatch = createServerFn({ method: "POST" })
   });
 
 export const recoverMissedFollowUp = createServerFn({ method: 'POST' })
-  .inputValidator((input: unknown) => TransitionInput.extend({ scheduledAt: z.string().datetime(), nextAction: z.string().trim().min(1).max(2000) }).parse(input))
+  .validator((input: unknown) => TransitionInput.extend({ scheduledAt: z.string().datetime(), nextAction: z.string().trim().min(1).max(2000) }).parse(input))
   .handler(async ({ data }) => {
     const caller = await (await import('@/lib/access.server')).resolveWorkCaller(data.adminToken ?? null);
     await (await import('@/lib/agent-briefing.server')).assertBriefingForCaller(caller);
@@ -922,7 +922,7 @@ export const recoverMissedFollowUp = createServerFn({ method: 'POST' })
  * The time shown is what the agent typed — WhatsApp calls aren't phone-measured.
  */
 export const listWhatsappCallAttempts = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input))
+  .validator((input: unknown) => Base.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

@@ -27,9 +27,15 @@ const state = {
 /** Thenable query chain: every builder method returns itself, await resolves. */
 function queryFor(table: keyof typeof state & string) {
   const chain: Record<string, unknown> = {};
-  const resolve = () => ({ data: state[table as never] ?? [], error: state.errorTable === table ? { message: "read failed" } : state.error });
+  const resolve = () => ({
+    data: state[table as never] ?? [],
+    error: state.errorTable === table ? { message: "read failed" } : state.error,
+  });
   for (const m of ["select", "eq", "neq", "not", "gte", "lte", "in", "limit", "order", "range"]) {
-    chain[m] = (...args: unknown[]) => { state.filters.push({ table, method: m, args }); return chain; };
+    chain[m] = (...args: unknown[]) => {
+      state.filters.push({ table, method: m, args });
+      return chain;
+    };
   }
   chain.then = (res: (v: unknown) => unknown) => Promise.resolve(res(resolve()));
   return chain;
@@ -103,7 +109,13 @@ beforeEach(() => {
 describe("Top Performer loader (dailyTopPerformer)", () => {
   it("counts submitted reports and completed assigned work without requiring audio uploads", async () => {
     state.profiles = [agent("a1", "Agent")];
-    state.call_reports = [{ ...report("a1", true, "lead-1"), connection_verified: true, submitted_at: "2026-10-27T06:00:00Z" }];
+    state.call_reports = [
+      {
+        ...report("a1", true, "lead-1"),
+        connection_verified: true,
+        submitted_at: "2026-10-27T06:00:00Z",
+      },
+    ];
     state.leads = [
       { id: "lead-1", assigned_to: "a1", work_state: "completed" },
       { id: "lead-2", assigned_to: "a1", work_state: "completed" },
@@ -113,8 +125,10 @@ describe("Top Performer loader (dailyTopPerformer)", () => {
     expect(board.winner?.reports).toBe(1);
     expect(board.winner?.connected).toBe(1);
     expect(board.winner?.completed).toBe(2);
-    expect(state.filters.some(f => f.table === "recorder_insights")).toBe(false);
-    expect(state.filters.find(f => f.table === "call_recordings" && f.method === "select")?.args[0]).not.toContain("storage_path");
+    expect(state.filters.some((f) => f.table === "recorder_insights")).toBe(false);
+    expect(
+      state.filters.find((f) => f.table === "call_recordings" && f.method === "select")?.args[0],
+    ).not.toContain("storage_path");
   });
 
   it("reads the selected previous Dhaka day, including its own allocation grants", async () => {
@@ -124,12 +138,22 @@ describe("Top Performer loader (dailyTopPerformer)", () => {
     expect(board.dateKey).toBe("2026-10-26");
     expect(board.revealed).toBe(true);
     expect(board.topThree[0]?.reports).toBe(1);
-    expect(state.filters).toEqual(expect.arrayContaining([
-      { table: "call_reports", method: "gte", args: ["submitted_at", "2026-10-25T18:00:00.000Z"] },
-      { table: "call_reports", method: "lte", args: ["submitted_at", "2026-10-26T17:59:59.000Z"] },
-      { table: "leads", method: "eq", args: ["work_date", "2026-10-26"] },
-      { table: "lead_extra_grants", method: "eq", args: ["work_date", "2026-10-26"] },
-    ]));
+    expect(state.filters).toEqual(
+      expect.arrayContaining([
+        {
+          table: "call_reports",
+          method: "gte",
+          args: ["submitted_at", "2026-10-25T18:00:00.000Z"],
+        },
+        {
+          table: "call_reports",
+          method: "lte",
+          args: ["submitted_at", "2026-10-26T17:59:59.000Z"],
+        },
+        { table: "leads", method: "eq", args: ["work_date", "2026-10-26"] },
+        { table: "lead_extra_grants", method: "eq", args: ["work_date", "2026-10-26"] },
+      ]),
+    );
   });
 
   it("does not invent historical results for an agent with no saved evidence", async () => {
@@ -146,7 +170,9 @@ describe("Top Performer loader (dailyTopPerformer)", () => {
 
   it("fails rather than presenting a partial historical allocation", async () => {
     state.errorTable = "leads";
-    await expect(dailyTopPerformer(new Date("2026-10-27T04:00:00Z"), "2026-10-26")).rejects.toThrow("Performance allocation unavailable");
+    await expect(dailyTopPerformer(new Date("2026-10-27T04:00:00Z"), "2026-10-26")).rejects.toThrow(
+      "Performance allocation unavailable",
+    );
   });
 
   it("returns a complete board with a winner, top 3 and signed photo links", async () => {
@@ -218,23 +244,51 @@ describe("Top Performer loader (dailyTopPerformer)", () => {
   });
   it("only reads approved sales-agent profiles, so admin accounts never enter the board", async () => {
     await dailyTopPerformer(new Date("2026-10-27T12:00:00Z"));
-    expect(state.filters).toEqual(expect.arrayContaining([{ table: "profiles", method: "eq", args: ["role", "agent"] }]));
+    expect(state.filters).toEqual(
+      expect.arrayContaining([{ table: "profiles", method: "eq", args: ["role", "agent"] }]),
+    );
   });
 
   it("counts only completed follow-ups and ignores rows not marked done", async () => {
     state.profiles = [agent("a1", "Agent")];
     state.follow_up_events = [
-      { id: "f1", agent_id: "a1", status: "done", completed_at: "2026-10-27T06:00:00Z", created_at: "2026-10-27T05:00:00Z" },
-      { id: "f1", agent_id: "a1", status: "done", completed_at: "2026-10-27T06:00:00Z", created_at: "2026-10-27T05:00:00Z" },
-      { id: "f2", agent_id: "a1", status: "scheduled", completed_at: null, created_at: "2026-10-27T05:00:00Z" },
+      {
+        id: "f1",
+        agent_id: "a1",
+        status: "done",
+        completed_at: "2026-10-27T06:00:00Z",
+        created_at: "2026-10-27T05:00:00Z",
+      },
+      {
+        id: "f1",
+        agent_id: "a1",
+        status: "done",
+        completed_at: "2026-10-27T06:00:00Z",
+        created_at: "2026-10-27T05:00:00Z",
+      },
+      {
+        id: "f2",
+        agent_id: "a1",
+        status: "scheduled",
+        completed_at: null,
+        created_at: "2026-10-27T05:00:00Z",
+      },
     ];
     const board = await dailyTopPerformer(new Date("2026-10-27T12:00:00Z"));
-    expect([...board.topThree, ...board.otherAgents].find((l) => l.agentId === "a1")?.followUps).toBe(1);
+    expect(
+      [...board.topThree, ...board.otherAgents].find((l) => l.agentId === "a1")?.followUps,
+    ).toBe(1);
   });
 
   it("does not award connected-call points for an unverified connection", async () => {
     state.profiles = [agent("a1", "Agent")];
-    state.call_reports = [{ ...report("a1", true, "lead-1"), connection_verified: false, submitted_at: "2026-10-27T06:00:00Z" }];
+    state.call_reports = [
+      {
+        ...report("a1", true, "lead-1"),
+        connection_verified: false,
+        submitted_at: "2026-10-27T06:00:00Z",
+      },
+    ];
     const board = await dailyTopPerformer(new Date("2026-10-27T12:00:00Z"));
     const line = [...board.topThree, ...board.otherAgents].find((l) => l.agentId === "a1");
     expect(line?.connected).toBe(0);

@@ -31,7 +31,7 @@ export type LeadNote = {
 };
 
 export const listLeadNotes = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ leadId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Base.extend({ leadId: z.string().uuid() }).parse(input))
   .handler(async ({ data }): Promise<LeadNote[]> => {
     const access = await leadAccess(data.adminToken, data.leadId);
     if (!access) return [];
@@ -69,7 +69,7 @@ export function noteOwnedBy(
 }
 
 export const addLeadNote = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ leadId: z.string().uuid(), body: z.string().trim().min(1).max(4000) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -102,7 +102,7 @@ async function ownNote(data: z.infer<typeof NoteEdit>) {
 }
 
 export const updateLeadNote = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     NoteEdit.extend({ body: z.string().trim().min(1).max(4000) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -117,7 +117,7 @@ export const updateLeadNote = createServerFn({ method: "POST" })
 
 /** Soft delete: the row stays for audit, it just stops showing. */
 export const deleteLeadNote = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => NoteEdit.parse(input))
+  .validator((input: unknown) => NoteEdit.parse(input))
   .handler(async ({ data }) => {
     const access = await ownNote(data);
     const { error } = await access.db
@@ -130,7 +130,7 @@ export const deleteLeadNote = createServerFn({ method: "POST" })
 
 /** Full call/contact reports for one lead, including every manually written field. */
 export const listLeadReports = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ leadId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Base.extend({ leadId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const access = await leadAccess(data.adminToken, data.leadId);
     if (!access) return [];

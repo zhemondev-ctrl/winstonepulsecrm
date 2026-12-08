@@ -4,14 +4,30 @@ import { Globe } from "lucide-react";
 import { AppShell } from "@/components/crm/AppShell";
 import { RoleGate } from "@/components/crm/RoleGate";
 import { SocialPagesAdmin } from "@/components/crm/social/SocialPagesAdmin";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/social-pages")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Social pages"
+      whatBn="সোশ্যাল পেজ"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "সোশ্যাল পেজ ও গ্রুপ — Winstone Pulse" },
-      { name: "description", content: "HQ management of the Facebook pages and groups agents select when logging social media work." },
-      { property: "og:title", content: "সোশ্যাল পেজ ও গ্রুপ — Winstone Pulse" },
-      { property: "og:description", content: "HQ management of the Facebook pages and groups agents select when logging social media work." },
+      { title: "সোশ্যাল পেজ ও গ্রুপ — WinFlux" },
+      {
+        name: "description",
+        content:
+          "HQ management of the Facebook pages and groups agents select when logging social media work.",
+      },
+      { property: "og:title", content: "সোশ্যাল পেজ ও গ্রুপ — WinFlux" },
+      {
+        property: "og:description",
+        content:
+          "HQ management of the Facebook pages and groups agents select when logging social media work.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

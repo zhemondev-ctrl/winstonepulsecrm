@@ -61,15 +61,7 @@ export type DeskLead = {
 export type DeskExtras = { requirement: string | null; nextFollowUpAt: string | null };
 
 export type DeskBucket =
-  | "all"
-  | "today"
-  | "uncalled"
-  | "retry"
-  | "follow_up"
-  | "hot"
-  | "warm"
-  | "cold"
-  | "overdue";
+  "all" | "today" | "uncalled" | "retry" | "follow_up" | "hot" | "warm" | "cold" | "overdue";
 
 export const DESK_BUCKET_LABEL: Record<DeskBucket, string> = {
   all: "সব",
@@ -132,14 +124,7 @@ export function matchesSearch(lead: DeskLead, needle: string): boolean {
 }
 
 export type GroupKey =
-  | "none"
-  | "status"
-  | "temperature"
-  | "source"
-  | "reference"
-  | "requirement"
-  | "follow_up"
-  | "date";
+  "none" | "status" | "temperature" | "source" | "reference" | "requirement" | "follow_up" | "date";
 
 export const GROUP_LABEL: Record<GroupKey, string> = {
   none: "গ্রুপ ছাড়া",
@@ -219,11 +204,11 @@ export function groupLeads<T extends DeskLead>(
  * Read-only HQ viewing sessions may never write.
  */
 export function canReschedule(
-  caller: { scope: "authority" | "coordinator" | "agent" | "none"; profileId: string | null; readOnly: boolean },
+  caller: { scope: "authority" | "agent" | "none"; profileId: string | null; readOnly: boolean },
   eventAgentId: string | null,
 ): boolean {
   if (caller.readOnly || caller.scope === "none") return false;
-  if (caller.scope === "authority" || caller.scope === "coordinator") return true;
+  if (caller.scope === "authority") return true;
   return Boolean(caller.profileId && eventAgentId && caller.profileId === eventAgentId);
 }
 

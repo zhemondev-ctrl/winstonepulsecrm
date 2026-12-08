@@ -22,7 +22,7 @@ const Filters = z.object({
 const s = () => import("@/lib/sales-intel.server");
 
 export const siWhoAmI = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object(Tok).parse(d))
+  .validator((d) => z.object(Tok).parse(d))
   .handler(async ({ data }) => {
     try {
       const c = await (await s()).siCaller(data.adminToken);
@@ -33,14 +33,14 @@ export const siWhoAmI = createServerFn({ method: "POST" })
   });
 
 export const siMyLeads = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, q: z.string().max(80).default("") }).parse(d))
+  .validator((d) => z.object({ ...Tok, q: z.string().max(80).default("") }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     return m.myLeads(await m.siCaller(data.adminToken), data.q);
   });
 
 export const siBrief = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, leadId: uuid }).parse(d))
+  .validator((d) => z.object({ ...Tok, leadId: uuid }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     const b = await m.buildSalesBrief(await m.siCaller(data.adminToken), data.leadId);
@@ -48,7 +48,7 @@ export const siBrief = createServerFn({ method: "POST" })
   });
 
 export const siRecommend = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ ...Tok, leadId: uuid, objection: z.enum(OBJECTION_CODES), language: z.enum(COPILOT_LANGUAGE_CODES).default("bn"), note: z.string().max(500).nullable().optional() }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -57,7 +57,7 @@ export const siRecommend = createServerFn({ method: "POST" })
   });
 
 export const siRecordPitch = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       ...Tok,
       leadId: uuid,
@@ -81,14 +81,14 @@ export const siRecordPitch = createServerFn({ method: "POST" })
   });
 
 export const siPitchHistory = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, filters: Filters, cursor: z.object({ at: z.string().datetime({ offset: true }), id: uuid }).nullable(), pageSize: z.number().int().min(10).max(200).default(50) }).parse(d))
+  .validator((d) => z.object({ ...Tok, filters: Filters, cursor: z.object({ at: z.string().datetime({ offset: true }), id: uuid }).nullable(), pageSize: z.number().int().min(10).max(200).default(50) }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     return m.searchPitchEvents(await m.siCaller(data.adminToken), data.filters, data.cursor, data.pageSize);
   });
 
 export const siExportPitches = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, filters: Filters }).parse(d))
+  .validator((d) => z.object({ ...Tok, filters: Filters }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     const c = await m.siCaller(data.adminToken);
@@ -97,14 +97,14 @@ export const siExportPitches = createServerFn({ method: "POST" })
   });
 
 export const siEffectiveness = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, filters: Filters, windowDays: z.number().int().min(1).max(90).default(14) }).parse(d))
+  .validator((d) => z.object({ ...Tok, filters: Filters, windowDays: z.number().int().min(1).max(90).default(14) }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     return m.effectiveness(await m.siCaller(data.adminToken), data.filters, data.windowDays);
   });
 
 export const siFacts = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, category: z.enum(FACT_CATEGORY_CODES).nullable().optional() }).parse(d))
+  .validator((d) => z.object({ ...Tok, category: z.enum(FACT_CATEGORY_CODES).nullable().optional() }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     const c = await m.siCaller(data.adminToken);
@@ -115,7 +115,7 @@ export const siFacts = createServerFn({ method: "POST" })
   });
 
 export const siSaveFact = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({
       ...Tok,
       id: uuid.nullable().optional(),
@@ -139,21 +139,21 @@ export const siSaveFact = createServerFn({ method: "POST" })
   });
 
 export const siFactStatus = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, id: uuid, to: z.enum(KNOWLEDGE_STATUSES) }).parse(d))
+  .validator((d) => z.object({ ...Tok, id: uuid, to: z.enum(KNOWLEDGE_STATUSES) }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     return m.setFactStatus(await m.siCaller(data.adminToken), data.id, data.to);
   });
 
 export const siTemplates = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object(Tok).parse(d))
+  .validator((d) => z.object(Tok).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     return m.listTemplates(await m.siCaller(data.adminToken));
   });
 
 export const siSaveTemplate = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, id: uuid.nullable().optional(), objection_code: z.enum(OBJECTION_CODES), title: z.string().min(2).max(160), body: z.string().min(10).max(3000) }).parse(d))
+  .validator((d) => z.object({ ...Tok, id: uuid.nullable().optional(), objection_code: z.enum(OBJECTION_CODES), title: z.string().min(2).max(160), body: z.string().min(10).max(3000) }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     const { adminToken, ...input } = data;
@@ -161,14 +161,14 @@ export const siSaveTemplate = createServerFn({ method: "POST" })
   });
 
 export const siTemplateStatus = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, id: uuid, to: z.enum(KNOWLEDGE_STATUSES) }).parse(d))
+  .validator((d) => z.object({ ...Tok, id: uuid, to: z.enum(KNOWLEDGE_STATUSES) }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     return m.setTemplateStatus(await m.siCaller(data.adminToken), data.id, data.to);
   });
 
 export const siVersions = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ...Tok, entityId: uuid.nullable().optional() }).parse(d))
+  .validator((d) => z.object({ ...Tok, entityId: uuid.nullable().optional() }).parse(d))
   .handler(async ({ data }) => {
     const m = await s();
     return m.listVersions(await m.siCaller(data.adminToken), data.entityId ?? null);

@@ -14,7 +14,7 @@ const trendInput = z.object({ adminToken: z.string().nullable().optional(), agen
   .refine(v => v.from <= v.to, "From must not follow To")
   .refine(v => Date.parse(v.to) - Date.parse(v.from) < 92 * 864e5, "Choose at most 92 days");
 export const readAgentSourceTrend = createServerFn({ method: "POST" })
-  .inputValidator((value: unknown) => trendInput.parse(value))
+  .validator((value: unknown) => trendInput.parse(value))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("./access.server");
     const caller = await resolveCaller(data.adminToken);
@@ -31,7 +31,7 @@ export const readAgentSourceTrend = createServerFn({ method: "POST" })
     return { ...agentSourceTrend(leads.data ?? [], assignments.data ?? [], data.agentId, data.from, data.to), generatedAt: new Date().toISOString() };
   });
 export const readAgentSourceLeads = createServerFn({ method: "POST" })
-  .inputValidator((value: unknown) => sourceInput.parse(value))
+  .validator((value: unknown) => sourceInput.parse(value))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("./access.server");
     const caller = await resolveCaller(data.adminToken);
@@ -50,7 +50,7 @@ export const readAgentSourceLeads = createServerFn({ method: "POST" })
   });
 
 export const readAgentSalesScorecards = createServerFn({ method: "POST" })
-  .inputValidator((value: unknown) => input.parse(value))
+  .validator((value: unknown) => input.parse(value))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("./access.server");
     const caller = await resolveCaller(data.adminToken);

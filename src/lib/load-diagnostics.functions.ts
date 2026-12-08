@@ -24,7 +24,7 @@ const Input = z
  * server; every row passes through the redacting toLoadEvent mapper.
  */
 export const listLoadDiagnostics = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Input.parse(i))
+  .validator((i: unknown) => Input.parse(i))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

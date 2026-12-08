@@ -7,7 +7,9 @@ describe("build indicator", () => {
     expect(buildChannel("winstonepulsecrm.lovable.app")).toBe("live");
   });
   it("marks preview and localhost as preview", () => {
-    expect(buildChannel("id-preview--990267f3-4198-4d83-ae21-7d9c802617f4.lovable.app")).toBe("preview");
+    expect(buildChannel("id-preview--990267f3-4198-4d83-ae21-7d9c802617f4.lovable.app")).toBe(
+      "preview",
+    );
     expect(buildChannel("localhost")).toBe("preview");
   });
   it("formats the build time in Dhaka", () => {

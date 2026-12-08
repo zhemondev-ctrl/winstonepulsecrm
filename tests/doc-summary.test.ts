@@ -6,7 +6,7 @@ import { KB_SUMMARY_PROMPT } from "@/lib/kb-summary.functions";
 
 describe("stripFence", () => {
   it("removes a markdown fence around JSON", () => {
-    expect(stripFence("```json\n{\"a\":1}\n```")).toBe('{"a":1}');
+    expect(stripFence('```json\n{"a":1}\n```')).toBe('{"a":1}');
   });
 
   it("leaves plain JSON untouched", () => {

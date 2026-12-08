@@ -62,7 +62,7 @@ const dhakaDay = (iso: string) =>
   new Date(new Date(iso).getTime() + 6 * 3600_000).toISOString().slice(0, 10);
 
 export const listFollowUpHistory = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

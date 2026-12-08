@@ -41,7 +41,7 @@ function slugify(value: string) {
 }
 
 export const listKbArticles = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => adminInput.parse(input))
+  .validator((input: unknown) => adminInput.parse(input))
   .handler(async ({ data }) => {
     const me = await reader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -60,12 +60,12 @@ export const listKbArticles = createServerFn({ method: "POST" })
     return {
       articles: articles ?? [],
       categories: categories ?? [],
-      canEdit: (me.scope === "authority" || me.scope === "coordinator") && !me.readOnly,
+      canEdit: me.scope === "authority" && !me.readOnly,
     };
   });
 
 export const saveKbArticle = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     adminInput
       .extend({
         id: z.string().uuid().optional(),
@@ -114,7 +114,7 @@ export const saveKbArticle = createServerFn({ method: "POST" })
   });
 
 export const deleteKbArticle = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => adminInput.extend({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => adminInput.extend({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     await lead(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -127,7 +127,7 @@ export const deleteKbArticle = createServerFn({ method: "POST" })
   });
 
 export const saveKbCategory = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     adminInput
       .extend({
         name: z.string().trim().min(2).max(80),
@@ -150,7 +150,7 @@ export const saveKbCategory = createServerFn({ method: "POST" })
   });
 
 export const saveCannedReply = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     adminInput
       .extend({
         id: z.string().uuid().optional(),
@@ -180,7 +180,7 @@ export const saveCannedReply = createServerFn({ method: "POST" })
   });
 
 export const deleteCannedReply = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => adminInput.extend({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => adminInput.extend({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     await lead(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -190,7 +190,7 @@ export const deleteCannedReply = createServerFn({ method: "POST" })
   });
 
 export const listCannedReplies = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => adminInput.parse(input))
+  .validator((input: unknown) => adminInput.parse(input))
   .handler(async ({ data }) => {
     await reader(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -202,7 +202,7 @@ export const listCannedReplies = createServerFn({ method: "POST" })
   });
 
 export const loadSupportSettings = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => adminInput.parse(input))
+  .validator((input: unknown) => adminInput.parse(input))
   .handler(async ({ data }) => {
     const me = await admin(data.adminToken);
     const { getSupportSettings } = await import("@/lib/support.server");
@@ -213,7 +213,7 @@ export const loadSupportSettings = createServerFn({ method: "POST" })
   });
 
 export const updateSupportSettings = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     adminInput
       .extend({
         ai_enabled: z.boolean().optional(),
@@ -252,7 +252,7 @@ export const updateSupportSettings = createServerFn({ method: "POST" })
 
 /** Volume, AI deflection, SLA and CSAT for the last N days. */
 export const supportAnalytics = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     adminInput.extend({ days: z.number().int().min(7).max(90).default(30) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -294,7 +294,10 @@ export const supportAnalytics = createServerFn({ method: "POST" })
       );
     const resolutionMinutes = resolved
       .filter((row) => row.resolved_at)
-      .map((row) => (new Date(row.resolved_at!).getTime() - new Date(row.created_at).getTime()) / 60000);
+      .map(
+        (row) =>
+          (new Date(row.resolved_at!).getTime() - new Date(row.created_at).getTime()) / 60000,
+      );
     const slaBreaches = rows.filter(
       (row) =>
         row.sla_due_at &&
@@ -354,7 +357,9 @@ export const supportAnalytics = createServerFn({ method: "POST" })
         csatAverage: average(ratings),
         csatResponses: ratings.length,
       },
-      byDay: [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, value]) => ({ day, ...value })),
+      byDay: [...byDay.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([day, value]) => ({ day, ...value })),
       byCategory: [...byCategory.entries()]
         .sort((a, b) => b[1] - a[1])
         .map(([category, count]) => ({ category, count })),

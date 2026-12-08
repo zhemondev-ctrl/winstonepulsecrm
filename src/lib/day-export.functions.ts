@@ -54,12 +54,13 @@ function hms(total: number) {
 }
 
 export const dayCallExport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
-    if (caller.scope !== "authority" && caller.scope !== "coordinator") {
-      throw new Error("শুধুমাত্র HQ বা কোঅর্ডিনেটর এই এক্সপোর্ট নিতে পারবেন");
+    if (caller.scope !== "authority") {
+      // The old message named a coordinator role that deckAccess() can never grant.
+      throw new Error("শুধুমাত্র HQ (IT Console) এই এক্সপোর্ট নিতে পারবেন");
     }
 
     const [y, m, d] = data.dateKey.split("-").map(Number);
@@ -178,12 +179,12 @@ const RecentInput = z.object({
  * with no stored audio report their real recording state instead of a link.
  */
 export const recentSyncedCalls = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => RecentInput.parse(input))
+  .validator((input: unknown) => RecentInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
-    if (caller.scope !== "authority" && caller.scope !== "coordinator") {
-      throw new Error("শুধুমাত্র HQ বা কোঅর্ডিনেটর এই তালিকা দেখতে পারবেন");
+    if (caller.scope !== "authority") {
+      throw new Error("শুধুমাত্র HQ (IT Console) এই তালিকা দেখতে পারবেন");
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

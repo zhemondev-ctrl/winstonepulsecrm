@@ -3,7 +3,7 @@ import { diagnosticsCsvCell } from "@/lib/load-diagnostics";
 
 describe("diagnostics CSV formula neutralisation", () => {
   it.each([
-    "=HYPERLINK(\"http://x\")",
+    '=HYPERLINK("http://x")',
     "+1+cmd",
     "-2+3",
     "@SUM(A1)",
@@ -18,7 +18,7 @@ describe("diagnostics CSV formula neutralisation", () => {
   });
 
   it("leaves ordinary messages unchanged and quotes embedded quotes", () => {
-    expect(diagnosticsCsvCell("Failed to fetch \"chunk\"")).toBe(`"Failed to fetch ""chunk"""`);
+    expect(diagnosticsCsvCell('Failed to fetch "chunk"')).toBe(`"Failed to fetch ""chunk"""`);
     expect(diagnosticsCsvCell(null)).toBe(`""`);
     expect(diagnosticsCsvCell(42)).toBe(`"42"`);
   });

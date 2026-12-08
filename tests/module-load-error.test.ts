@@ -3,11 +3,25 @@ import { isModuleLoadError } from "../src/lib/module-load-error";
 
 describe("caught route import recovery", () => {
   it("recognizes missing lazy module factories after a preview hot update", () => {
-    expect(isModuleLoadError(new Error("No factory registered for module src/components/crm/PostCallReportGate.tsx"))).toBe(true);
-    expect(isModuleLoadError(new Error("No factory registered for module src/components/crm/AgentBriefingGate.tsx"))).toBe(true);
+    expect(
+      isModuleLoadError(
+        new Error("No factory registered for module src/components/crm/PostCallReportGate.tsx"),
+      ),
+    ).toBe(true);
+    expect(
+      isModuleLoadError(
+        new Error("No factory registered for module src/components/crm/AgentBriefingGate.tsx"),
+      ),
+    ).toBe(true);
   });
   it("recognizes the reported home split-module failure", () => {
-    expect(isModuleLoadError(new TypeError("Failed to fetch dynamically imported module: /src/routes/index.tsx?tsr-split=component"))).toBe(true);
+    expect(
+      isModuleLoadError(
+        new TypeError(
+          "Failed to fetch dynamically imported module: /src/routes/index.tsx?tsr-split=component",
+        ),
+      ),
+    ).toBe(true);
   });
   it("recognizes Safari import failures and chunk failures", () => {
     expect(isModuleLoadError(new TypeError("Importing a module script failed."))).toBe(true);
@@ -19,11 +33,21 @@ describe("caught route import recovery", () => {
     expect(isModuleLoadError(null)).toBe(false);
   });
   it("recognizes Safari's missing lazy-route module namespace", () => {
-    expect(isModuleLoadError(new TypeError("undefined is not an object (evaluating 'e[t??`default`]')"))).toBe(true);
-    expect(isModuleLoadError(new TypeError("undefined is not an object (evaluating 'res[key??`default`]')"))).toBe(true);
+    expect(
+      isModuleLoadError(new TypeError("undefined is not an object (evaluating 'e[t??`default`]')")),
+    ).toBe(true);
+    expect(
+      isModuleLoadError(
+        new TypeError("undefined is not an object (evaluating 'res[key??`default`]')"),
+      ),
+    ).toBe(true);
   });
   it("does not reload for unrelated undefined data", () => {
-    expect(isModuleLoadError(new TypeError("undefined is not an object (evaluating 'lead.name')"))).toBe(false);
-    expect(isModuleLoadError(new TypeError("Cannot read properties of undefined (reading 'default')"))).toBe(false);
+    expect(
+      isModuleLoadError(new TypeError("undefined is not an object (evaluating 'lead.name')")),
+    ).toBe(false);
+    expect(
+      isModuleLoadError(new TypeError("Cannot read properties of undefined (reading 'default')")),
+    ).toBe(false);
   });
 });

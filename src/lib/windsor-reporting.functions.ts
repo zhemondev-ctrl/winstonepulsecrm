@@ -4,7 +4,7 @@ import { WindsorReportRequest, canInspectWindsorConfiguration, disconnectedWinds
 
 /** Manual IT-only preparation check; no DB, provider, storage or sync. */
 export const inspectWindsorReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     adminToken: z.string().max(256).nullable(), report: WindsorReportRequest,
   }).strict().parse(input))
   .handler(async ({ data }) => {

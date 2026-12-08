@@ -4,7 +4,7 @@ import { requestedOperatorEmail, requireProvisioningPin } from "@/lib/it-operato
 
 /** Explicit, PIN-authorized provisioning; no public signup, password or email send. */
 export const provisionRequestedItOperator = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string(), email: z.string().email() }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string(), email: z.string().email() }).parse(input))
   .handler(async ({ data }) => {
     const { adminTokenScope } = await import("@/lib/admin-gate.server");
     requireProvisioningPin(adminTokenScope(data.adminToken));

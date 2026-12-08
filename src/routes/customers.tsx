@@ -54,7 +54,8 @@ function CustomersPage() {
 
   const customers = useQuery({
     queryKey: ["support", "customers", search, adminToken],
-    queryFn: () => listSupportCustomers({ data: { adminToken, search: search.trim() || undefined } }),
+    queryFn: () =>
+      listSupportCustomers({ data: { adminToken, search: search.trim() || undefined } }),
   });
 
   const save = useMutation({

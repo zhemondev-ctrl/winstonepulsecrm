@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, within } from "@testing-library/react";
 import { BuildBadge, BuildBadgeView } from "@/components/crm/BuildBadge";
 
-afterEach(() => { cleanup(); localStorage.clear(); });
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("version indicator while the address is still being checked", () => {
   it("first server-rendered paint announces Checking before any Live/Preview claim", () => {
@@ -31,7 +34,9 @@ describe("version indicator while the address is still being checked", () => {
 
   it("collapsed sidebar still announces Checking with no visible text", () => {
     localStorage.setItem("winstone.lang", "bn");
-    const { getByTestId, queryByTestId } = render(React.createElement(BuildBadgeView, { channel: null, compact: true }));
+    const { getByTestId, queryByTestId } = render(
+      React.createElement(BuildBadgeView, { channel: null, compact: true }),
+    );
     expect(queryByTestId("build-badge-visible")).toBeNull();
     expect(getByTestId("build-badge-sr").textContent).toContain("যাচাই হচ্ছে");
   });

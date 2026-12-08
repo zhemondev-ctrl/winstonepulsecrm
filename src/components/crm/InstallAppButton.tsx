@@ -82,7 +82,7 @@ export function InstallAppButton() {
           <>
             <a
               href={APK_URL}
-              download="winstone-pulse.apk"
+              download="winflux-connect.apk"
               className="flex items-center gap-2 rounded-md border p-3 hover:bg-muted"
             >
               <Smartphone className="size-4 shrink-0 text-primary" />

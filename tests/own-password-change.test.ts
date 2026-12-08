@@ -2,18 +2,26 @@ import { describe, expect, it, vi } from "vitest";
 import { changeOwnPassword } from "@/lib/own-password-change";
 
 function auth(user: { id: string } | null = { id: "own-account" }) {
-  return { getUser: vi.fn().mockResolvedValue({ data: { user }, error: null }), updateUser: vi.fn().mockResolvedValue({ error: null }) };
+  return {
+    getUser: vi.fn().mockResolvedValue({ data: { user }, error: null }),
+    updateUser: vi.fn().mockResolvedValue({ error: null }),
+  };
 }
 describe("own account password change", () => {
   it("changes only the verified session owner, with current password proof", async () => {
     const client = auth();
     await changeOwnPassword(client, "test-old-only", "test-new-only", "test-new-only");
     expect(client.getUser).toHaveBeenCalledOnce();
-    expect(client.updateUser).toHaveBeenCalledExactlyOnceWith({ password: "test-new-only", current_password: "test-old-only" });
+    expect(client.updateUser).toHaveBeenCalledExactlyOnceWith({
+      password: "test-new-only",
+      current_password: "test-old-only",
+    });
   });
   it("refuses an expired session without any password update", async () => {
     const client = auth(null);
-    await expect(changeOwnPassword(client, "test-old-only", "test-new-only", "test-new-only")).rejects.toThrow();
+    await expect(
+      changeOwnPassword(client, "test-old-only", "test-new-only", "test-new-only"),
+    ).rejects.toThrow();
     expect(client.updateUser).not.toHaveBeenCalled();
   });
   it.each([
@@ -30,6 +38,8 @@ describe("own account password change", () => {
   it("does not expose the provider error payload", async () => {
     const client = auth();
     client.updateUser.mockResolvedValue({ error: { message: "private-provider-detail" } });
-    await expect(changeOwnPassword(client, "test-old-only", "test-new-only", "test-new-only")).rejects.not.toThrow("private-provider-detail");
+    await expect(
+      changeOwnPassword(client, "test-old-only", "test-new-only", "test-new-only"),
+    ).rejects.not.toThrow("private-provider-detail");
   });
 });

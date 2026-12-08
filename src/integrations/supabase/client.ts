@@ -7,6 +7,41 @@ function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
 }
 
+/**
+ * Every browser-side query gets a deadline too.
+ *
+ * The server client has had one since the leaderboard hung for 7.3 s; the browser
+ * client never did, so a slow or dead network left the screen blank until the
+ * browser's own TCP limit (minutes), with no error and no retry. An agent on a weak
+ * phone has no way to tell that from a crash.
+ *
+ * 15 s is above a cold 3G REST call and below the point where a person gives up.
+ * `navigator.onLine === false` skips the wait entirely: the request is going to
+ * fail, so failing in milliseconds and letting the offline queue take over is
+ * strictly better than holding a spinner for 15 s.
+ */
+const CLIENT_QUERY_TIMEOUT_MS = 15_000;
+
+/**
+ * A signal that aborts after `ms`, or when `caller` aborts — whichever is first.
+ *
+ * Written by hand rather than with AbortSignal.any/timeout because those landed in
+ * Chrome 103–116, and the agents this runs on are cheap Android phones whose WebView
+ * is often older. An unsupported API here would throw on every single request, which
+ * is a much worse failure than the hang this replaces.
+ */
+function deadlineSignal(ms: number, caller: AbortSignal | null): AbortSignal {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException("Timeout", "TimeoutError")), ms);
+  const clear = () => clearTimeout(timer);
+  controller.signal.addEventListener("abort", clear, { once: true });
+  if (caller) {
+    if (caller.aborted) controller.abort(caller.reason);
+    else caller.addEventListener("abort", () => controller.abort(caller.reason), { once: true });
+  }
+  return controller.signal;
+}
+
 function createSupabaseFetch(supabaseKey: string): typeof fetch {
   return (input, init) => {
     const headers = new Headers(
@@ -26,7 +61,18 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
     }
 
     headers.set("apikey", supabaseKey);
-    return fetch(input, { ...init, headers });
+
+    // Known-offline: do not open a socket that can only time out.
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return Promise.reject(new TypeError("Offline: no network connection"));
+    }
+
+    const callerSignal = init?.signal ?? null;
+    return fetch(input, {
+      ...init,
+      headers,
+      signal: deadlineSignal(CLIENT_QUERY_TIMEOUT_MS, callerSignal),
+    });
   };
 }
 
@@ -56,6 +102,10 @@ function createSupabaseClient() {
       persistSession: true,
       autoRefreshToken: true,
     },
+    // A second deadline at the PostgREST layer, so a request that stalls before the
+    // fetch wrapper sees it still cannot hang. Auth/storage calls are covered by the
+    // fetch deadline above.
+    db: { timeout: CLIENT_QUERY_TIMEOUT_MS },
   });
 }
 

@@ -29,9 +29,21 @@ describe("allBrochures", () => {
   it("keeps the per-project links pointing at the same 15 files", () => {
     const urls = new Set(list.map((b) => b.url));
     for (const name of [
-      "Winstone Dream Park", "Silver Sun", "Kanan Hill", "Winstone Park Southern", "Dokhonaloy",
-      "Winstone Lake View Height", "Metro Plaza", "Winstone Metro View Park", "Winstone 1",
-      "Winstone 2", "Winstone 3", "Winstone 4", "Winstone 5", "Winstone Green View Park", "Winstone Park Stone",
+      "Winstone Dream Park",
+      "Silver Sun",
+      "Kanan Hill",
+      "Winstone Park Southern",
+      "Dokhonaloy",
+      "Winstone Lake View Height",
+      "Metro Plaza",
+      "Winstone Metro View Park",
+      "Winstone 1",
+      "Winstone 2",
+      "Winstone 3",
+      "Winstone 4",
+      "Winstone 5",
+      "Winstone Green View Park",
+      "Winstone Park Stone",
     ]) {
       const b = brochureFor(name);
       expect(b, name).not.toBeNull();

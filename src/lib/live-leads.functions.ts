@@ -19,7 +19,7 @@ const dhakaDay = (iso: string | number) => new Date(new Date(iso).getTime() + DH
  * signed-in team leaders — checked here on the server, not in the page.
  */
 export const liveLeads = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional(), days: z.number().int().min(1).max(31).optional() }).parse(input),
   )
   .handler(async ({ data }): Promise<LiveLeads> => {

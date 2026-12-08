@@ -6,7 +6,7 @@ import { z } from "zod";
  * sales agent, built only from what each phone reported. No writes.
  */
 export const listRecordingReadiness = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken ?? null));

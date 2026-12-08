@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { DocPage } from "@/components/crm/DocPage";
 import { AUDIT_DATE, DOC_VERSION, HANDOVER_PDF_PATH, HANDOVER_SECTIONS } from "@/lib/handover-docs";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 const SHOTS = [
   { src: "/handover/home.png", caption: "Home — daily Top 3 board" },
@@ -10,12 +11,26 @@ const SHOTS = [
 ];
 
 export const Route = createFileRoute("/handover")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Handover"
+      whatBn="হ্যান্ডওভার"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
       { title: "Client Handover & Feature Report — WINSTONE PULSE" },
-      { name: "description", content: "A–Z client handover for WINSTONE PULSE: implemented features, roles, daily checklist, troubleshooting and support." },
+      {
+        name: "description",
+        content:
+          "A–Z client handover for WINSTONE PULSE: implemented features, roles, daily checklist, troubleshooting and support.",
+      },
       { property: "og:title", content: "WINSTONE PULSE — Client Handover & Feature Report" },
-      { property: "og:description", content: "Implemented features, roles and daily operations of WINSTONE PULSE." },
+      {
+        property: "og:description",
+        content: "Implemented features, roles and daily operations of WINSTONE PULSE.",
+      },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

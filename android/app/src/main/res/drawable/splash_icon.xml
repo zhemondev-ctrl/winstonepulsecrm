@@ -12,5 +12,5 @@
         android:width="184dp"
         android:height="184dp"
         android:gravity="center"
-        android:drawable="@drawable/winstone_logo" />
+        android:drawable="@drawable/winflux_logo" />
 </layer-list>

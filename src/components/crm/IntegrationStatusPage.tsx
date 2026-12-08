@@ -24,7 +24,7 @@ export function IntegrationStatusPage() {
   const services = integrationStatus();
   return <div className="mx-auto max-w-5xl space-y-6">
     <header className="space-y-2">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground"><Network className="size-5 text-primary" />Winstone Pulse</div>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground"><Network className="size-5 text-primary" />WinFlux</div>
       <h1 className="text-2xl font-semibold">{t({ bn: "সংযোগের অবস্থা", en: "Integration status" })}</h1>
       <p className="text-sm text-muted-foreground">Messenger · WhatsApp · Windsor.ai · Google Drive · Winstone OS</p>
     </header>

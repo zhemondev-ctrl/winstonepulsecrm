@@ -8,7 +8,7 @@ const WINDOW_MS = 15 * 60 * 1000;
 
 /** Gmail-signed-in user enters the Coordinator PIN; returns a deck-only token. */
 export const unlockCoordinatorDeck = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ pin: z.string().min(1).max(64) }).parse(input))
+  .validator((input: unknown) => z.object({ pin: z.string().min(1).max(64) }).parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(null);
@@ -51,7 +51,7 @@ export const unlockCoordinatorDeck = createServerFn({ method: "POST" })
 
 /** Is this device's deck token still good for the signed-in user? */
 export const coordinatorDeckStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -68,7 +68,7 @@ async function fullDeck(adminToken: string | null | undefined) {
 
 /** Available pool + each active approved agent's allocation today. */
 export const coordinatorAllocation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -149,7 +149,7 @@ async function buildAssignmentPreview(rows: Array<{ agentId: string; count: numb
   return { today, generatedAt: new Date().toISOString(), scanned: candidates.length, truncated: candidates.length >= 20000, proposals };
 }
 export const previewLeadCounts = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => BatchInput.parse(input))
+  .validator((input: unknown) => BatchInput.parse(input))
   .handler(async ({ data }) => {
     await fullDeck(data.adminToken);
     const { assertDistributionDay } = await import("@/lib/business-day"); assertDistributionDay();
@@ -162,7 +162,7 @@ export const previewLeadCounts = createServerFn({ method: "POST" })
  * never touches leads already assigned, and never exceeds the 50/day plan.
  */
 export const assignLeadCounts = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => BatchInput.parse(input))
+  .validator((input: unknown) => BatchInput.parse(input))
   .handler(async ({ data }) => {
     const { caller } = await fullDeck(data.adminToken);
     const { assertDistributionDay } = await import("@/lib/business-day");

@@ -74,17 +74,17 @@ fun SignInScreen(
     ) {
         Spacer(Modifier.height(40.dp))
 
-        // Winstone Pulse logo
+        // WinFlux logo
         Image(
-            painter = painterResource(R.drawable.winstone_logo),
-            contentDescription = "Winstone Pulse logo",
+            painter = painterResource(R.drawable.winflux_logo),
+            contentDescription = "WinFlux logo",
             modifier = Modifier.size(104.dp),
         )
 
         Spacer(Modifier.height(20.dp))
 
         Text(
-            "Winstone Pulse",
+            "WinFlux",
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
             color = WinInk,

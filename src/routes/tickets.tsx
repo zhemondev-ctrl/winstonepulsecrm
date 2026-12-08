@@ -117,22 +117,56 @@ function TicketsPage() {
       </div>
 
       <div className="rounded-xl border border-border bg-card md:hidden">
-        {tickets.isLoading ? <p className="p-6 text-center text-xs text-muted-foreground"><Loader2 className="inline size-3.5 animate-spin" /> Loading…</p> : null}
-        {!tickets.isLoading && rows.length === 0 ? <p className="p-6 text-center text-xs text-muted-foreground">No tickets in this view.</p> : null}
+        {tickets.isLoading ? (
+          <p className="p-6 text-center text-xs text-muted-foreground">
+            <Loader2 className="inline size-3.5 animate-spin" /> Loading…
+          </p>
+        ) : null}
+        {!tickets.isLoading && rows.length === 0 ? (
+          <p className="p-6 text-center text-xs text-muted-foreground">No tickets in this view.</p>
+        ) : null}
         <ul className="divide-y divide-border">
           {rows.map((ticket) => (
             <li key={ticket.id} className="space-y-2 p-3">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                <div className="min-w-0"><p className="truncate font-semibold">{ticket.title}</p><p className="font-mono text-xs text-muted-foreground">{ticket.ref}</p></div>
-                <span className="text-xs font-medium">{PRIORITY_LABEL[ticket.priority as Priority]}</span>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{ticket.title}</p>
+                  <p className="font-mono text-xs text-muted-foreground">{ticket.ref}</p>
+                </div>
+                <span className="text-xs font-medium">
+                  {PRIORITY_LABEL[ticket.priority as Priority]}
+                </span>
               </div>
               <dl className="grid grid-cols-2 gap-2 text-xs">
-                <div><dt className="text-muted-foreground">Customer</dt><dd className="truncate">{ticket.customer?.name ?? ticket.customer?.email ?? "—"}</dd></div>
-                <div><dt className="text-muted-foreground">Status</dt><dd>{TICKET_STATUS_LABEL[ticket.status as TicketStatus]}</dd></div>
-                <div><dt className="text-muted-foreground">Opened by</dt><dd className="capitalize">{ticket.created_by_kind}</dd></div>
-                <div><dt className="text-muted-foreground">Created</dt><dd>{relativeTime(ticket.created_at)}</dd></div>
+                <div>
+                  <dt className="text-muted-foreground">Customer</dt>
+                  <dd className="truncate">
+                    {ticket.customer?.name ?? ticket.customer?.email ?? "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Status</dt>
+                  <dd>{TICKET_STATUS_LABEL[ticket.status as TicketStatus]}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Opened by</dt>
+                  <dd className="capitalize">{ticket.created_by_kind}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Created</dt>
+                  <dd>{relativeTime(ticket.created_at)}</dd>
+                </div>
               </dl>
-              {ticket.conversation_id ? <Button size="sm" variant="outline" className="w-full" onClick={() => setOpenConversation(ticket.conversation_id)}>Open thread</Button> : null}
+              {ticket.conversation_id ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setOpenConversation(ticket.conversation_id)}
+                >
+                  Open thread
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -176,9 +210,7 @@ function TicketsPage() {
                 <td className="px-3 py-2 text-xs">
                   {TICKET_STATUS_LABEL[ticket.status as TicketStatus]}
                 </td>
-                <td className="px-3 py-2 text-xs">
-                  {PRIORITY_LABEL[ticket.priority as Priority]}
-                </td>
+                <td className="px-3 py-2 text-xs">{PRIORITY_LABEL[ticket.priority as Priority]}</td>
                 <td className="px-3 py-2 text-xs capitalize text-muted-foreground">
                   {ticket.created_by_kind}
                 </td>
@@ -187,7 +219,13 @@ function TicketsPage() {
                 </td>
                 <td className="px-3 py-2 text-right">
                   {ticket.conversation_id && (
-                    <Button size="sm" variant="ghost" onClick={() => setOpenConversation(ticket.conversation_id)}>Open thread</Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setOpenConversation(ticket.conversation_id)}
+                    >
+                      Open thread
+                    </Button>
                   )}
                 </td>
               </tr>

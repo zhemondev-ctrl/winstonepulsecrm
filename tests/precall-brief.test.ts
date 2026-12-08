@@ -2,9 +2,22 @@ import { describe, expect, it } from "vitest";
 import { clampBrief, ruleBrief, type BriefFacts } from "@/lib/precall-brief";
 
 const empty: BriefFacts = {
-  name: "রহিম", referenceBy: null, source: null, temperature: null, grade: null, attempts: 0,
-  lastCallAt: null, requirement: null, interest: null, customerResponse: null, lastNextAction: null,
-  lastCategory: null, lastSummary: null, followUpAt: null, followUpOverdue: false, inventoryMatch: null,
+  name: "রহিম",
+  referenceBy: null,
+  source: null,
+  temperature: null,
+  grade: null,
+  attempts: 0,
+  lastCallAt: null,
+  requirement: null,
+  interest: null,
+  customerResponse: null,
+  lastNextAction: null,
+  lastCategory: null,
+  lastSummary: null,
+  followUpAt: null,
+  followUpOverdue: false,
+  inventoryMatch: null,
 };
 
 describe("pre-call quick brief", () => {
@@ -15,8 +28,17 @@ describe("pre-call quick brief", () => {
     expect(b.source).toBe("rules");
   });
   it("uses only supplied facts incl. next move and overdue follow-up", () => {
-    const b = ruleBrief({ ...empty, requirement: "Uttara 3-bed", temperature: "hot", grade: "A", attempts: 2,
-      lastCallAt: "2026-09-20T05:00:00Z", followUpAt: "2026-09-25T05:00:00Z", followUpOverdue: true, lastNextAction: "সাইট ভিজিট নিশ্চিত" });
+    const b = ruleBrief({
+      ...empty,
+      requirement: "Uttara 3-bed",
+      temperature: "hot",
+      grade: "A",
+      attempts: 2,
+      lastCallAt: "2026-09-20T05:00:00Z",
+      followUpAt: "2026-09-25T05:00:00Z",
+      followUpOverdue: true,
+      lastNextAction: "সাইট ভিজিট নিশ্চিত",
+    });
     expect(b.line).toContain("Uttara 3-bed");
     expect(b.line).toContain("HOT/A");
     expect(b.line).toContain("মেয়াদোত্তীর্ণ");

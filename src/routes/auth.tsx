@@ -13,6 +13,8 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { signInWithIdentifier } from "@/lib/accounts.functions";
 import { ensureRegistered, saveSignupDraft } from "@/lib/session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+import { BRAND_NAME } from "@/lib/brand";
 
 const SearchSchema = z.object({
   role: z.literal("agent").catch("agent"),
@@ -20,19 +22,25 @@ const SearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/auth")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Sign in"
+      whatBn="সাইন ইন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   validateSearch: (search) => SearchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "Sign in — Winstone Pulse" },
+      { title: `Sign in — ${BRAND_NAME}` },
       {
         name: "description",
-        content:
-          "Sales agents sign in to their Winstone Pulse desk, or create an account for approval.",
+        content: `Sales agents sign in to their ${BRAND_NAME} desk, or create an account for approval.`,
       },
-      { property: "og:title", content: "Sign in — Winstone Pulse" },
+      { property: "og:title", content: `Sign in — ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "Sales Agent access to the Winstone Pulse tele-sales floor.",
+        content: `Sales Agent access to the ${BRAND_NAME} tele-sales floor.`,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -139,7 +147,9 @@ function AuthPage() {
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary">
               <div className="h-full w-2/3 rounded-full bg-primary" />
             </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">Illustrative sample, not live data</p>
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Illustrative sample, not live data
+            </p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">© 2026 Winstone Properties Ltd.</p>
@@ -154,7 +164,7 @@ function AuthPage() {
               className="size-11 rounded-full object-cover ring-1 ring-border"
             />
             <span>
-              <span className="block text-sm font-bold tracking-tight">Winstone Pulse</span>
+              <span className="block text-sm font-bold tracking-tight">WinFlux</span>
               <span className="block text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                 {ROLE_LABEL[role]}
               </span>
@@ -263,8 +273,6 @@ function AuthPage() {
                 )}
                 {isSignup ? "Create account" : "Sign in"}
               </Button>
-
-              
 
               {errorMessage && (
                 <p role="alert" className="text-center text-sm text-destructive">

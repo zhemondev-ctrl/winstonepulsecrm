@@ -28,20 +28,18 @@ describe("n8n lead payload schema", () => {
     expect(
       n8nLeadPayloadSchema.safeParse({ ...validPayload, consent_purpose: "everything" }).success,
     ).toBe(false);
-    expect(
-      n8nLeadPayloadSchema.safeParse({ ...validPayload, consent_text: "ok" }).success,
-    ).toBe(false);
+    expect(n8nLeadPayloadSchema.safeParse({ ...validPayload, consent_text: "ok" }).success).toBe(
+      false,
+    );
     expect(CONSENT_PURPOSES).toEqual(["marketing", "follow_up", "recording"]);
   });
 
   it("rejects missing phone, unsafe event ids and extra fields", () => {
     expect(n8nLeadPayloadSchema.safeParse({ ...validPayload, phone: "" }).success).toBe(false);
-    expect(
-      n8nLeadPayloadSchema.safeParse({ ...validPayload, event_id: "bad key!" }).success,
-    ).toBe(false);
-    expect(
-      n8nLeadPayloadSchema.safeParse({ ...validPayload, hack: true }).success,
-    ).toBe(false);
+    expect(n8nLeadPayloadSchema.safeParse({ ...validPayload, event_id: "bad key!" }).success).toBe(
+      false,
+    );
+    expect(n8nLeadPayloadSchema.safeParse({ ...validPayload, hack: true }).success).toBe(false);
   });
 });
 

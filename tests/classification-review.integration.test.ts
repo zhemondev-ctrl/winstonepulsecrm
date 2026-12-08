@@ -9,7 +9,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // never the shared live database (same opt-in as tests/staging).
 const backend = process.env["SUPABASE_URL"] ?? "";
 const hasService = Boolean(
-  process.env["STAGING_E2E"] === "1" && backend && !backend.includes("siepfegeubbqwhodyxcg") && process.env["SUPABASE_SERVICE_ROLE_KEY"],
+  process.env["STAGING_E2E"] === "1" &&
+  backend &&
+  !backend.includes("siepfegeubbqwhodyxcg") &&
+  process.env["SUPABASE_SERVICE_ROLE_KEY"],
 );
 
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
@@ -61,7 +64,12 @@ describe.runIf(hasService)("review alerts (live database)", () => {
     } else {
       const { data: lead, error } = await admin
         .from("leads")
-        .insert({ name: `${CLEAN_MARK}-lead`, phone_number: "01799000001", source: "manual", assignment_source: "duplicate_skipped" })
+        .insert({
+          name: `${CLEAN_MARK}-lead`,
+          phone_number: "01799000001",
+          source: "manual",
+          assignment_source: "duplicate_skipped",
+        })
         .select("id")
         .single();
       if (error) throw new Error(error.message);

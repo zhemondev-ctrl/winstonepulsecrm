@@ -34,31 +34,94 @@ function fakeDb(seed: Record<string, Row[]>) {
       eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), b),
       in: (k: string, v: unknown[]) => (filters.push((r) => v.includes(r[k])), b),
       insert: (row: Row) => {
-        if (t === "pitch_events" && rows().some((r) => r["correlation_key"] === row["correlation_key"])) err = { code: "23505", message: "dup" };
-        else { inserted = { id: `pe-${rows().length + 1}`, created_at: new Date().toISOString(), ...row }; rows().push(inserted); }
+        if (
+          t === "pitch_events" &&
+          rows().some((r) => r["correlation_key"] === row["correlation_key"])
+        )
+          err = { code: "23505", message: "dup" };
+        else {
+          inserted = {
+            id: `pe-${rows().length + 1}`,
+            created_at: new Date().toISOString(),
+            ...row,
+          };
+          rows().push(inserted);
+        }
         return b;
       },
-      update: () => { err = { code: "P0001", message: "Lead history is append-only; add a correcting event instead" }; return b; },
-      delete: () => { err = { code: "P0001", message: "Lead history is append-only; add a correcting event instead" }; return b; },
-      maybeSingle: async () => (err ? { data: null, error: err } : { data: inserted ?? rows().find((r) => filters.every((f) => f(r))) ?? null, error: null }),
-      then: (res: (v: unknown) => void) => res(err ? { data: null, error: err } : { data: rows().filter((r) => filters.every((f) => f(r))), error: null }),
+      update: () => {
+        err = {
+          code: "P0001",
+          message: "Lead history is append-only; add a correcting event instead",
+        };
+        return b;
+      },
+      delete: () => {
+        err = {
+          code: "P0001",
+          message: "Lead history is append-only; add a correcting event instead",
+        };
+        return b;
+      },
+      maybeSingle: async () =>
+        err
+          ? { data: null, error: err }
+          : {
+              data: inserted ?? rows().find((r) => filters.every((f) => f(r))) ?? null,
+              error: null,
+            },
+      then: (res: (v: unknown) => void) =>
+        res(
+          err
+            ? { data: null, error: err }
+            : { data: rows().filter((r) => filters.every((f) => f(r))), error: null },
+        ),
     };
     return b;
   };
   return { from, tables } as any;
 }
 
-const A: SiCaller = { scope: "agent", agentId: "agent-a", readOnly: false, actor: "[TEST] Agent A" };
-const B: SiCaller = { scope: "agent", agentId: "agent-b", readOnly: false, actor: "[TEST] Agent B" };
+const A: SiCaller = {
+  scope: "agent",
+  agentId: "agent-a",
+  readOnly: false,
+  actor: "[TEST] Agent A",
+};
+const B: SiCaller = {
+  scope: "agent",
+  agentId: "agent-b",
+  readOnly: false,
+  actor: "[TEST] Agent B",
+};
 const LEAD = "11111111-1111-4111-8111-111111111111";
 const seed = () => ({
-  leads: [{ id: LEAD, name: "[TEST] Lead", phone_number: "01711000000", assigned_to: "agent-a", assigned_agent_id: "agent-a" }],
+  leads: [
+    {
+      id: LEAD,
+      name: "[TEST] Lead",
+      phone_number: "01711000000",
+      assigned_to: "agent-a",
+      assigned_agent_id: "agent-a",
+    },
+  ],
   market_facts: [{ id: "f1" }],
   pitch_events: [] as Row[],
 });
 const input = (over: Partial<Parameters<typeof recordPitchEvent>[1]> = {}) => ({
-  leadId: LEAD, objection: "price_high" as const, action: "saved" as const, clientActionId: "client-action-1",
-  templateId: null, generatedText: "text", finalText: null, project: null, factIds: ["f1", "ghost"], grounded: false, callId: null, followUpId: null, ...over,
+  leadId: LEAD,
+  objection: "price_high" as const,
+  action: "saved" as const,
+  clientActionId: "client-action-1",
+  templateId: null,
+  generatedText: "text",
+  finalText: null,
+  project: null,
+  factIds: ["f1", "ghost"],
+  grounded: false,
+  callId: null,
+  followUpId: null,
+  ...over,
 });
 const okBriefing = async () => {};
 
@@ -76,7 +139,9 @@ describe("canonical lead integration", () => {
 
 describe("append-only history + idempotency", () => {
   it("database blocks update/delete and enforces a unique correlation key", () => {
-    expect(migration).toMatch(/pitch_events_immutable BEFORE UPDATE OR DELETE ON public\.pitch_events/);
+    expect(migration).toMatch(
+      /pitch_events_immutable BEFORE UPDATE OR DELETE ON public\.pitch_events/,
+    );
     expect(migration).toMatch(/knowledge_versions_immutable BEFORE UPDATE OR DELETE/);
     expect(migration).toMatch(/correlation_key text NOT NULL UNIQUE/);
   });
@@ -102,36 +167,74 @@ describe("append-only history + idempotency", () => {
     expect(db.tables.pitch_events.map((r: Row) => r.action)).toEqual(["copied", "saved"]);
   });
   it("correlation key is deterministic", () => {
-    expect(pitchCorrelationKey("a", "l", "saved", "x")).toBe(pitchCorrelationKey("a", "l", "saved", "x"));
-    expect(pitchCorrelationKey("a", "l", "saved", "x")).not.toBe(pitchCorrelationKey("b", "l", "saved", "x"));
+    expect(pitchCorrelationKey("a", "l", "saved", "x")).toBe(
+      pitchCorrelationKey("a", "l", "saved", "x"),
+    );
+    expect(pitchCorrelationKey("a", "l", "saved", "x")).not.toBe(
+      pitchCorrelationKey("b", "l", "saved", "x"),
+    );
   });
 });
 
 describe("scope + permission", () => {
   it("wrong agent is denied writing to another agent's lead", async () => {
     const db = fakeDb(seed());
-    await expect(recordPitchEvent(B, input(), { db, assertBriefing: okBriefing })).rejects.toThrow(/আপনার তালিকায় নেই/);
+    await expect(recordPitchEvent(B, input(), { db, assertBriefing: okBriefing })).rejects.toThrow(
+      /আপনার তালিকায় নেই/,
+    );
     expect(db.tables.pitch_events).toHaveLength(0);
   });
   it("HQ/IT cannot write pitch events on behalf of agents", async () => {
     const db = fakeDb(seed());
-    await expect(recordPitchEvent({ scope: "authority", agentId: null, readOnly: false, actor: "IT" }, input(), { db, assertBriefing: okBriefing })).rejects.toThrow();
+    await expect(
+      recordPitchEvent(
+        { scope: "authority", agentId: null, readOnly: false, actor: "IT" },
+        input(),
+        { db, assertBriefing: okBriefing },
+      ),
+    ).rejects.toThrow();
   });
   it("9:05 briefing gate blocks the write", async () => {
     const db = fakeDb(seed());
-    await expect(recordPitchEvent(A, input(), { db, assertBriefing: async () => { throw new Error("briefing required"); } })).rejects.toThrow(/briefing/);
+    await expect(
+      recordPitchEvent(A, input(), {
+        db,
+        assertBriefing: async () => {
+          throw new Error("briefing required");
+        },
+      }),
+    ).rejects.toThrow(/briefing/);
     expect(db.tables.pitch_events).toHaveLength(0);
   });
   it("agent history/export queries are always pinned to the caller's own agent_id", () => {
     const calls: Array<[string, unknown]> = [];
-    const q: any = { eq: (c: string, v: unknown) => (calls.push([c, v]), q), gte: () => q, lt: () => q, in: () => q };
+    const q: any = {
+      eq: (c: string, v: unknown) => (calls.push([c, v]), q),
+      gte: () => q,
+      lt: () => q,
+      in: () => q,
+    };
     applyPitchFilters(q, A, { agentId: "agent-b" }, null);
     expect(calls).toContainEqual(["agent_id", "agent-a"]);
     expect(calls).not.toContainEqual(["agent_id", "agent-b"]);
     const calls2: Array<[string, unknown]> = [];
-    const q2: any = { eq: (c: string, v: unknown) => (calls2.push([c, v]), q2), gte: () => q2, lt: () => q2, in: () => q2 };
-    applyPitchFilters(q2, { scope: "authority", agentId: null, readOnly: true, actor: "HQ" }, { agentId: "agent-b", objection: "price_high", action: "saved" }, null);
-    expect(calls2).toEqual([["agent_id", "agent-b"], ["objection_code", "price_high"], ["action", "saved"]]);
+    const q2: any = {
+      eq: (c: string, v: unknown) => (calls2.push([c, v]), q2),
+      gte: () => q2,
+      lt: () => q2,
+      in: () => q2,
+    };
+    applyPitchFilters(
+      q2,
+      { scope: "authority", agentId: null, readOnly: true, actor: "HQ" },
+      { agentId: "agent-b", objection: "price_high", action: "saved" },
+      null,
+    );
+    expect(calls2).toEqual([
+      ["agent_id", "agent-b"],
+      ["objection_code", "price_high"],
+      ["action", "saved"],
+    ]);
   });
   it("new tables are server-only (RLS on, no client policies/grants)", () => {
     expect(migration).not.toMatch(/CREATE POLICY/);
@@ -141,7 +244,10 @@ describe("scope + permission", () => {
   it("knowledge writes require HQ/IT writer; HQ view session is read-only", () => {
     const src = read("src/lib/sales-intel.server.ts");
     for (const fn of ["saveFact", "setFactStatus", "saveTemplate", "setTemplateStatus"]) {
-      const body = src.slice(src.indexOf(`export async function ${fn}`), src.indexOf(`export async function ${fn}`) + 400);
+      const body = src.slice(
+        src.indexOf(`export async function ${fn}`),
+        src.indexOf(`export async function ${fn}`) + 400,
+      );
       expect(body).toMatch(/requireAdminWriter\(c\)/);
       expect(body).toMatch(/c\.readOnly/);
     }
@@ -151,13 +257,27 @@ describe("scope + permission", () => {
 describe("market facts verification / expiry", () => {
   const now = Date.parse("2026-10-05T06:00:00Z");
   it("only published, unexpired facts are authoritative", () => {
-    expect(factEligibility({ status: "published", expiry_date: null, review_date: null }, now)).toBe("authoritative");
-    expect(factEligibility({ status: "verified", expiry_date: null, review_date: null }, now)).toBe("unverified");
-    expect(factEligibility({ status: "draft", expiry_date: null, review_date: null }, now)).toBe("unverified");
-    expect(factEligibility({ status: "published", expiry_date: "2026-10-04", review_date: null }, now)).toBe("expired");
-    expect(factEligibility({ status: "expired", expiry_date: null, review_date: null }, now)).toBe("expired");
-    expect(factEligibility({ status: "published", expiry_date: null, review_date: "2026-10-01" }, now)).toBe("review_due");
-    expect(isAuthoritative({ status: "published", expiry_date: "2026-10-05", review_date: null }, now)).toBe(true);
+    expect(
+      factEligibility({ status: "published", expiry_date: null, review_date: null }, now),
+    ).toBe("authoritative");
+    expect(factEligibility({ status: "verified", expiry_date: null, review_date: null }, now)).toBe(
+      "unverified",
+    );
+    expect(factEligibility({ status: "draft", expiry_date: null, review_date: null }, now)).toBe(
+      "unverified",
+    );
+    expect(
+      factEligibility({ status: "published", expiry_date: "2026-10-04", review_date: null }, now),
+    ).toBe("expired");
+    expect(factEligibility({ status: "expired", expiry_date: null, review_date: null }, now)).toBe(
+      "expired",
+    );
+    expect(
+      factEligibility({ status: "published", expiry_date: null, review_date: "2026-10-01" }, now),
+    ).toBe("review_due");
+    expect(
+      isAuthoritative({ status: "published", expiry_date: "2026-10-05", review_date: null }, now),
+    ).toBe(true);
   });
   it("status workflow: draft → verified → published → expired; no skipping verification", () => {
     expect(canTransition("draft", "published")).toBe(false);
@@ -176,8 +296,13 @@ describe("market facts verification / expiry", () => {
 describe("AI grounding contract", () => {
   const facts = [{ id: "f1", metric: "Home loan rate", value: "9.5", unit: "%" }];
   it("accepts numbers that come from cited facts or context", () => {
-    expect(validateGrounding({ text: "বর্তমান হার 9.5%", fact_ids: ["f1"] }, facts, "Prior calls: 2").ok).toBe(true);
-    expect(validateGrounding({ text: "আপনি ২ বার কথা বলেছেন", fact_ids: [] }, facts, "Prior calls: 2").ok).toBe(true);
+    expect(
+      validateGrounding({ text: "বর্তমান হার 9.5%", fact_ids: ["f1"] }, facts, "Prior calls: 2").ok,
+    ).toBe(true);
+    expect(
+      validateGrounding({ text: "আপনি ২ বার কথা বলেছেন", fact_ids: [] }, facts, "Prior calls: 2")
+        .ok,
+    ).toBe(true);
   });
   it("rejects invented numbers, uncited facts and unknown fact ids", () => {
     expect(validateGrounding({ text: "হার মাত্র 7%", fact_ids: ["f1"] }, facts, "").ok).toBe(false);
@@ -186,7 +311,9 @@ describe("AI grounding contract", () => {
     expect(validateGrounding({ text: " ", fact_ids: [] }, facts, "").ok).toBe(false);
   });
   it("the server only passes authoritative facts to the AI", () => {
-    expect(read("src/lib/sales-intel.server.ts")).toMatch(/listFacts\(db, \{ onlyAuthoritative: true/);
+    expect(read("src/lib/sales-intel.server.ts")).toMatch(
+      /listFacts\(db, \{ onlyAuthoritative: true/,
+    );
   });
 });
 
@@ -198,7 +325,9 @@ describe("WhatsApp classification", () => {
     expect(r.label).toMatch(/opened \/ message prepared/);
   });
   it("builds a prefilled link for BD numbers only", () => {
-    expect(whatsappUrl("01711-000000", "হ্যালো")).toBe(`https://wa.me/8801711000000?text=${encodeURIComponent("হ্যালো")}`);
+    expect(whatsappUrl("01711-000000", "হ্যালো")).toBe(
+      `https://wa.me/8801711000000?text=${encodeURIComponent("হ্যালো")}`,
+    );
     expect(whatsappUrl("+8801911000000", "x")).toMatch(/^https:\/\/wa\.me\/8801911000000/);
     expect(whatsappUrl("12345", "x")).toBeNull();
   });
@@ -206,8 +335,24 @@ describe("WhatsApp classification", () => {
 
 describe("deterministic attribution", () => {
   const pitches = [
-    { id: "p1", lead_id: "L1", agent_id: "a", created_at: "2026-10-01T04:00:00Z", objection_code: "price_high", template_id: "t1", project: "X" },
-    { id: "p2", lead_id: "L2", agent_id: "b", created_at: "2026-10-01T04:00:00Z", objection_code: "payment", template_id: null, project: null },
+    {
+      id: "p1",
+      lead_id: "L1",
+      agent_id: "a",
+      created_at: "2026-10-01T04:00:00Z",
+      objection_code: "price_high",
+      template_id: "t1",
+      project: "X",
+    },
+    {
+      id: "p2",
+      lead_id: "L2",
+      agent_id: "b",
+      created_at: "2026-10-01T04:00:00Z",
+      objection_code: "payment",
+      template_id: null,
+      project: null,
+    },
   ];
   const outcomes = [
     { id: "o0", lead_id: "L1", at: "2026-09-30T04:00:00Z", kind: "call" as const },
@@ -228,32 +373,63 @@ describe("deterministic attribution", () => {
   it("summary counts are exact event tallies", () => {
     const s = summarizeEffectiveness(pitches, attributeOutcomes(pitches, outcomes, 14));
     expect(s).toMatchObject({ total: 2, toFollowUp: 1, toSiteVisit: 1, toBooking: 0, toCall: 0 });
-    expect(s.byObjection).toEqual([{ key: "payment", count: 1 }, { key: "price_high", count: 1 }]);
+    expect(s.byObjection).toEqual([
+      { key: "payment", count: 1 },
+      { key: "price_high", count: 1 },
+    ]);
   });
 });
 
 describe("filters, pagination and export", () => {
   it("history uses keyset cursor pagination and export reads every page", () => {
     const src = read("src/lib/sales-intel.server.ts");
-    expect(src).toMatch(/created_at\.lt\.\$\{cursor\.at\},and\(created_at\.eq\.\$\{cursor\.at\},id\.lt\.\$\{cursor\.id\}\)/);
-    expect(src.slice(src.indexOf("export async function exportPitchEvents"))).toMatch(/await all<PitchRow>/);
+    expect(src).toMatch(
+      /created_at\.lt\.\$\{cursor\.at\},and\(created_at\.eq\.\$\{cursor\.at\},id\.lt\.\$\{cursor\.id\}\)/,
+    );
+    expect(src.slice(src.indexOf("export async function exportPitchEvents"))).toMatch(
+      /await all<PitchRow>/,
+    );
   });
   it("CSV carries filters, time, scope, version and leaves missing fields blank", () => {
     const csv = pitchHistoryCsv(
-      { filters: { objection: "price_high", agentId: null }, scope: "Own assigned leads only", generatedAt: new Date("2026-10-01T00:00:00Z"), total: 1 },
-      [{ id: "p1", created_at: "2026-10-01T00:00:00Z", lead_id: "L1", lead_name: null, agent: "[TEST] A", objection_code: "price_high", template_id: null, action: "whatsapp_opened", project: null, final_text: null, generated_text: "hi", fact_ids: [] }],
+      {
+        filters: { objection: "price_high", agentId: null },
+        scope: "Own assigned leads only",
+        generatedAt: new Date("2026-10-01T00:00:00Z"),
+        total: 1,
+      },
+      [
+        {
+          id: "p1",
+          created_at: "2026-10-01T00:00:00Z",
+          lead_id: "L1",
+          lead_name: null,
+          agent: "[TEST] A",
+          objection_code: "price_high",
+          template_id: null,
+          action: "whatsapp_opened",
+          project: null,
+          final_text: null,
+          generated_text: "hi",
+          fact_ids: [],
+        },
+      ],
     );
     expect(csv).toMatch(/SI-1\.0\.0/);
     expect(csv).toMatch(/Generated \(Asia\/Dhaka\),2026-10-01 06:00/);
     expect(csv).toMatch(/Data scope,Own assigned leads only/);
     expect(csv).toMatch(/Filters,objection=price_high/);
-    expect(csv).toMatch(/p1,2026-10-01T00:00:00Z,2026-10-01 06:00,L1,,\[TEST\] A,Price is high,,WhatsApp opened \/ message prepared,,hi,/);
+    expect(csv).toMatch(
+      /p1,2026-10-01T00:00:00Z,2026-10-01 06:00,L1,,\[TEST\] A,Price is high,,WhatsApp opened \/ message prepared,,hi,/,
+    );
   });
 });
 
 describe("existing call/follow-up regression", () => {
   it("call report + follow-up history paths are unchanged by this module", () => {
     expect(migration).not.toMatch(/call_reports|follow_up_events|lead_events/);
-    expect(read("src/lib/sales-intel.server.ts")).not.toMatch(/from\("(call_reports|follow_up_events|leads)"\)\.(insert|update|delete|upsert)/);
+    expect(read("src/lib/sales-intel.server.ts")).not.toMatch(
+      /from\("(call_reports|follow_up_events|leads)"\)\.(insert|update|delete|upsert)/,
+    );
   });
 });

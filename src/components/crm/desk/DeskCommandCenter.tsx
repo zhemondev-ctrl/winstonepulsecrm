@@ -51,10 +51,22 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getDeskReports, getDeskWork } from "@/lib/desk-work.functions";
 import { attemptCount, compareQueue, lastWasNotReceived, summarizeReports } from "@/lib/desk-queue";
+import { useCallModeAdvance } from "./useCallModeAdvance";
 import { getDailyAllocation } from "@/lib/daily-allocation.functions";
-import { phoneLogMissing, summarizeEvidence, talkLabel, type EvidenceSummary } from "@/lib/call-evidence";
+import {
+  phoneLogMissing,
+  summarizeEvidence,
+  talkLabel,
+  type EvidenceSummary,
+} from "@/lib/call-evidence";
 import { inDhakaRange, uniqueById } from "@/lib/kpi-contract";
-import { deskFollowUpCounts, deskLeadCounts, deskReportCounts, isActiveAssigned, isHotActive } from "@/lib/desk-counts";
+import {
+  deskFollowUpCounts,
+  deskLeadCounts,
+  deskReportCounts,
+  isActiveAssigned,
+  isHotActive,
+} from "@/lib/desk-counts";
 import { cn } from "@/lib/utils";
 import { isParked } from "@/lib/no-answer-cadence";
 
@@ -166,7 +178,6 @@ function useCompactDesk() {
   return compact;
 }
 
-
 /**
  * Sales command centre for the agent's own desk: KPI strip, quick actions, the
  * agent's lead queue and a Lead 360 side panel. Every number here comes from the
@@ -184,18 +195,37 @@ export function DeskCommandCenter({
   const readDeskWork = useServerFn(getDeskWork);
   const readAllocation = useServerFn(getDailyAllocation);
   // Identity comes from the same server session check that scopes reports/follow-ups, not the browser account.
-  const deskWork = useQuery({ queryKey: ["desk-work", account?.profile?.id ?? "session"], queryFn: () => readDeskWork(), refetchInterval: 60_000 });
+  const deskWork = useQuery({
+    queryKey: ["desk-work", account?.profile?.id ?? "session"],
+    queryFn: () => readDeskWork(),
+    refetchInterval: 60_000,
+  });
   const me = deskWork.data?.agentId ?? "";
-  const allocation = useQuery({ queryKey: ["daily-new-allocation", "self", null, me], queryFn: () => readAllocation({ data: { surface: "self", adminToken: null } }), enabled: Boolean(me) });
+  const allocation = useQuery({
+    queryKey: ["daily-new-allocation", "self", null, me],
+    queryFn: () => readAllocation({ data: { surface: "self", adminToken: null } }),
+    enabled: Boolean(me),
+  });
   // Own submitted reports (server-scoped) drive "report saved", not-received tags and attempt numbers.
   const readReports = useServerFn(getDeskReports);
-  const deskReports = useQuery({ queryKey: ["desk-reports-all"], queryFn: () => readReports(), enabled: Boolean(me), staleTime: 60_000, refetchInterval: 120_000 });
-  const reportSummaries = useMemo(() => summarizeReports(deskReports.data?.reports ?? []), [deskReports.data]);
+  const deskReports = useQuery({
+    queryKey: ["desk-reports-all"],
+    queryFn: () => readReports(),
+    enabled: Boolean(me),
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+  });
+  const reportSummaries = useMemo(
+    () => summarizeReports(deskReports.data?.reports ?? []),
+    [deskReports.data],
+  );
   const attemptsOf = (lead: Lead) => attemptCount(lead, reportSummaries.get(lead.id));
   const ledgerToday = allocation.data?.agents.find((a) => a.id === me)?.received;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // ?lead=<id> (from Pipeline / Tasks / search) selects that lead if it is in the caller's own snapshot.
-  const leadParam = useRouterState({ select: (st) => (st.location.search as Record<string, unknown>)["lead"] });
+  const leadParam = useRouterState({
+    select: (st) => (st.location.search as Record<string, unknown>)["lead"],
+  });
   useEffect(() => {
     if (typeof leadParam === "string") setSelectedId(leadParam);
   }, [leadParam]);
@@ -226,7 +256,9 @@ export function DeskCommandCenter({
     const fu = deskFollowUpCounts(deskWork.data?.followUps ?? [], new Date(now));
     const rc = deskReportCounts(deskWork.data?.reports ?? [], today);
     const evidence = summarizeEvidence(
-      uniqueById(deskWork.data?.reports ?? []).filter((r) => inDhakaRange(r.submitted_at, { from: today, to: today })),
+      uniqueById(deskWork.data?.reports ?? []).filter((r) =>
+        inDhakaRange(r.submitted_at, { from: today, to: today }),
+      ),
     );
     return {
       total: lc.active,
@@ -248,7 +280,9 @@ export function DeskCommandCenter({
       dueToday: fu.dueToday,
       hot: lc.hot,
       newToday: onToday(leads).length,
-      uncalled: leads.filter((l) => isActiveAssigned(l, me) && l.call_attempts === 0 && !l.last_call_at).length,
+      uncalled: leads.filter(
+        (l) => isActiveAssigned(l, me) && l.call_attempts === 0 && !l.last_call_at,
+      ).length,
     };
   }, [calls, leads, messages, me, deskWork.data]);
 
@@ -274,7 +308,9 @@ export function DeskCommandCenter({
       )
       .sort((a, b) => {
         if (sort === "recent") {
-          return Date.parse(b.last_call_at ?? b.created_at) - Date.parse(a.last_call_at ?? a.created_at);
+          return (
+            Date.parse(b.last_call_at ?? b.created_at) - Date.parse(a.last_call_at ?? a.created_at)
+          );
         }
         if (sort === "name") return a.name.localeCompare(b.name, "bn");
         if (sort === "serial") {
@@ -310,9 +346,9 @@ export function DeskCommandCenter({
         at: c.created_at,
         title:
           c.duration_seconds > CONNECTED_THRESHOLD_SECONDS
-            ? (lang === "en"
-                ? `Call connected · ${formatTalkTime(c.duration_seconds)}`
-                : `কল হয়েছে · ${formatTalkTime(c.duration_seconds)}`)
+            ? lang === "en"
+              ? `Call connected · ${formatTalkTime(c.duration_seconds)}`
+              : `কল হয়েছে · ${formatTalkTime(c.duration_seconds)}`
             : t({ bn: "কল ধরা হয়নি", en: "Call not answered" }),
         icon: <PhoneCall className="size-3.5" />,
       })),
@@ -385,40 +421,17 @@ export function DeskCommandCenter({
     setSelectedId(leadId);
     if (compactDesk) setMobile360Open(true);
   };
-  // Call mode: after a report is saved, open the next open lead in the queue.
-  const rowsRef = useRef(rows);
-  rowsRef.current = rows;
-  useEffect(() => {
-    if (!callMode) return;
-    const onSubmitted = (e: Event) => {
-      const leadId = (e as CustomEvent<{ leadId: string | null }>).detail?.leadId;
-      setDoneIds((prev) => (leadId ? [...prev, leadId] : prev));
-      const next = pickNextEligible(rowsRef.current, [...doneIds, leadId].filter(Boolean) as string[]);
-      if (next) {
-        setSelectedId(next.id);
-        toast.success(t({ bn: `পরের লিড: ${next.name}`, en: `Next lead: ${next.name}` }));
-      } else toast.success(t({ bn: "এই তালিকার সব লিড শেষ!", en: "All leads in this list are done!" }));
-    };
-    window.addEventListener("winstone:report-submitted", onSubmitted);
-    return () => window.removeEventListener("winstone:report-submitted", onSubmitted);
-  }, [callMode, doneIds, t]);
-  // Alt+Shift+N: same selection rule as auto-advance. Blocked while any dialog
-  // (incl. the mandatory call report) is open, so it can never skip a pending report.
-  const selectedIdRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!callMode) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (matchCallShortcut(e) !== "next") return;
-      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
-      e.preventDefault();
-      const next = pickNextEligible(rowsRef.current, doneIds, selectedIdRef.current);
-      if (next) setSelectedId(next.id);
-      else toast.message(t({ bn: "এই তালিকায় আর কোনো যোগ্য লিড নেই", en: "No more eligible leads" }));
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [callMode, doneIds, t]);
-  selectedIdRef.current = selected?.id ?? null;
+  // Call mode behaviour lives in its own hook: auto-advance after a report and the
+  // Alt+Shift+N shortcut share one selection rule, and that rule is easier to keep
+  // honest in one place than in the middle of a 1400-line component.
+  useCallModeAdvance({
+    rows,
+    selectedId: selectedId,
+    doneIds,
+    setDoneIds,
+    setSelectedId,
+    callMode,
+  });
   const stepLead = (dir: 1 | -1) => {
     const i = rows.findIndex((l) => l.id === selected?.id);
     const next = rows[Math.min(Math.max(i + dir, 0), rows.length - 1)];
@@ -468,7 +481,10 @@ export function DeskCommandCenter({
           {stats.overdue > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-[11px] font-semibold text-destructive">
               <AlarmClock className="size-3" />{" "}
-              {t({ bn: `${bn(stats.overdue, lang)}টি সময় পেরিয়েছে`, en: `${bn(stats.overdue, lang)} overdue` })}
+              {t({
+                bn: `${bn(stats.overdue, lang)}টি সময় পেরিয়েছে`,
+                en: `${bn(stats.overdue, lang)} overdue`,
+              })}
             </span>
           )}
           {actions}
@@ -488,14 +504,19 @@ export function DeskCommandCenter({
                 <PhoneCall className="size-6" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p id="nba-heading" className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                <p
+                  id="nba-heading"
+                  className="text-xs font-bold uppercase tracking-[0.18em] text-primary"
+                >
                   {t({ bn: "পরবর্তী সেরা কল", en: "Next best call" })}
                 </p>
                 <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight sm:text-2xl">
                   {priority[0].lead.name}
                 </p>
                 <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
-                  <span className="tabular-nums text-sm text-muted-foreground">{priority[0].lead.phone_number}</span>
+                  <span className="tabular-nums text-sm text-muted-foreground">
+                    {priority[0].lead.phone_number}
+                  </span>
                   <span
                     className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                       priority[0].overdue
@@ -505,7 +526,11 @@ export function DeskCommandCenter({
                           : "border-border bg-muted text-muted-foreground"
                     }`}
                   >
-                    {priority[0].overdue ? <AlarmClock className="size-3" aria-hidden /> : <Flame className="size-3" aria-hidden />}
+                    {priority[0].overdue ? (
+                      <AlarmClock className="size-3" aria-hidden />
+                    ) : (
+                      <Flame className="size-3" aria-hidden />
+                    )}
                     {priority[0].overdue
                       ? t({ bn: "ফলো-আপের সময় পেরিয়েছে", en: "Follow-up overdue" })
                       : priority[0].lead.temperature === "hot"
@@ -521,9 +546,16 @@ export function DeskCommandCenter({
                 phone={priority[0].lead.phone_number}
                 label={t({ bn: "এখনই কল করুন", en: "Call now" })}
                 className="h-12 px-6 text-base font-bold shadow-md"
-                ariaLabel={t({ bn: `${priority[0].lead.name}-কে কল করুন`, en: `Call ${priority[0].lead.name}` })}
+                ariaLabel={t({
+                  bn: `${priority[0].lead.name}-কে কল করুন`,
+                  en: `Call ${priority[0].lead.name}`,
+                })}
               />
-              <Button variant="outline" className="h-12" onClick={() => selectLead(priority[0]!.lead.id)}>
+              <Button
+                variant="outline"
+                className="h-12"
+                onClick={() => selectLead(priority[0]!.lead.id)}
+              >
                 {t({ bn: "লিড ৩৬০", en: "Lead 360" })}
               </Button>
             </div>
@@ -539,23 +571,39 @@ export function DeskCommandCenter({
         <div className="grid grid-cols-2 gap-3">
           <StatCard
             icon={<Users />}
-            label={t({ bn: "আমার বরাদ্দ করা লিড · শুধু নিজের বরাদ্দ", en: "Assigned · my own leads only" })}
+            label={t({
+              bn: "আমার বরাদ্দ করা লিড · শুধু নিজের বরাদ্দ",
+              en: "Assigned · my own leads only",
+            })}
             value={bn(stats.total, lang)}
-            sub={t({ bn: `সক্রিয় · ${bn(stats.hot, lang)}টি হট · মোট মালিকানা ${bn(stats.allTime, lang)}`, en: `Active · ${bn(stats.hot, lang)} hot · ${bn(stats.allTime, lang)} owned all-time` })}
+            sub={t({
+              bn: `সক্রিয় · ${bn(stats.hot, lang)}টি হট · মোট মালিকানা ${bn(stats.allTime, lang)}`,
+              en: `Active · ${bn(stats.hot, lang)} hot · ${bn(stats.allTime, lang)} owned all-time`,
+            })}
             loading={isPending}
           />
           <StatCard
             icon={<CheckCircle2 />}
-            label={t({ bn: "আজকের সম্পন্ন কাজ · আজকের কাজের বিপরীতে", en: "Completed · against today's work" })}
+            label={t({
+              bn: "আজকের সম্পন্ন কাজ · আজকের কাজের বিপরীতে",
+              en: "Completed · against today's work",
+            })}
             value={`${bn(stats.done, lang)} / ${bn(stats.todayAssigned, lang)}`}
-            sub={t({ bn: `${bn(stats.donePct, lang)}% · আজকের (ঢাকা) কাজের তারিখ${ledgerToday !== undefined && ledgerToday !== stats.todayAssigned ? ` · বণ্টন রেকর্ডে আজ ${bn(ledgerToday, lang)}টি — মিল যাচাই দরকার` : ""}`, en: `${bn(stats.donePct, lang)}% · today's (Dhaka) work date${ledgerToday !== undefined && ledgerToday !== stats.todayAssigned ? ` · assignment record shows ${bn(ledgerToday, lang)} today — needs reconciliation` : ""}` })}
+            sub={t({
+              bn: `${bn(stats.donePct, lang)}% · আজকের (ঢাকা) কাজের তারিখ${ledgerToday !== undefined && ledgerToday !== stats.todayAssigned ? ` · বণ্টন রেকর্ডে আজ ${bn(ledgerToday, lang)}টি — মিল যাচাই দরকার` : ""}`,
+              en: `${bn(stats.donePct, lang)}% · today's (Dhaka) work date${ledgerToday !== undefined && ledgerToday !== stats.todayAssigned ? ` · assignment record shows ${bn(ledgerToday, lang)} today — needs reconciliation` : ""}`,
+            })}
             tone="live"
             loading={isPending}
           />
           <StatCard
             icon={<PhoneOutgoing />}
             label={t({ bn: "জমা দেওয়া কল রিপোর্ট", en: "Submitted call reports" })}
-            value={deskWork.isError ? t({ bn: "পাওয়া যায়নি", en: "Unavailable" }) : bn(stats.reports, lang)}
+            value={
+              deskWork.isError
+                ? t({ bn: "পাওয়া যায়নি", en: "Unavailable" })
+                : bn(stats.reports, lang)
+            }
             sub={t({
               bn: `আজ (ঢাকা) · কথা হয়েছে ${bn(stats.reportedConnected, lang)} — ফোনে প্রমাণিত ${bn(stats.evidence.phoneVerified, lang)}, শুধু রিপোর্টে ${bn(stats.evidence.reportedOnly, lang)}${stats.evidence.mismatch ? ` · মেলেনি ${bn(stats.evidence.mismatch, lang)}` : ""}`,
               en: `Today (Dhaka) · ${bn(stats.reportedConnected, lang)} connected — ${bn(stats.evidence.phoneVerified, lang)} phone-verified, ${bn(stats.evidence.reportedOnly, lang)} report-only${stats.evidence.mismatch ? ` · ${bn(stats.evidence.mismatch, lang)} mismatch` : ""}`,
@@ -564,8 +612,15 @@ export function DeskCommandCenter({
           />
           <StatCard
             icon={<CalendarClock />}
-            label={t({ bn: "বাকি ও মেয়াদোত্তীর্ণ কাজ · শুধু নির্ধারিত কাজ", en: "Pending · scheduled work only" })}
-            value={deskWork.isError ? t({ bn: "পাওয়া যায়নি", en: "Unavailable" }) : bn(stats.pending + stats.followUp, lang)}
+            label={t({
+              bn: "বাকি ও মেয়াদোত্তীর্ণ কাজ · শুধু নির্ধারিত কাজ",
+              en: "Pending · scheduled work only",
+            })}
+            value={
+              deskWork.isError
+                ? t({ bn: "পাওয়া যায়নি", en: "Unavailable" })
+                : bn(stats.pending + stats.followUp, lang)
+            }
             sub={t({
               bn: `${bn(stats.pending, lang)}টি লিড বাকি · ${bn(stats.followUp, lang)}টি ফলো-আপ · সময় পেরিয়েছে ${bn(stats.overdue, lang)}টি`,
               en: `${bn(stats.pending, lang)} leads pending · ${bn(stats.followUp, lang)} follow-ups · ${bn(stats.overdue, lang)} overdue`,
@@ -596,8 +651,12 @@ export function DeskCommandCenter({
                     className="flex min-h-10 w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] transition-colors hover:bg-muted"
                   >
                     <CalendarClock className="size-3.5 shrink-0 text-chart-4" aria-hidden />
-                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">{lead.name}</span>
-                    <span className="shrink-0 tabular-nums text-muted-foreground">{shortDate(at)}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+                      {lead.name}
+                    </span>
+                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                      {shortDate(at)}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -606,7 +665,10 @@ export function DeskCommandCenter({
             <EmptyState
               compact
               icon={<CalendarClock />}
-              title={t({ bn: "আগামী ৭ দিনে কিছু বাকি নেই।", en: "Nothing due in the next 7 days." })}
+              title={t({
+                bn: "আগামী ৭ দিনে কিছু বাকি নেই।",
+                en: "Nothing due in the next 7 days.",
+              })}
             />
           )}
         </div>
@@ -641,170 +703,236 @@ export function DeskCommandCenter({
       <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-3">
           {/* Lead queue */}
-          <div className="card-elevated p-3 sm:p-4" role="region" aria-labelledby="lead-queue-heading">
+          <div
+            className="card-elevated p-3 sm:p-4"
+            role="region"
+            aria-labelledby="lead-queue-heading"
+          >
             {/* Pinned controls: stay visible while the page scrolls — no nested scroll box. */}
             <div className="sticky top-14 z-20 -mx-3 -mt-3 rounded-t-xl border-b border-border/60 bg-card/95 px-3 pb-2 pt-3 backdrop-blur sm:-mx-4 sm:-mt-4 sm:px-4 sm:pt-4">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[11px] text-muted-foreground">
-                {callMode
-                  ? t({
-                      bn: "কল মোড চালু — রিপোর্টের পর পরের লিড নিজেই খুলবে",
-                      en: "Call mode on — the next lead opens automatically after each report",
-                    })
-                  : t({
-                      bn: "কল মোডে বর্তমান লিড ও কলের বোতাম সবসময় উপরে থাকে",
-                      en: "Call mode keeps the current lead and call button pinned at the top",
-                    })}
-              </span>
-              <Button type="button" size="sm" variant={callMode ? "default" : "outline"} className="h-8 shrink-0 gap-1.5" onClick={() => setCallMode((v) => !v)} aria-pressed={callMode}>
-                <PhoneCall className="size-3.5" /> {callMode ? t({ bn: "কল মোড বন্ধ", en: "Turn off call mode" }) : t({ bn: "কল মোড চালু", en: "Turn on call mode" })}
-              </Button>
-            </div>
-            {callMode && (
-              <p className="mb-2 text-[11px] text-muted-foreground" aria-live="polite">
-                <span className="sr-only">Keyboard shortcuts: </span>
-                <kbd className="rounded border border-border bg-muted px-1 font-mono">Ctrl/⌘ + Enter</kbd>{" "}
-                {t(SHORTCUT_LABELS.save).split("—")[1]} ·{" "}
-                <kbd className="rounded border border-border bg-muted px-1 font-mono">Alt + Shift + N</kbd>{" "}
-                {t(SHORTCUT_LABELS.next).split("—")[1]}
-              </p>
-            )}
-            {callMode && selected && (
-              <div className="mb-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
-                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-                      {t({ bn: "এখনকার লিড", en: "Current lead" })}
-                    </p>
-                    <p className="truncate text-base font-bold">{selected.name}</p>
-                    <p className="truncate text-xs tabular-nums text-muted-foreground">
-                      {selected.phone_number}
-                      {selected.temperature ? ` · ${tempLabel(selected.temperature, lang)}` : ""}
-                      {` · ${attemptsOf(selected) ? t({ bn: `${bn(attemptsOf(selected), lang)} বার চেষ্টা`, en: `Attempt ${bn(attemptsOf(selected), lang)}` }) : t({ bn: "এখনো কল হয়নি", en: "Not called yet" })}`}
-                      {selected.last_call_at
-                        ? ` · ${t({ bn: `শেষ কল ${relativeTime(selected.last_call_at)}`, en: `Last call ${relativeTime(selected.last_call_at)}` })}`
-                        : ""}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    <Button type="button" size="icon" variant="outline" className="size-9" onClick={() => stepLead(-1)} aria-label={t({ bn: "আগের লিড", en: "Previous lead" })}>‹</Button>
-                    <Button type="button" size="icon" variant="outline" className="size-9" onClick={() => stepLead(1)} aria-label={t({ bn: "পরের লিড", en: "Next lead" })}>›</Button>
-                  </div>
-                </div>
-                <LeadCallControls leadId={selected.id} phone={selected.phone_number} name={selected.name}
-                  onDetails={() => setDossierId(selected.id)} />
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-[11px] text-muted-foreground">
+                  {callMode
+                    ? t({
+                        bn: "কল মোড চালু — রিপোর্টের পর পরের লিড নিজেই খুলবে",
+                        en: "Call mode on — the next lead opens automatically after each report",
+                      })
+                    : t({
+                        bn: "কল মোডে বর্তমান লিড ও কলের বোতাম সবসময় উপরে থাকে",
+                        en: "Call mode keeps the current lead and call button pinned at the top",
+                      })}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={callMode ? "default" : "outline"}
+                  className="h-8 shrink-0 gap-1.5"
+                  onClick={() => setCallMode((v) => !v)}
+                  aria-pressed={callMode}
+                >
+                  <PhoneCall className="size-3.5" />{" "}
+                  {callMode
+                    ? t({ bn: "কল মোড বন্ধ", en: "Turn off call mode" })
+                    : t({ bn: "কল মোড চালু", en: "Turn on call mode" })}
+                </Button>
               </div>
-            )}
-            <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-              <div className="min-w-0">
-                <h3 id="lead-queue-heading" className="truncate text-sm font-semibold">
-                  {t({ bn: "আমার লিড কিউ", en: "My Lead Queue" })}
-                </h3>
-                <p id="lead-queue-help" className="text-[11px] text-muted-foreground">
-                  {t({ bn: `${bn(rows.length, lang)}টি দেখা যাচ্ছে`, en: `Showing ${rows.length} leads` })}
+              {callMode && (
+                <p className="mb-2 text-[11px] text-muted-foreground" aria-live="polite">
+                  <span className="sr-only">Keyboard shortcuts: </span>
+                  <kbd className="rounded border border-border bg-muted px-1 font-mono">
+                    Ctrl/⌘ + Enter
+                  </kbd>{" "}
+                  {t(SHORTCUT_LABELS.save).split("—")[1]} ·{" "}
+                  <kbd className="rounded border border-border bg-muted px-1 font-mono">
+                    Alt + Shift + N
+                  </kbd>{" "}
+                  {t(SHORTCUT_LABELS.next).split("—")[1]}
                 </p>
-              </div>
-              <div className="relative min-w-0 sm:w-64">
-                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={t({ bn: "নাম বা নম্বর", en: "Name or number" })}
-                  className="h-10 pl-9 pr-9"
-                  aria-label={t({ bn: "আমার লিড কিউতে নাম, নম্বর, ঠিকানা বা সিরিয়াল দিয়ে খুঁজুন", en: "Search my lead queue by name, number, address or serial" })}
-                  aria-controls="agent-lead-queue-results"
-                />
-                {search && (
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="absolute right-1 top-1/2 size-8 -translate-y-1/2"
-                    onClick={() => setSearch("")}
-                    aria-label={t({ bn: "সার্চ মুছুন", en: "Clear search" })}
-                  >
-                    <X className="size-3.5" />
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_190px]">
-              <div
-                className="flex min-w-0 flex-wrap items-center gap-1.5"
-                role="group"
-                aria-label={t({ bn: "লিড কিউ ফিল্টার", en: "Lead queue filters" })}
-              >
-                {(Object.keys(QUEUE_LABELS) as QueueFilter[]).map((key) => (
-                  <Button
-                    key={key}
-                    type="button"
-                    size="sm"
-                    variant={filter === key ? "default" : "outline"}
-                    onClick={() => setFilter(key)}
-                    className={cn("h-8 min-h-8 min-w-0 whitespace-nowrap rounded-lg px-3 text-xs", key === "pending" || key === "hot" ? "border-destructive/30" : key === "done" ? "border-success/30" : key === "follow_up" ? "border-chart-4/30" : "border-chart-2/30")}
-                    aria-pressed={filter === key}
+              )}
+              {callMode && selected && (
+                <div className="mb-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+                  <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+                        {t({ bn: "এখনকার লিড", en: "Current lead" })}
+                      </p>
+                      <p className="truncate text-base font-bold">{selected.name}</p>
+                      <p className="truncate text-xs tabular-nums text-muted-foreground">
+                        {selected.phone_number}
+                        {selected.temperature ? ` · ${tempLabel(selected.temperature, lang)}` : ""}
+                        {` · ${attemptsOf(selected) ? t({ bn: `${bn(attemptsOf(selected), lang)} বার চেষ্টা`, en: `Attempt ${bn(attemptsOf(selected), lang)}` }) : t({ bn: "এখনো কল হয়নি", en: "Not called yet" })}`}
+                        {selected.last_call_at
+                          ? ` · ${t({ bn: `শেষ কল ${relativeTime(selected.last_call_at)}`, en: `Last call ${relativeTime(selected.last_call_at)}` })}`
+                          : ""}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        className="size-9"
+                        onClick={() => stepLead(-1)}
+                        aria-label={t({ bn: "আগের লিড", en: "Previous lead" })}
+                      >
+                        ‹
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        className="size-9"
+                        onClick={() => stepLead(1)}
+                        aria-label={t({ bn: "পরের লিড", en: "Next lead" })}
+                      >
+                        ›
+                      </Button>
+                    </div>
+                  </div>
+                  <LeadCallControls
+                    leadId={selected.id}
+                    phone={selected.phone_number}
+                    name={selected.name}
+                    onDetails={() => setDossierId(selected.id)}
+                  />
+                </div>
+              )}
+              <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                <div className="min-w-0">
+                  <h3 id="lead-queue-heading" className="truncate text-sm font-semibold">
+                    {t({ bn: "আমার লিড কিউ", en: "My Lead Queue" })}
+                  </h3>
+                  <p id="lead-queue-help" className="text-[11px] text-muted-foreground">
+                    {t({
+                      bn: `${bn(rows.length, lang)}টি দেখা যাচ্ছে`,
+                      en: `Showing ${rows.length} leads`,
+                    })}
+                  </p>
+                </div>
+                <div className="relative min-w-0 sm:w-64">
+                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={t({ bn: "নাম বা নম্বর", en: "Name or number" })}
+                    className="h-10 pl-9 pr-9"
+                    aria-label={t({
+                      bn: "আমার লিড কিউতে নাম, নম্বর, ঠিকানা বা সিরিয়াল দিয়ে খুঁজুন",
+                      en: "Search my lead queue by name, number, address or serial",
+                    })}
                     aria-controls="agent-lead-queue-results"
-                  >
-                    {t(QUEUE_LABELS[key])}
-                  </Button>
-                ))}
+                  />
+                  {search && (
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      className="absolute right-1 top-1/2 size-8 -translate-y-1/2"
+                      onClick={() => setSearch("")}
+                      aria-label={t({ bn: "সার্চ মুছুন", en: "Clear search" })}
+                    >
+                      <X className="size-3.5" />
+                    </Button>
+                  )}
+                </div>
               </div>
-              <Select value={sort} onValueChange={(value) => setSort(value as QueueSort)}>
-                <SelectTrigger className="h-9 w-full" aria-label={t({ bn: "লিড সাজান", en: "Sort leads" })}>
-                  <SlidersHorizontal className="size-3.5 shrink-0 text-muted-foreground" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(SORT_LABELS) as QueueSort[]).map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {t(SORT_LABELS[key])}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
 
-            <div
-              className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border/70 bg-surface-2/60 p-2 text-[11px]"
-              aria-live="polite"
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-2 px-0.5 pb-0.5">
-                <SlidersHorizontal className="size-3.5 shrink-0 text-primary" />
-                <span className="shrink-0 text-muted-foreground">{t({ bn: "সক্রিয়:", en: "Active:" })}</span>
-                <span className="shrink-0 rounded-full bg-primary/12 px-2 py-0.5 font-semibold text-primary">
-                  {t(QUEUE_LABELS[filter])}
-                </span>
-                {search.trim() && (
-                  <span className="max-w-40 shrink-0 truncate rounded-full bg-accent px-2 py-0.5 font-semibold text-accent-foreground">
-                    {t({ bn: `খোঁজ: ${search.trim()}`, en: `Search: ${search.trim()}` })}
-                  </span>
-                )}
-                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
-                  {t(SORT_LABELS[sort])}
-                </span>
-                <span className="tabular shrink-0 text-muted-foreground" role="status">
-                  {t({ bn: `${bn(rows.length, lang)} ফল`, en: `${bn(rows.length, lang)} results` })}
-                </span>
+              <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_190px]">
+                <div
+                  className="flex min-w-0 flex-wrap items-center gap-1.5"
+                  role="group"
+                  aria-label={t({ bn: "লিড কিউ ফিল্টার", en: "Lead queue filters" })}
+                >
+                  {(Object.keys(QUEUE_LABELS) as QueueFilter[]).map((key) => (
+                    <Button
+                      key={key}
+                      type="button"
+                      size="sm"
+                      variant={filter === key ? "default" : "outline"}
+                      onClick={() => setFilter(key)}
+                      className={cn(
+                        "h-8 min-h-8 min-w-0 whitespace-nowrap rounded-lg px-3 text-xs",
+                        key === "pending" || key === "hot"
+                          ? "border-destructive/30"
+                          : key === "done"
+                            ? "border-success/30"
+                            : key === "follow_up"
+                              ? "border-chart-4/30"
+                              : "border-chart-2/30",
+                      )}
+                      aria-pressed={filter === key}
+                      aria-controls="agent-lead-queue-results"
+                    >
+                      {t(QUEUE_LABELS[key])}
+                    </Button>
+                  ))}
+                </div>
+                <Select value={sort} onValueChange={(value) => setSort(value as QueueSort)}>
+                  <SelectTrigger
+                    className="h-9 w-full"
+                    aria-label={t({ bn: "লিড সাজান", en: "Sort leads" })}
+                  >
+                    <SlidersHorizontal className="size-3.5 shrink-0 text-muted-foreground" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(SORT_LABELS) as QueueSort[]).map((key) => (
+                      <SelectItem key={key} value={key}>
+                        {t(SORT_LABELS[key])}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-              <Button
-                type="button"
-                size="sm"
-                variant={hasQueueState ? "secondary" : "ghost"}
-                className="h-8 shrink-0 gap-1 px-2 text-[11px]"
-                onClick={resetQueue}
-                disabled={!hasQueueState}
-                aria-label={t({ bn: "লিড কিউয়ের ফিল্টার, সার্চ ও সাজানো রিসেট করুন", en: "Reset lead queue filters, search and sort" })}
+
+              <div
+                className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border/70 bg-surface-2/60 p-2 text-[11px]"
+                aria-live="polite"
               >
-                <RotateCcw className="size-3" /> {t({ bn: "রিসেট", en: "Reset" })}
-              </Button>
-            </div>
+                <div className="flex min-w-0 flex-wrap items-center gap-2 px-0.5 pb-0.5">
+                  <SlidersHorizontal className="size-3.5 shrink-0 text-primary" />
+                  <span className="shrink-0 text-muted-foreground">
+                    {t({ bn: "সক্রিয়:", en: "Active:" })}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-primary/12 px-2 py-0.5 font-semibold text-primary">
+                    {t(QUEUE_LABELS[filter])}
+                  </span>
+                  {search.trim() && (
+                    <span className="max-w-40 shrink-0 truncate rounded-full bg-accent px-2 py-0.5 font-semibold text-accent-foreground">
+                      {t({ bn: `খোঁজ: ${search.trim()}`, en: `Search: ${search.trim()}` })}
+                    </span>
+                  )}
+                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
+                    {t(SORT_LABELS[sort])}
+                  </span>
+                  <span className="tabular shrink-0 text-muted-foreground" role="status">
+                    {t({
+                      bn: `${bn(rows.length, lang)} ফল`,
+                      en: `${bn(rows.length, lang)} results`,
+                    })}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={hasQueueState ? "secondary" : "ghost"}
+                  className="h-8 shrink-0 gap-1 px-2 text-[11px]"
+                  onClick={resetQueue}
+                  disabled={!hasQueueState}
+                  aria-label={t({
+                    bn: "লিড কিউয়ের ফিল্টার, সার্চ ও সাজানো রিসেট করুন",
+                    en: "Reset lead queue filters, search and sort",
+                  })}
+                >
+                  <RotateCcw className="size-3" /> {t({ bn: "রিসেট", en: "Reset" })}
+                </Button>
+              </div>
             </div>
 
             <div className="mt-3">
               <ul
                 id="agent-lead-queue-results"
-                 className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2"
+                className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2"
                 aria-label={t({
                   bn: `${t(QUEUE_LABELS[filter])} লিড, ${t(SORT_LABELS[sort])}, ${bn(rows.length, lang)} ফল`,
                   en: `${t(QUEUE_LABELS[filter])} leads, ${t(SORT_LABELS[sort])}, ${bn(rows.length, lang)} results`,
@@ -812,58 +940,71 @@ export function DeskCommandCenter({
                 aria-describedby="lead-queue-help"
               >
                 {rows.map((lead) => {
-                  const overdue = lead.retry_after ? Date.parse(lead.retry_after) < Date.now() : false;
+                  const overdue = lead.retry_after
+                    ? Date.parse(lead.retry_after) < Date.now()
+                    : false;
                   const summary = reportSummaries.get(lead.id);
                   const attempts = attemptCount(lead, summary);
                   const notReceived = lead.status !== "closed" && lastWasNotReceived(lead, summary);
-                  const lastTouch = [lead.last_call_at, summary?.lastAt].filter(Boolean).sort().pop() ?? null;
+                  const lastTouch =
+                    [lead.last_call_at, summary?.lastAt].filter(Boolean).sort().pop() ?? null;
                   return (
                     <li
                       key={lead.id}
                       className={cn(
-                         "min-w-0 rounded-2xl border bg-card p-4 transition-colors",
+                        "min-w-0 rounded-2xl border bg-card p-4 transition-colors",
                         selected?.id === lead.id
                           ? "border-primary/40 bg-primary/5"
-                           : "border-border/70 hover:border-primary/30",
+                          : "border-border/70 hover:border-primary/30",
                       )}
                     >
                       <Button
                         type="button"
-                         variant="ghost"
-                         ref={(node) => {
-                           queueItemRefs.current[lead.id] = node;
-                         }}
-                         onClick={() => selectLead(lead.id)}
-                         onKeyDown={(event) => {
-                           if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-                             event.preventDefault();
-                             moveQueueFocus(lead.id, event.key);
-                           }
-                         }}
-                         aria-current={selected?.id === lead.id ? "true" : undefined}
-                         aria-label={t({
-                           bn: `${lead.name}, ${lead.phone_number}, ${statusLabel(lead.status, "bn")}${lead.temperature ? `, ${tempLabel(lead.temperature, "bn")}` : ""}. লিড ৩৬০ খুলুন`,
-                           en: `${lead.name}, ${lead.phone_number}, ${statusLabel(lead.status, "en")}${lead.temperature ? `, ${tempLabel(lead.temperature, "en")}` : ""}. Open Lead 360`,
-                         })}
-                          className="block h-auto w-full min-w-0 whitespace-normal rounded-lg p-0 text-center hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring"
+                        variant="ghost"
+                        ref={(node) => {
+                          queueItemRefs.current[lead.id] = node;
+                        }}
+                        onClick={() => selectLead(lead.id)}
+                        onKeyDown={(event) => {
+                          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+                            event.preventDefault();
+                            moveQueueFocus(lead.id, event.key);
+                          }
+                        }}
+                        aria-current={selected?.id === lead.id ? "true" : undefined}
+                        aria-label={t({
+                          bn: `${lead.name}, ${lead.phone_number}, ${statusLabel(lead.status, "bn")}${lead.temperature ? `, ${tempLabel(lead.temperature, "bn")}` : ""}. লিড ৩৬০ খুলুন`,
+                          en: `${lead.name}, ${lead.phone_number}, ${statusLabel(lead.status, "en")}${lead.temperature ? `, ${tempLabel(lead.temperature, "en")}` : ""}. Open Lead 360`,
+                        })}
+                        className="block h-auto w-full min-w-0 whitespace-normal rounded-lg p-0 text-center hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <div className="relative min-w-0 pb-2">
-                          <span aria-hidden="true" className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-primary/10 text-xl font-semibold text-primary">
-                             {String(lead.name).trim().slice(0, 1) || "—"}
+                          <span
+                            aria-hidden="true"
+                            className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-primary/10 text-xl font-semibold text-primary"
+                          >
+                            {String(lead.name).trim().slice(0, 1) || "—"}
                           </span>
                           <div className="min-w-0">
                             <p className="break-words text-base font-semibold">{lead.name}</p>
                             <p className="mt-1 break-all font-mono text-base font-medium text-foreground">
                               {lead.phone_number}
                             </p>
-                             {lead.address && <p className="mt-1 truncate text-xs text-muted-foreground">{lead.address}</p>}
+                            {lead.address && (
+                              <p className="mt-1 truncate text-xs text-muted-foreground">
+                                {lead.address}
+                              </p>
+                            )}
                           </div>
                           <span className="mt-2 flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
                             <span className="tabular">#{lead.serial_no ?? "—"}</span>
                             {lead.reference_by ? (
                               <span
                                 className="max-w-[9rem] truncate"
-                                title={t({ bn: `রেফারেন্স: ${lead.reference_by}`, en: `Reference: ${lead.reference_by}` })}
+                                title={t({
+                                  bn: `রেফারেন্স: ${lead.reference_by}`,
+                                  en: `Reference: ${lead.reference_by}`,
+                                })}
                               >
                                 {t({ bn: "রেফ:", en: "Ref:" })} {lead.reference_by}
                               </span>
@@ -906,14 +1047,23 @@ export function DeskCommandCenter({
                           )}
                           <span className="w-full text-[10px] text-muted-foreground">
                             {attempts
-                              ? t({ bn: `${bn(attempts, lang)} বার চেষ্টা`, en: `Attempt ${bn(attempts, lang)}` })
+                              ? t({
+                                  bn: `${bn(attempts, lang)} বার চেষ্টা`,
+                                  en: `Attempt ${bn(attempts, lang)}`,
+                                })
                               : t({ bn: "এখনো কল হয়নি", en: "Not called yet" })}
-                            {lastTouch ? ` · ${t({ bn: `শেষ চেষ্টা ${relativeTime(lastTouch)}`, en: `last ${relativeTime(lastTouch)}` })}` : ""}
+                            {lastTouch
+                              ? ` · ${t({ bn: `শেষ চেষ্টা ${relativeTime(lastTouch)}`, en: `last ${relativeTime(lastTouch)}` })}`
+                              : ""}
                           </span>
                         </div>
                       </Button>
-                      <LeadCallControls leadId={lead.id} phone={lead.phone_number} name={lead.name}
-                        onDetails={() => setDossierId(lead.id)} />
+                      <LeadCallControls
+                        leadId={lead.id}
+                        phone={lead.phone_number}
+                        name={lead.name}
+                        onDetails={() => setDossierId(lead.id)}
+                      />
                       {canResolveFollowUp(lead) && (
                         <FollowUpResolveActions
                           leadId={lead.id}
@@ -947,12 +1097,12 @@ export function DeskCommandCenter({
                   <li key={lead.id}>
                     <button
                       type="button"
-                       onClick={() => selectLead(lead.id)}
-                       aria-label={t({
-                         bn: `${lead.name}, ${overdue ? "ফলো-আপের সময় পেরিয়েছে" : tempLabel(lead.temperature, "bn") || statusLabel(lead.status, "bn")}. লিড ৩৬০ খুলুন`,
-                         en: `${lead.name}, ${overdue ? "Follow-up overdue" : tempLabel(lead.temperature, "en") || statusLabel(lead.status, "en")}. Open Lead 360`,
-                       })}
-                       className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-1 py-1 text-left outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      onClick={() => selectLead(lead.id)}
+                      aria-label={t({
+                        bn: `${lead.name}, ${overdue ? "ফলো-আপের সময় পেরিয়েছে" : tempLabel(lead.temperature, "bn") || statusLabel(lead.status, "bn")}. লিড ৩৬০ খুলুন`,
+                        en: `${lead.name}, ${overdue ? "Follow-up overdue" : tempLabel(lead.temperature, "en") || statusLabel(lead.status, "en")}. Open Lead 360`,
+                      })}
+                      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-1 py-1 text-left outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-semibold">{lead.name}</span>
@@ -967,17 +1117,22 @@ export function DeskCommandCenter({
                           overdue
                             ? "border-destructive/30 bg-destructive/10 text-destructive"
                             : (TEMP_STYLES[lead.temperature ?? ""] ??
-                              "border-border bg-surface-2 text-muted-foreground"),
+                                "border-border bg-surface-2 text-muted-foreground"),
                         )}
                       >
-                        {overdue ? t({ bn: "সময় পেরিয়েছে", en: "Overdue" }) : (tempLabel(lead.temperature, lang) || statusLabel(lead.status, lang))}
+                        {overdue
+                          ? t({ bn: "সময় পেরিয়েছে", en: "Overdue" })
+                          : tempLabel(lead.temperature, lang) || statusLabel(lead.status, lang)}
                       </span>
                     </button>
                   </li>
                 ))}
                 {priority.length === 0 && (
                   <li className="text-[11px] text-muted-foreground">
-                    {t({ bn: "এখন কোনো হট লিড বা বাকি ফলো-আপ নেই", en: "Nothing urgent right now" })}
+                    {t({
+                      bn: "এখন কোনো হট লিড বা বাকি ফলো-আপ নেই",
+                      en: "Nothing urgent right now",
+                    })}
                   </li>
                 )}
               </ul>
@@ -990,9 +1145,21 @@ export function DeskCommandCenter({
                 enText="My performance today"
               />
               <div className="mt-3 space-y-2.5 text-xs">
-                <Meter label={t({ bn: "লিড শেষ", en: "Completed" })} value={stats.done} total={stats.total} />
-                <Meter label={t({ bn: "কথা হয়েছে (রিপোর্ট)", en: "Connected (reports)" })} value={stats.reportedConnected} total={stats.reports} />
-                <Meter label={t({ bn: "ফোনের কল-লগে প্রমাণিত", en: "Proven by phone call log" })} value={stats.evidence.phoneVerified} total={stats.reportedConnected} />
+                <Meter
+                  label={t({ bn: "লিড শেষ", en: "Completed" })}
+                  value={stats.done}
+                  total={stats.total}
+                />
+                <Meter
+                  label={t({ bn: "কথা হয়েছে (রিপোর্ট)", en: "Connected (reports)" })}
+                  value={stats.reportedConnected}
+                  total={stats.reports}
+                />
+                <Meter
+                  label={t({ bn: "ফোনের কল-লগে প্রমাণিত", en: "Proven by phone call log" })}
+                  value={stats.evidence.phoneVerified}
+                  total={stats.reportedConnected}
+                />
                 <Meter
                   label={t({ bn: "ফলো-আপ সময়মতো", en: "On-time follow-ups" })}
                   value={Math.max(stats.followUp - stats.overdue, 0)}
@@ -1001,8 +1168,14 @@ export function DeskCommandCenter({
               </div>
               <CallEvidenceNote evidence={stats.evidence} />
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <MiniStat label={t({ bn: "আজ যোগ হওয়া লিড", en: "New today" })} value={bn(stats.newToday, lang)} />
-                <MiniStat label={t({ bn: "আজ জমা রিপোর্ট", en: "Reports today" })} value={bn(stats.reports, lang)} />
+                <MiniStat
+                  label={t({ bn: "আজ যোগ হওয়া লিড", en: "New today" })}
+                  value={bn(stats.newToday, lang)}
+                />
+                <MiniStat
+                  label={t({ bn: "আজ জমা রিপোর্ট", en: "Reports today" })}
+                  value={bn(stats.reports, lang)}
+                />
               </div>
               {onJumpTab && (
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -1029,7 +1202,10 @@ export function DeskCommandCenter({
                   variant="ghost"
                   className="h-7 px-2 text-[11px]"
                   onClick={() => setDossierId(selected.id)}
-                   aria-label={t({ bn: `${selected.name}-এর পুরো লিড বিস্তারিত খুলুন`, en: `Open full lead details for ${selected.name}` })}
+                  aria-label={t({
+                    bn: `${selected.name}-এর পুরো লিড বিস্তারিত খুলুন`,
+                    en: `Open full lead details for ${selected.name}`,
+                  })}
                 >
                   {t({ bn: "পুরো ফাইল", en: "Full file" })}
                 </Button>
@@ -1071,18 +1247,34 @@ export function DeskCommandCenter({
                 <dl className="grid grid-cols-2 gap-2 text-[11px]">
                   <Field label={t({ bn: "ঠিকানা", en: "Address" })} value={selected.address} />
                   <Field label={t({ bn: "প্রতিষ্ঠান", en: "Company" })} value={selected.company} />
-                  <Field label={t({ bn: "রেফারেন্স", en: "Reference" })} value={selected.reference_by} />
+                  <Field
+                    label={t({ bn: "রেফারেন্স", en: "Reference" })}
+                    value={selected.reference_by}
+                  />
                   <Field label={t({ bn: "সোর্স", en: "Source" })} value={selected.source} />
                   <Field
                     label={t({ bn: "শেষ কল", en: "Last call" })}
                     value={selected.last_call_at ? relativeTime(selected.last_call_at) : null}
                   />
-                  <Field label={t({ bn: "চেষ্টা", en: "Attempts" })} value={attemptsOf(selected) ? t({ bn: `${bn(attemptsOf(selected), lang)} বার`, en: `${bn(attemptsOf(selected), lang)}` }) : t({ bn: "এখনো কল হয়নি", en: "Not called yet" })} />
+                  <Field
+                    label={t({ bn: "চেষ্টা", en: "Attempts" })}
+                    value={
+                      attemptsOf(selected)
+                        ? t({
+                            bn: `${bn(attemptsOf(selected), lang)} বার`,
+                            en: `${bn(attemptsOf(selected), lang)}`,
+                          })
+                        : t({ bn: "এখনো কল হয়নি", en: "Not called yet" })
+                    }
+                  />
                   <Field
                     label={t({ bn: "পরের যোগাযোগ", en: "Next follow-up" })}
                     value={selected.retry_after ? shortDate(selected.retry_after) : null}
                   />
-                  <Field label={t({ bn: "কাজের দিন", en: "Work date" })} value={selected.work_date} />
+                  <Field
+                    label={t({ bn: "কাজের দিন", en: "Work date" })}
+                    value={selected.work_date}
+                  />
                 </dl>
                 <div className="flex items-center gap-2">
                   <WebCallButton
@@ -1090,10 +1282,28 @@ export function DeskCommandCenter({
                     phone={selected.phone_number}
                     label={t({ bn: "কল", en: "Call" })}
                     className="h-10 flex-1"
-                     ariaLabel={t({ bn: `${selected.name}-কে কল করুন`, en: `Call ${selected.name}` })}
+                    ariaLabel={t({
+                      bn: `${selected.name}-কে কল করুন`,
+                      en: `Call ${selected.name}`,
+                    })}
                   />
-                  <WhatsAppAction phone={selected.phone_number} leadId={selected.id} label="" ariaLabel={t({ bn: `${selected.name}-কে হোয়াটসঅ্যাপ করুন`, en: `WhatsApp ${selected.name}` })} />
-                  <CallbackLogButton leadId={selected.id} label="" ariaLabel={t({ bn: `${selected.name}-এর কলব্যাক রিপোর্ট করুন`, en: `Log callback for ${selected.name}` })} />
+                  <WhatsAppAction
+                    phone={selected.phone_number}
+                    leadId={selected.id}
+                    label=""
+                    ariaLabel={t({
+                      bn: `${selected.name}-কে হোয়াটসঅ্যাপ করুন`,
+                      en: `WhatsApp ${selected.name}`,
+                    })}
+                  />
+                  <CallbackLogButton
+                    leadId={selected.id}
+                    label=""
+                    ariaLabel={t({
+                      bn: `${selected.name}-এর কলব্যাক রিপোর্ট করুন`,
+                      en: `Log callback for ${selected.name}`,
+                    })}
+                  />
                 </div>
                 {canResolveFollowUp(selected) && (
                   <div className="rounded-xl border border-chart-4/25 bg-chart-4/5 p-2.5">
@@ -1106,18 +1316,25 @@ export function DeskCommandCenter({
                       className="mt-2"
                     />
                     <p className="mt-2 text-[10px] text-muted-foreground">
-                      {t({ bn: "সম্পন্ন করলে লিডটি নিজেই কিউ থেকে সরে যাবে।", en: "Once resolved, the lead leaves the queue automatically." })}
+                      {t({
+                        bn: "সম্পন্ন করলে লিডটি নিজেই কিউ থেকে সরে যাবে।",
+                        en: "Once resolved, the lead leaves the queue automatically.",
+                      })}
                     </p>
                   </div>
                 )}
                 <div>
-                  <p className="text-[11px] font-semibold text-muted-foreground">{t({ bn: "এই লিডের ইতিহাস", en: "History for this lead" })}</p>
+                  <p className="text-[11px] font-semibold text-muted-foreground">
+                    {t({ bn: "এই লিডের ইতিহাস", en: "History for this lead" })}
+                  </p>
                   <ul className="mt-1.5 space-y-1.5">
                     {selectedHistory.map((entry) => (
                       <li key={entry.key} className="flex items-start gap-2 text-[11px]">
                         <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary/60" />
                         <span className="min-w-0 flex-1 truncate">{entry.title}</span>
-                        <span className="shrink-0 text-muted-foreground">{shortDate(entry.at)}</span>
+                        <span className="shrink-0 text-muted-foreground">
+                          {shortDate(entry.at)}
+                        </span>
                       </li>
                     ))}
                     {selectedHistory.length === 0 && (
@@ -1139,7 +1356,6 @@ export function DeskCommandCenter({
               </p>
             )}
           </div>
-
         </aside>
       </div>
 
@@ -1154,9 +1370,17 @@ export function DeskCommandCenter({
           }}
         >
           <SheetHeader className="relative z-10 m-0 shrink-0 border-b border-border bg-background px-4 pb-3 pt-2 text-left">
-            <span aria-hidden className="mx-auto mb-1 block h-1 w-10 rounded-full bg-muted-foreground/35" />
-            <SheetTitle ref={mobile360HeadingRef} tabIndex={-1} className="pr-10 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              {t({ bn: "লিড ৩৬০", en: "Lead 360" })}{selected ? ` — ${selected.name}` : ""}
+            <span
+              aria-hidden
+              className="mx-auto mb-1 block h-1 w-10 rounded-full bg-muted-foreground/35"
+            />
+            <SheetTitle
+              ref={mobile360HeadingRef}
+              tabIndex={-1}
+              className="pr-10 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t({ bn: "লিড ৩৬০", en: "Lead 360" })}
+              {selected ? ` — ${selected.name}` : ""}
             </SheetTitle>
             <p id="mobile-lead-360-description" className="sr-only">
               {t({
@@ -1199,13 +1423,7 @@ export function DeskCommandCenter({
   );
 }
 
-function Field({
-  label,
-  value,
-}: {
-  label: string;
-  value?: string | null;
-}) {
+function Field({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="min-w-0">
       <dt className="truncate text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -1231,7 +1449,11 @@ function Lead360Content({
   const lang = useLang();
 
   if (!selected) {
-    return <p className="text-sm text-muted-foreground">{t({ bn: "কিউ থেকে একটি লিড বেছে নিন", en: "Pick a lead from the queue" })}</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t({ bn: "কিউ থেকে একটি লিড বেছে নিন", en: "Pick a lead from the queue" })}
+      </p>
+    );
   }
 
   return (
@@ -1246,7 +1468,10 @@ function Lead360Content({
           variant="outline"
           className="shrink-0"
           onClick={() => onOpenDossier(selected.id)}
-          aria-label={t({ bn: `${selected.name}-এর পুরো লিড বিস্তারিত খুলুন`, en: `Open full lead details for ${selected.name}` })}
+          aria-label={t({
+            bn: `${selected.name}-এর পুরো লিড বিস্তারিত খুলুন`,
+            en: `Open full lead details for ${selected.name}`,
+          })}
         >
           {t({ bn: "পুরো ফাইল", en: "Full file" })}
         </Button>
@@ -1283,9 +1508,22 @@ function Lead360Content({
         <Field label={t({ bn: "প্রতিষ্ঠান", en: "Company" })} value={selected.company} />
         <Field label={t({ bn: "রেফারেন্স", en: "Reference" })} value={selected.reference_by} />
         <Field label={t({ bn: "সোর্স", en: "Source" })} value={selected.source} />
-        <Field label={t({ bn: "শেষ কল", en: "Last call" })} value={selected.last_call_at ? relativeTime(selected.last_call_at) : null} />
-        <Field label={t({ bn: "চেষ্টা", en: "Attempts" })} value={attempts ? t({ bn: `${bn(attempts, lang)} বার`, en: `${bn(attempts, lang)}` }) : t({ bn: "এখনো কল হয়নি", en: "Not called yet" })} />
-        <Field label={t({ bn: "পরের যোগাযোগ", en: "Next follow-up" })} value={selected.retry_after ? shortDate(selected.retry_after) : null} />
+        <Field
+          label={t({ bn: "শেষ কল", en: "Last call" })}
+          value={selected.last_call_at ? relativeTime(selected.last_call_at) : null}
+        />
+        <Field
+          label={t({ bn: "চেষ্টা", en: "Attempts" })}
+          value={
+            attempts
+              ? t({ bn: `${bn(attempts, lang)} বার`, en: `${bn(attempts, lang)}` })
+              : t({ bn: "এখনো কল হয়নি", en: "Not called yet" })
+          }
+        />
+        <Field
+          label={t({ bn: "পরের যোগাযোগ", en: "Next follow-up" })}
+          value={selected.retry_after ? shortDate(selected.retry_after) : null}
+        />
         <Field label={t({ bn: "কাজের দিন", en: "Work date" })} value={selected.work_date} />
       </dl>
 
@@ -1297,8 +1535,23 @@ function Lead360Content({
           className="h-11 min-w-0"
           ariaLabel={t({ bn: `${selected.name}-কে কল করুন`, en: `Call ${selected.name}` })}
         />
-        <WhatsAppAction phone={selected.phone_number} leadId={selected.id} label="" ariaLabel={t({ bn: `${selected.name}-কে হোয়াটসঅ্যাপ করুন`, en: `WhatsApp ${selected.name}` })} />
-        <CallbackLogButton leadId={selected.id} label="" ariaLabel={t({ bn: `${selected.name}-এর কলব্যাক রিপোর্ট করুন`, en: `Log callback for ${selected.name}` })} />
+        <WhatsAppAction
+          phone={selected.phone_number}
+          leadId={selected.id}
+          label=""
+          ariaLabel={t({
+            bn: `${selected.name}-কে হোয়াটসঅ্যাপ করুন`,
+            en: `WhatsApp ${selected.name}`,
+          })}
+        />
+        <CallbackLogButton
+          leadId={selected.id}
+          label=""
+          ariaLabel={t({
+            bn: `${selected.name}-এর কলব্যাক রিপোর্ট করুন`,
+            en: `Log callback for ${selected.name}`,
+          })}
+        />
       </div>
 
       {canResolveFollowUp(selected) && (
@@ -1306,35 +1559,43 @@ function Lead360Content({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-chart-4">
             {t({ bn: "যোগাযোগ হয়েছে — এখন কী করবেন?", en: "Contacted — what's next?" })}
           </p>
-          <FollowUpResolveActions
-            leadId={selected.id}
-            leadName={selected.name}
-            className="mt-2"
-          />
+          <FollowUpResolveActions leadId={selected.id} leadName={selected.name} className="mt-2" />
           <p className="mt-2 text-[11px] text-muted-foreground">
-            {t({ bn: "সম্পন্ন করলে লিডটি নিজেই কিউ থেকে সরে যাবে।", en: "Once resolved, the lead leaves the queue automatically." })}
+            {t({
+              bn: "সম্পন্ন করলে লিডটি নিজেই কিউ থেকে সরে যাবে।",
+              en: "Once resolved, the lead leaves the queue automatically.",
+            })}
           </p>
         </div>
       )}
 
       <div>
-        <p className="text-xs font-semibold text-muted-foreground">{t({ bn: "এই লিডের ইতিহাস", en: "History for this lead" })}</p>
+        <p className="text-xs font-semibold text-muted-foreground">
+          {t({ bn: "এই লিডের ইতিহাস", en: "History for this lead" })}
+        </p>
         <ul className="mt-2 space-y-2">
           {selectedHistory.map((entry) => (
-            <li key={entry.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 text-xs">
+            <li
+              key={entry.key}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 text-xs"
+            >
               <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary/60" />
               <span className="min-w-0">{entry.title}</span>
               <span className="shrink-0 text-muted-foreground">{shortDate(entry.at)}</span>
             </li>
           ))}
           {selectedHistory.length === 0 && (
-            <li className="text-xs text-muted-foreground">{t({ bn: "এখনো কোনো কল বা মেসেজ নেই।", en: "No calls or messages yet." })}</li>
+            <li className="text-xs text-muted-foreground">
+              {t({ bn: "এখনো কোনো কল বা মেসেজ নেই।", en: "No calls or messages yet." })}
+            </li>
           )}
         </ul>
       </div>
 
       {selected.notes && (
-        <p className="rounded-lg bg-surface-2 p-3 text-xs text-muted-foreground">{selected.notes}</p>
+        <p className="rounded-lg bg-surface-2 p-3 text-xs text-muted-foreground">
+          {selected.notes}
+        </p>
       )}
     </div>
   );
@@ -1346,7 +1607,10 @@ function CallEvidenceNote({ evidence }: { evidence: EvidenceSummary }) {
   if (!evidence.reports) return null;
   if (evidence.mismatch)
     return (
-      <p role="status" className="mt-3 rounded-md border border-destructive/40 bg-destructive/5 p-2 text-[11px] text-destructive">
+      <p
+        role="status"
+        className="mt-3 rounded-md border border-destructive/40 bg-destructive/5 p-2 text-[11px] text-destructive"
+      >
         {t({
           bn: `${evidence.mismatch}টি রিপোর্ট ফোনের কল-লগের সাথে মেলেনি — "আমার কল রিপোর্ট"-এ লাল চিহ্ন দেখে ঠিক ফলাফল দিন।`,
           en: `${evidence.mismatch} report(s) disagree with the phone call log — check the red marks in "My call reports".`,
@@ -1355,7 +1619,10 @@ function CallEvidenceNote({ evidence }: { evidence: EvidenceSummary }) {
     );
   if (phoneLogMissing(evidence))
     return (
-      <p role="status" className="mt-3 rounded-md border border-warning/40 bg-warning/10 p-2 text-[11px] text-foreground">
+      <p
+        role="status"
+        className="mt-3 rounded-md border border-warning/40 bg-warning/10 p-2 text-[11px] text-foreground"
+      >
         {t({
           bn: "আজ কোনো কল ফোনের কল-লগে প্রমাণিত হয়নি। WINSTONE Connect অ্যাপ থেকে কল করলে কথার সময় নিজে থেকে প্রমাণিত হবে।",
           en: "No call today is proven by the phone call log yet. Call from the WINSTONE Connect app and talk time is proven automatically.",
@@ -1393,7 +1660,10 @@ function Meter({ label, value, total }: { label: string; value: number; total: n
         </span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full rounded-full bg-primary transition-all"
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );

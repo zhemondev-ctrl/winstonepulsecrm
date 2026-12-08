@@ -2,12 +2,20 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => null }));
 
-import { deckAccess, isSellTeamAdmin, requireAuthority, requireDeck, requireDispatch, type Caller } from "@/lib/access.server";
+import {
+  deckAccess,
+  isSellTeamAdmin,
+  requireAuthority,
+  requireDeck,
+  requireDispatch,
+  type Caller,
+} from "@/lib/access.server";
 import { LEAD_STATUS_FOR, validateReport } from "@/lib/call-reports.server";
 import { HEAD_DATABASE_SOURCE, leadsNeededForNextRound } from "@/lib/head-lead";
 import { quotaFor } from "@/lib/lead-quota";
 
-const profile = (employee_id: string) => ({ id: "p", name: "X", employee_id }) as unknown as Caller["profile"];
+const profile = (employee_id: string) =>
+  ({ id: "p", name: "X", employee_id }) as unknown as Caller["profile"];
 const caller = (scope: Caller["scope"], employeeId = "WIN2601", readOnly = false): Caller => ({
   scope,
   profile: profile(employeeId),
@@ -105,7 +113,16 @@ describe("report category → lead status", () => {
       durationSeconds: 60,
     };
     expect(validateReport(base)?.field).toBe("followUpAt");
-    expect(validateReport({ ...base, followUpNeeded: false, followUpNote: "কিনে ফেলেছেন" })?.field).toBe("followUpAt");
-    expect(validateReport({ ...base, followUpNeeded: false, noFollowUpReason: "other", followUpNote: "কিনে ফেলেছেন" })).toBeNull();
+    expect(
+      validateReport({ ...base, followUpNeeded: false, followUpNote: "কিনে ফেলেছেন" })?.field,
+    ).toBe("followUpAt");
+    expect(
+      validateReport({
+        ...base,
+        followUpNeeded: false,
+        noFollowUpReason: "other",
+        followUpNote: "কিনে ফেলেছেন",
+      }),
+    ).toBeNull();
   });
 });

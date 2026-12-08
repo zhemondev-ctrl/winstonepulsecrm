@@ -54,6 +54,13 @@ object AgentSession {
     @Volatile var allowedRoles: List<String> = listOf("agent"); private set
 
     /**
+     * Desks the server no longer grants, dropped from any cached list. A build
+     * that shipped earlier could have cached "coordinator"; without this filter
+     * the card would survive the upgrade and fail on every action.
+     */
+    private val RETIRED_DESKS = setOf("coordinator")
+
+    /**
      * Per-device token issued by the CRM at sign-in. This replaces the old
      * shared ingest secret that used to be compiled into the APK: the token is
      * bound to this one agent profile and can be revoked from the IT Console.
@@ -95,7 +102,9 @@ object AgentSession {
         val cached = allowedRoles
         if (cached.size > 1) return cached
         val raw = mirror(context).getString(M_ALLOWED_ROLES, null)
-        val parsed = raw?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val parsed = raw?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.filterNot {
+            RETIRED_DESKS.contains(it)
+        }
         if (!parsed.isNullOrEmpty()) allowedRoles = parsed
         return allowedRoles
     }
@@ -113,6 +122,7 @@ object AgentSession {
         selectedRole = m.getString(M_SELECTED_ROLE, null)
         m.getString(M_ALLOWED_ROLES, null)
             ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+            ?.filterNot { RETIRED_DESKS.contains(it) }
             ?.takeIf { it.isNotEmpty() }?.let { allowedRoles = it }
         // One-time migration: a token left in plain storage by an older build
         // moves into Keystore-backed storage and the plain copies are erased.

@@ -33,7 +33,7 @@ const Email = ({ title, detail, period, amount, stageLabel, stageLabelBn, review
     <Preview>{title || "Service bill update — action may be required"}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Text style={brand}>Winstone Pulse</Text>
+        <Text style={brand}>WinFlux</Text>
         <Heading style={heading}>{title || "Service Bill Update"}</Heading>
         <Text style={text}>{detail || "See the IT console for details."}</Text>
         <Section style={box}>
@@ -61,7 +61,7 @@ export const template = {
   subject: (data: Record<string, unknown>) =>
     typeof data["title"] === "string" && data["title"]
       ? data["title"]
-      : "Winstone Pulse — Service Bill Update",
+      : "WinFlux — Service Bill Update",
   displayName: "Service bill alert",
   previewData: {
     title: "2026-10 service bill due — $35.29 USD",

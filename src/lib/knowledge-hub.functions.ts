@@ -9,7 +9,7 @@ async function caller(adminToken: string | null | undefined) {
 }
 
 export const hubOfficialNews = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const c = await caller(data.adminToken).catch(() => null);
     if (!c) return [];
@@ -18,7 +18,7 @@ export const hubOfficialNews = createServerFn({ method: "POST" })
   });
 
 export const hubProjectFacts = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token, leadId: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ adminToken: Token, leadId: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
     const c = await caller(data.adminToken);
     const { projectFactsForLead } = await import("@/lib/knowledge-hub.server");
@@ -26,7 +26,7 @@ export const hubProjectFacts = createServerFn({ method: "POST" })
   });
 
 export const hubVisitRequests = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({ adminToken: Token, leadId: z.string().uuid().nullable().optional(), openOnly: z.boolean().optional() }).parse(i ?? {}),
   )
   .handler(async ({ data }) => {
@@ -37,7 +37,7 @@ export const hubVisitRequests = createServerFn({ method: "POST" })
   });
 
 export const hubDecideVisitRequest = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token,
       id: z.string().uuid(),
@@ -52,7 +52,7 @@ export const hubDecideVisitRequest = createServerFn({ method: "POST" })
   });
 
 export const hubSyncStatusFn = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const c = await caller(data.adminToken).catch(() => null);
     if (!c || c.scope !== "authority") throw new Error("শুধু HQ/IT দেখতে পারে");

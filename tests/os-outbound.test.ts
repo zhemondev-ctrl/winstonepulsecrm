@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { buildEnvelope, classifyResponse, isDue, nextStatus, validEndpoint } from "@/lib/os-outbound";
+import {
+  buildEnvelope,
+  classifyResponse,
+  isDue,
+  nextStatus,
+  validEndpoint,
+} from "@/lib/os-outbound";
 
 describe("CRM → OS booking dispatch rules", () => {
   it("treats 2xx and 409 as delivered", () => {
@@ -23,7 +29,13 @@ describe("CRM → OS booking dispatch rules", () => {
     expect(isDue({ status: "sent", retry_count: 1, processed_at: null })).toBe(false);
   });
   it("keeps the same idempotency key in the envelope", () => {
-    const e = buildEnvelope({ id: "x", idempotency_key: "crm-booking:1", event_type: "crm_to_os_booking.created", created_at: "t", payload: {} });
+    const e = buildEnvelope({
+      id: "x",
+      idempotency_key: "crm-booking:1",
+      event_type: "crm_to_os_booking.created",
+      created_at: "t",
+      payload: {},
+    });
     expect(e.event_type).toBe("booking.created");
     expect(e.idempotency_key).toBe("crm-booking:1");
   });

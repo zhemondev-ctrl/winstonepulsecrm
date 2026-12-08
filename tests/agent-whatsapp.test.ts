@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  dailyProgressParams, inNewLeadWindow, isOptOutText, newLeadsSinceLastAlert,
-  nextAlertStatus, normalizeAgentWhatsApp, agentAlertRecipient,
+  dailyProgressParams,
+  inNewLeadWindow,
+  isOptOutText,
+  newLeadsSinceLastAlert,
+  nextAlertStatus,
+  normalizeAgentWhatsApp,
+  agentAlertRecipient,
 } from "@/lib/agent-whatsapp";
 
 describe("agent WhatsApp alerts", () => {
@@ -39,8 +44,16 @@ describe("agent WhatsApp alerts", () => {
   });
 
   it("daily progress carries counts only, in template order", () => {
-    expect(dailyProgressParams({ name: "Rahim", dayLabel: "31 Oct", received: 48, quota: 50, reports: 40, followUps: 6 }))
-      .toEqual(["Rahim", "31 Oct", "48", "50", "40", "6"]);
+    expect(
+      dailyProgressParams({
+        name: "Rahim",
+        dayLabel: "31 Oct",
+        received: 48,
+        quota: 50,
+        reports: 40,
+        followUps: 6,
+      }),
+    ).toEqual(["Rahim", "31 Oct", "48", "50", "40", "6"]);
   });
 
   it("new-lead alerts run 09:00–17:35 Dhaka only", () => {
@@ -53,12 +66,27 @@ describe("agent WhatsApp alerts", () => {
 import { hqReportDedupeKey, hqReportParams } from "@/lib/agent-whatsapp";
 describe("HQ report summary", () => {
   it("carries counts only, in template order", () => {
-    expect(hqReportParams({ name: "Rahim", dayLabel: "31 Oct", reports: 12, verifiedConnected: 8, followUps: 3 }))
-      .toEqual(["Rahim", "31 Oct", "12", "8", "3"]);
+    expect(
+      hqReportParams({
+        name: "Rahim",
+        dayLabel: "31 Oct",
+        reports: 12,
+        verifiedConnected: 8,
+        followUps: 3,
+      }),
+    ).toEqual(["Rahim", "31 Oct", "12", "8", "3"]);
   });
   it("resends only when the day's counts change", () => {
-    const a = hqReportDedupeKey("a1", "2026-10-31", { reports: 12, verifiedConnected: 8, followUps: 3 });
-    expect(hqReportDedupeKey("a1", "2026-10-31", { reports: 12, verifiedConnected: 8, followUps: 3 })).toBe(a);
-    expect(hqReportDedupeKey("a1", "2026-10-31", { reports: 13, verifiedConnected: 8, followUps: 3 })).not.toBe(a);
+    const a = hqReportDedupeKey("a1", "2026-10-31", {
+      reports: 12,
+      verifiedConnected: 8,
+      followUps: 3,
+    });
+    expect(
+      hqReportDedupeKey("a1", "2026-10-31", { reports: 12, verifiedConnected: 8, followUps: 3 }),
+    ).toBe(a);
+    expect(
+      hqReportDedupeKey("a1", "2026-10-31", { reports: 13, verifiedConnected: 8, followUps: 3 }),
+    ).not.toBe(a);
   });
 });

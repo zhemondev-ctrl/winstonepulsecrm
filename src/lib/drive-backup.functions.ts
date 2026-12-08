@@ -33,14 +33,14 @@ async function writeAuthority(adminToken?: string | null) {
 }
 
 export const getDriveBackupSettingsFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken) => input)
+  .validator((input: WithToken) => input)
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     return getDriveBackupSettings();
   });
 
 export const saveDriveBackupSettingsFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken & { enabled: boolean; folderId?: string | null }) => input)
+  .validator((input: WithToken & { enabled: boolean; folderId?: string | null }) => input)
   .handler(async ({ data }) => {
     const { requireWrite } = await import("./access.server");
     const caller = await authority(data.adminToken);
@@ -53,7 +53,7 @@ export const saveDriveBackupSettingsFn = createServerFn({ method: "POST" })
   });
 
 export const initializeDriveBackupFolderFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken) => input)
+  .validator((input: WithToken) => input)
   .handler(async ({ data }) => {
     const { requireWrite } = await import("./access.server");
     const caller = await authority(data.adminToken);
@@ -62,7 +62,7 @@ export const initializeDriveBackupFolderFn = createServerFn({ method: "POST" })
   });
 
 export const syncRecordingsToDriveFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken & { dateKey: string }) => input)
+  .validator((input: WithToken & { dateKey: string }) => input)
   .handler(async ({ data }) => {
     await writeAuthority(data.adminToken);
     const result = await syncDayRecordingsToDrive(data.dateKey);
@@ -70,14 +70,14 @@ export const syncRecordingsToDriveFn = createServerFn({ method: "POST" })
   });
 
 export const syncRecordingDocToDriveFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken & { dateKey: string }) => input)
+  .validator((input: WithToken & { dateKey: string }) => input)
   .handler(async ({ data }) => {
     await writeAuthority(data.adminToken);
     return backupRecordingDocToDrive(data.dateKey);
   });
 
 export const backupSingleRecordingToDriveFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken & { recordingId: string }) =>
+  .validator((input: WithToken & { recordingId: string }) =>
     z
       .object({ recordingId: z.string().uuid(), adminToken: z.string().nullable().optional() })
       .parse(input),
@@ -89,7 +89,7 @@ export const backupSingleRecordingToDriveFn = createServerFn({ method: "POST" })
 
 /** Realign every active agent's Drive folder (create / rename / move). */
 export const syncAgentDriveFoldersFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken) => input)
+  .validator((input: WithToken) => input)
   .handler(async ({ data }) => {
     await writeAuthority(data.adminToken);
     const settings = await getDriveBackupSettings();
@@ -101,7 +101,7 @@ export const syncAgentDriveFoldersFn = createServerFn({ method: "POST" })
 
 /** Current agent → Drive folder mapping for the IT Console list. */
 export const listAgentDriveFoldersFn = createServerFn({ method: "POST" })
-  .inputValidator((input: WithToken) => input)
+  .validator((input: WithToken) => input)
   .handler(async ({ data }) => {
     await authority(data.adminToken);
     const { listAgentDriveFolders } = await import("./drive-agent-folders.server");

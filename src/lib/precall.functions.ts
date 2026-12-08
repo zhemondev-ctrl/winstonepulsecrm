@@ -30,7 +30,7 @@ async function authorize(token: string | null, leadId: string) {
 
 /** Compact 1-line brief + opener shown right before dialling. */
 export const getQuickBrief = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     await authorize(data.token ?? null, data.leadId);
     const { buildQuickBrief } = await import("@/lib/precall.server");
@@ -43,7 +43,7 @@ export const getQuickBrief = createServerFn({ method: "POST" })
  * own assigned leads. A client-supplied lead id is never proof of ownership.
  */
 export const getPreCallBrief = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.token ?? null);

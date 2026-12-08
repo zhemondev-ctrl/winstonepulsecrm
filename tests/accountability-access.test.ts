@@ -8,7 +8,10 @@ describe("accountability approval authority", () => {
   it("preserves HQ approval", () => {
     expect(accountabilityReviewer("hq")).toBe("Executive HQ");
   });
-  it.each([null, undefined, "leadhub", "agent", "admin", ""])("refuses non-review scope %s", (scope) => {
-    expect(accountabilityReviewer(scope)).toBeNull();
-  });
+  it.each([null, undefined, "leadhub", "agent", "admin", ""])(
+    "refuses non-review scope %s",
+    (scope) => {
+      expect(accountabilityReviewer(scope)).toBeNull();
+    },
+  );
 });

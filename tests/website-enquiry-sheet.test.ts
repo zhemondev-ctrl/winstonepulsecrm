@@ -9,8 +9,16 @@ import {
 } from "@/lib/website-enquiry-sheet";
 
 const row = (leadId: string, extra: Partial<WebsiteEnquiryRow> = {}): WebsiteEnquiryRow => ({
-  leadId, receivedDhaka: "31/10/2026, 13:00", name: "Rahim", phone: "01711111111", source: "os_website",
-  projectInterest: "", budget: "", agentName: "", status: "pending", ...extra,
+  leadId,
+  receivedDhaka: "31/10/2026, 13:00",
+  name: "Rahim",
+  phone: "01711111111",
+  source: "os_website",
+  projectInterest: "",
+  budget: "",
+  agentName: "",
+  status: "pending",
+  ...extra,
 });
 
 describe("Website Enquiries tab", () => {
@@ -29,9 +37,26 @@ describe("Website Enquiries tab", () => {
 
   it("appends new enquiries below existing rows and keeps the HQ note on known rows", () => {
     const existing = [
-      ["30/10/2026, 10:00", "Old", "01700000000", "os_website", "", "", "Unassigned — waiting for LeadHub", "", "pending", "x", "HQ called back", "lead-a"],
+      [
+        "30/10/2026, 10:00",
+        "Old",
+        "01700000000",
+        "os_website",
+        "",
+        "",
+        "Unassigned — waiting for LeadHub",
+        "",
+        "pending",
+        "x",
+        "HQ called back",
+        "lead-a",
+      ],
     ];
-    const plan = planWebsiteEnquiryRows(existing, [row("lead-a", { agentName: "Karim" }), row("lead-b")], "now");
+    const plan = planWebsiteEnquiryRows(
+      existing,
+      [row("lead-a", { agentName: "Karim" }), row("lead-b")],
+      "now",
+    );
     expect(plan.map((p) => p.rowNumber)).toEqual([2, 3]);
     expect(plan[0]!.values[10]).toBe("HQ called back");
     expect(plan[0]!.values[6]).toBe("Assigned");
@@ -47,8 +72,8 @@ describe("Website Enquiries tab", () => {
   });
 
   it("neutralises formula-looking text from the website form", () => {
-    const [p] = planWebsiteEnquiryRows([], [row("lead-x", { name: "=HYPERLINK(\"x\")" })], "now");
-    expect(p!.values[1]).toBe("'=HYPERLINK(\"x\")");
+    const [p] = planWebsiteEnquiryRows([], [row("lead-x", { name: '=HYPERLINK("x")' })], "now");
+    expect(p!.values[1]).toBe('\'=HYPERLINK("x")');
   });
 
   it("reads project and budget only from the saved intake lines", () => {

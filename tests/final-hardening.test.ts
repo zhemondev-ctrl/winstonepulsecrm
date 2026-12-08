@@ -6,7 +6,9 @@ const read = (p: string) => readFileSync(p, "utf8");
 describe("final hardening", () => {
   it("dashboard snapshot has no latest-N caps on calls/messages/events", () => {
     const s = read("src/lib/crm.functions.ts");
-    expect(s).not.toMatch(/call_recordings"\)\s*\.select\("\*"\)\s*\.order\("created_at", \{ ascending: false \}\)\s*\.limit/);
+    expect(s).not.toMatch(
+      /call_recordings"\)\s*\.select\("\*"\)\s*\.order\("created_at", \{ ascending: false \}\)\s*\.limit/,
+    );
     expect(s).not.toMatch(/\.limit\(500\)/);
     expect((s.match(/pageAll\(/g) ?? []).length).toBeGreaterThanOrEqual(6);
   });
@@ -34,7 +36,12 @@ describe("call start ownership", () => {
 import { existsSync } from "node:fs";
 describe("handover documents", () => {
   it("canonical PDFs exist in the project", () => {
-    for (const f of ["public/winstone-system-manual.pdf", "public/winstone-client-handover.pdf", "public/winstone-audit-report.pdf"]) expect(existsSync(f)).toBe(true);
+    for (const f of [
+      "public/winstone-system-manual.pdf",
+      "public/winstone-client-handover.pdf",
+      "public/winstone-audit-report.pdf",
+    ])
+      expect(existsSync(f)).toBe(true);
   });
 });
 
@@ -47,6 +54,12 @@ d2("audit 2026-09-30 fixes", () => {
     e2(s).not.toMatch(/distributeDailyLeads/);
   });
   i2("ingest diagnostics page through every lead", () => {
-    e2(rf2("src/lib/ingest.functions.ts", "utf8")).toMatch(/range\(from, from \+ 999\)/);
+    const s = rf2("src/lib/ingest.functions.ts", "utf8");
+    // Paging moved from a hand-rolled `range(from, from + 999)` to the shared
+    // bounded-parallel helper, so assert the property (every lead is paged with a
+    // range call, and no cap remains) rather than one spelling of it.
+    e2(s).toMatch(/pageAllParallel\(\(from, to\)/);
+    e2(s).toMatch(/\.range\(from, to\)/);
+    e2(s).not.toMatch(/\.limit\(\d+\)/);
   });
 });

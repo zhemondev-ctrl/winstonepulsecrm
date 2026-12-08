@@ -5,8 +5,13 @@ import { projectReportCsv } from "@/lib/project-reports";
 describe("deep-scan warning fixes (2026-10-31)", () => {
   it("project report CSV exports formula-leading project labels as plain text", () => {
     const base = { projectId: "p", active: true, leads: 1, calls: 2, siteVisits: 0, bookings: 0 };
-    const csv = projectReportCsv(["=HYPERLINK(\"x\")", "+1", "-2", "@cmd"].map((project) => ({ ...base, project })));
-    const cells = csv.split(/\r?\n/).slice(1).map((line) => line.split(",")[0]);
+    const csv = projectReportCsv(
+      ['=HYPERLINK("x")', "+1", "-2", "@cmd"].map((project) => ({ ...base, project })),
+    );
+    const cells = csv
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.split(",")[0]);
     expect(cells).toEqual([`"'=HYPERLINK(""x"")"`, `"'+1"`, `"'-2"`, `"'@cmd"`]);
   });
 

@@ -34,9 +34,13 @@ describe("Android test workflow diagnostics", () => {
     for (const m of uploads) expect(Number(m[1])).toBeLessThanOrEqual(7);
   });
   it("uploads only test output and the log — never keys, settings or APKs", () => {
-    const paths = [...tests.matchAll(/path: \|?\s*([\s\S]*?)\n\s+if-no-files-found/g)].map((m) => m[1]).join("\n");
+    const paths = [...tests.matchAll(/path: \|?\s*([\s\S]*?)\n\s+if-no-files-found/g)]
+      .map((m) => m[1])
+      .join("\n");
     expect(paths).toMatch(/reports\/tests/);
-    expect(paths).not.toMatch(/\.jks|\.keystore|\.p12|local\.properties|\.apk|release-out|RUNNER_TEMP/);
+    expect(paths).not.toMatch(
+      /\.jks|\.keystore|\.p12|local\.properties|\.apk|release-out|RUNNER_TEMP/,
+    );
   });
 });
 
@@ -51,7 +55,12 @@ describe("Android official release workflow", () => {
     const check = release.indexOf("Check required signing secrets");
     expect(check).toBeGreaterThan(-1);
     expect(check).toBeLessThan(release.indexOf("actions/checkout@v4"));
-    for (const name of ["ANDROID_KEYSTORE_BASE64", "WINSTONE_KEYSTORE_PASSWORD", "WINSTONE_KEY_ALIAS", "WINSTONE_KEY_PASSWORD"]) {
+    for (const name of [
+      "ANDROID_KEYSTORE_BASE64",
+      "WINSTONE_KEYSTORE_PASSWORD",
+      "WINSTONE_KEY_ALIAS",
+      "WINSTONE_KEY_PASSWORD",
+    ]) {
       expect(release).toContain(`missing+=("${name}")`);
     }
   });

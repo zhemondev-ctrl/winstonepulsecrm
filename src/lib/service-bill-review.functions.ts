@@ -24,7 +24,7 @@ async function requireReviewer(context: {
 }
 
 export const getServiceBillAlert = createServerFn({ method: "GET" })
- .inputValidator((input: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}))
+ .validator((input: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}))
  .handler(async ({ data }) => {
   const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
   const me = await resolveCaller(data.adminToken ?? null, { skipMaintenance: true });
@@ -58,7 +58,7 @@ export const getServiceBillReviewAccess = createServerFn({ method: "GET" })
 
 export const unlockServiceBillDetails = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ pin: z.string().min(1).max(128) }).parse(input))
+  .validator((input: unknown) => z.object({ pin: z.string().min(1).max(128) }).parse(input))
   .handler(async ({ data, context }) => {
     const reviewer = await requireReviewer(context);
     const { unlockServiceBillReview } = await import("@/lib/service-bill-review.server");

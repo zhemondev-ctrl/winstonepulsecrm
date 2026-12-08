@@ -4,13 +4,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, activeOptions: _a, activeProps: _p, ...rest }: { children?: React.ReactNode; to: string; activeOptions?: unknown; activeProps?: unknown }) =>
-    React.createElement("a", { href: to, ...rest }, children),
+  Link: ({
+    children,
+    to,
+    activeOptions: _a,
+    activeProps: _p,
+    ...rest
+  }: {
+    children?: React.ReactNode;
+    to: string;
+    activeOptions?: unknown;
+    activeProps?: unknown;
+  }) => React.createElement("a", { href: to, ...rest }, children),
   useRouterState: ({ select }: { select: (s: unknown) => unknown }) =>
     select({ location: { pathname: "/desk", search: {} } }),
 }));
 vi.mock("@/lib/session", () => ({
-  useMyAccount: () => ({ account: { profile: { name: "Test Agent", employee_id: "E1" } }, scope: "agent" }),
+  useMyAccount: () => ({
+    account: { profile: { name: "Test Agent", employee_id: "E1" } },
+    scope: "agent",
+  }),
   useSignOut: () => () => {},
 }));
 vi.mock("@/assets/winstone-emblem.png.asset.json", () => ({ default: { url: "/logo.png" } }));
@@ -88,7 +101,9 @@ describe("version indicator accessibility", () => {
       await within(badge).findByText(sentence);
       expect(sr.className).toContain("sr-only");
       // Visible shorthand and the dot are hidden from screen readers so nothing is read twice.
-      expect(within(badge).getByTestId("build-badge-visible").getAttribute("aria-hidden")).toBe("true");
+      expect(within(badge).getByTestId("build-badge-visible").getAttribute("aria-hidden")).toBe(
+        "true",
+      );
       expect(badge.querySelector("span.rounded-full")?.getAttribute("aria-hidden")).toBe("true");
     });
   }

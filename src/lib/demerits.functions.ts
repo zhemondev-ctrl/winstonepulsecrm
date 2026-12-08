@@ -5,7 +5,7 @@ const Token = z.object({ adminToken: z.string().nullable().optional() });
 
 /** HQ + IT read the permanent demerit log for one year. */
 export const listAgentDemerits = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.extend({ year: z.number().int().min(2026).max(2100) }).parse(v))
+  .validator((v: unknown) => Token.extend({ year: z.number().int().min(2026).max(2100) }).parse(v))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -47,7 +47,7 @@ export const listAgentDemerits = createServerFn({ method: "POST" })
 
 /** Executive HQ only (HQ PIN): cancel one demerit point, once, with a reason. */
 export const cancelAgentDemerit = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => Token.extend({ reviewId: z.string().uuid(), reason: z.string().trim().min(5).max(1000) }).parse(v))
+  .validator((v: unknown) => Token.extend({ reviewId: z.string().uuid(), reason: z.string().trim().min(5).max(1000) }).parse(v))
   .handler(async ({ data }) => {
     const { adminTokenScope } = await import("@/lib/admin-gate.server");
     if (adminTokenScope(data.adminToken ?? null) !== "hq") throw new Error("Only Executive HQ (HQ PIN) can cancel a demerit — IT cannot");

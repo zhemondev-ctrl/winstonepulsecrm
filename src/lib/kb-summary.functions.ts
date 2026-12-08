@@ -19,7 +19,7 @@ export const KB_SUMMARY_PROMPT = `তুমি Winstone-এর সাপোর�
 - শুধু সারসংক্ষেপের লেখা দেবে — কোনো শিরোনাম, বুলেট বা markdown নয়।`;
 
 export const kbArticleSummary = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),

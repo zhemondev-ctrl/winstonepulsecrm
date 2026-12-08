@@ -14,8 +14,16 @@ const good: ApkInspection = {
   signatureVerified: true,
   problems: [],
 };
-const opts = { expectedSha256: sha, approvedSigner: APPROVED_SIGNER_SHA256, packageName: "com.winstone.connect", currentVersionCode: 32 };
-const failed = (i: ApkInspection, o = opts) => apkReleaseChecks(i, o).filter((c) => !c.ok).map((c) => c.id);
+const opts = {
+  expectedSha256: sha,
+  approvedSigner: APPROVED_SIGNER_SHA256,
+  packageName: "com.winstone.connect",
+  currentVersionCode: 32,
+};
+const failed = (i: ApkInspection, o = opts) =>
+  apkReleaseChecks(i, o)
+    .filter((c) => !c.ok)
+    .map((c) => c.id);
 
 describe("new APK upload checks before the download card changes", () => {
   it("a signed 2.22 (33) with the approved key and matching checksum passes every check", () => {
@@ -38,7 +46,9 @@ describe("new APK upload checks before the download card changes", () => {
     expect(failed({ ...good, signerSha256s: ["00".repeat(32)] })).toEqual(["signer"]);
   });
   it("an extra second signer is rejected", () => {
-    expect(failed({ ...good, signerSha256s: [APPROVED_SIGNER_SHA256, "00".repeat(32)] })).toEqual(["signer"]);
+    expect(failed({ ...good, signerSha256s: [APPROVED_SIGNER_SHA256, "00".repeat(32)] })).toEqual([
+      "signer",
+    ]);
   });
   it("a file whose signature or contents do not verify is rejected", () => {
     expect(failed({ ...good, signatureVerified: false })).toEqual(["signature"]);

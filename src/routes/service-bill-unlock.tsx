@@ -20,14 +20,22 @@ import {
   unlockServiceBillDetails,
 } from "@/lib/service-bill-review.functions";
 import { dhakaTime } from "@/lib/maintenance-rules";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/service-bill-unlock")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Service bill unlock"
+      whatBn="সার্ভিস বিল আনলক"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Secure Service Bill Review — Winstone Pulse" },
+      { title: "Secure Service Bill Review — WinFlux" },
       { name: "description", content: "Restricted human review of the Winstone IT service bill." },
-      { property: "og:title", content: "Secure Service Bill Review — Winstone Pulse" },
+      { property: "og:title", content: "Secure Service Bill Review — WinFlux" },
       {
         property: "og:description",
         content: "Authorized review-only access; no payment execution.",
@@ -182,8 +190,8 @@ function PinGate() {
           }}
         >
           <p className="text-sm text-muted-foreground">
-            CRM admin role যাচাইয়ের পর server-side review PIN দিন। Credential সংরক্ষণ বা audit করা
-            হয় না।
+            CRM admin role যাচাইয়ের পর server-side review PIN দিন। Credential সংরক্ষণ বা audit করা হয়
+            না।
           </p>
           <Input
             aria-label="Service bill review PIN"

@@ -8,7 +8,7 @@ export const MD_APPROVAL_REPORT = {
 } as const;
 
 export const getMdApprovalReportLink = createServerFn({ method: "POST" })
-  .inputValidator((value: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(value))
+  .validator((value: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(value))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("./access.server");
     const caller = await resolveCaller(data.adminToken);

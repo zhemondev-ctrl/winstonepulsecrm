@@ -11,7 +11,12 @@ import {
 } from "@/lib/maintenance-rules";
 
 const lockAt = defaultLockAt("2026-10");
-const base = { lockAt, paymentStatus: "unpaid" as const, unlockStatus: "none" as const, unlockExpiresAt: null };
+const base = {
+  lockAt,
+  paymentStatus: "unpaid" as const,
+  unlockStatus: "none" as const,
+  unlockExpiresAt: null,
+};
 
 describe("maintenance lock rule", () => {
   it("locks at 15th 00:00 Asia/Dhaka", () => {
@@ -19,19 +24,30 @@ describe("maintenance lock rule", () => {
     expect(dhakaPeriod(new Date("2026-10-14T18:30:00Z"))).toBe("2026-10");
   });
   it("14th stays active (grace)", () => {
-    expect(decide({ ...base, now: new Date("2026-10-14T10:00:00Z") })).toEqual({ locked: false, stage: "due_today" });
+    expect(decide({ ...base, now: new Date("2026-10-14T10:00:00Z") })).toEqual({
+      locked: false,
+      stage: "due_today",
+    });
   });
   it("15th unpaid locks", () => {
     expect(decide({ ...base, now: new Date("2026-10-14T18:00:01Z") }).locked).toBe(true);
   });
   it("verified stays active", () => {
-    expect(decide({ ...base, paymentStatus: "verified", now: new Date("2026-10-20T00:00:00Z") }).locked).toBe(false);
+    expect(
+      decide({ ...base, paymentStatus: "verified", now: new Date("2026-10-20T00:00:00Z") }).locked,
+    ).toBe(false);
   });
   it("pending payment does not unlock", () => {
-    expect(decide({ ...base, paymentStatus: "pending", now: new Date("2026-10-20T00:00:00Z") }).locked).toBe(true);
+    expect(
+      decide({ ...base, paymentStatus: "pending", now: new Date("2026-10-20T00:00:00Z") }).locked,
+    ).toBe(true);
   });
   it("architect unlock is active until expiry, then relocks", () => {
-    const u = { ...base, unlockStatus: "approved" as const, unlockExpiresAt: "2026-10-20T04:00:00Z" };
+    const u = {
+      ...base,
+      unlockStatus: "approved" as const,
+      unlockExpiresAt: "2026-10-20T04:00:00Z",
+    };
     expect(decide({ ...u, now: new Date("2026-10-20T03:59:00Z") }).stage).toBe("unlocked");
     expect(decide({ ...u, now: new Date("2026-10-20T04:00:00Z") }).locked).toBe(true);
   });
@@ -44,10 +60,34 @@ describe("maintenance lock rule", () => {
 
 describe("architect identity", () => {
   it("accepts only the verified Google account", () => {
-    expect(isArchitectIdentity({ email: "zhemongrowth@gmail.com", emailConfirmed: true, providers: ["google"] })).toBe(true);
-    expect(isArchitectIdentity({ email: "zhemongrowth@gmail.com", emailConfirmed: true, providers: ["email"] })).toBe(false);
-    expect(isArchitectIdentity({ email: "someone@gmail.com", emailConfirmed: true, providers: ["google"] })).toBe(false);
-    expect(isArchitectIdentity({ email: "zhemongrowth@gmail.com", emailConfirmed: false, providers: ["google"] })).toBe(false);
+    expect(
+      isArchitectIdentity({
+        email: "zhemongrowth@gmail.com",
+        emailConfirmed: true,
+        providers: ["google"],
+      }),
+    ).toBe(true);
+    expect(
+      isArchitectIdentity({
+        email: "zhemongrowth@gmail.com",
+        emailConfirmed: true,
+        providers: ["email"],
+      }),
+    ).toBe(false);
+    expect(
+      isArchitectIdentity({
+        email: "someone@gmail.com",
+        emailConfirmed: true,
+        providers: ["google"],
+      }),
+    ).toBe(false);
+    expect(
+      isArchitectIdentity({
+        email: "zhemongrowth@gmail.com",
+        emailConfirmed: false,
+        providers: ["google"],
+      }),
+    ).toBe(false);
   });
 });
 

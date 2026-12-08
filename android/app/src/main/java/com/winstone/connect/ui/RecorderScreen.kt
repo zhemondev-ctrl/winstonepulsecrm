@@ -59,8 +59,11 @@ data class VoiceNote(
 private object RecorderApi {
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(180, TimeUnit.SECONDS)
+        // Listing voice notes is a plain GET; three minutes of read timeout only let
+        // the screen sit frozen. The write timeout stays long: audio uploads stream.
+        .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(120, TimeUnit.SECONDS)
+        .callTimeout(150, TimeUnit.SECONDS)
         .build()
     private val url get() = WinstoneApi.BASE_URL + "/api/public/agent/recorder"
 

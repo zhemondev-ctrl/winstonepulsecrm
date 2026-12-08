@@ -8,7 +8,7 @@ const fileName = (path: string) => path.split("/").pop() ?? path;
 
 /** HQ/IT PIN only: short-lived private download link for the agent phone app. Read-only. */
 export const getApkDownloadLink = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => tokenInput.parse(i ?? {}))
+  .validator((i: unknown) => tokenInput.parse(i ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken ?? null));
@@ -24,7 +24,7 @@ export const getApkDownloadLink = createServerFn({ method: "POST" })
 
 /** HQ/IT PIN only: the facts of the file currently offered in the IT Console download. */
 export const getCurrentApkRelease = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => tokenInput.parse(i ?? {}))
+  .validator((i: unknown) => tokenInput.parse(i ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     requireAuthority(await resolveCaller(data.adminToken ?? null));

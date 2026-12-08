@@ -19,7 +19,7 @@ const Input = z
  * agent phones. No writes; only the safe DTO fields leave the server.
  */
 export const listAndroidSyncFailures = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Input.parse(i))
+  .validator((i: unknown) => Input.parse(i))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -66,7 +66,7 @@ export const listAndroidSyncFailures = createServerFn({ method: "POST" })
  * call-related failures with reason and retry state. Phone numbers are never selected.
  */
 export const listCallSyncAudit = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Input.parse(i))
+  .validator((i: unknown) => Input.parse(i))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

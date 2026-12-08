@@ -18,7 +18,7 @@ const TranscribeInput = z.object({
 export const transcribeAudio = createServerFn({ method: "POST" })
   // Signed-in users only: every call spends AI credit.
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => TranscribeInput.parse(input))
+  .validator((input: unknown) => TranscribeInput.parse(input))
   .handler(async ({ data }) => {
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) throw new Error("STT gateway not configured");

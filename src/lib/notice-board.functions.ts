@@ -29,7 +29,7 @@ async function accessibleNoticeIds(caller: Awaited<ReturnType<typeof callerFor>>
 }
 
 export const listNoticeBoard = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -73,7 +73,7 @@ export const listNoticeBoard = createServerFn({ method: "POST" })
   });
 
 export const listNoticeRecipients = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }) => {
     await callerFor(data.adminToken, "recipients");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -88,7 +88,7 @@ export const listNoticeRecipients = createServerFn({ method: "POST" })
   });
 
 export const publishNotice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       title: z.string().trim().min(2).max(160),
       body: z.string().trim().min(2).max(4000),
@@ -160,7 +160,7 @@ export const publishNotice = createServerFn({ method: "POST" })
   });
 
 export const markNoticeRead = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ noticeId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => Base.extend({ noticeId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const caller = await callerFor(data.adminToken, "read");
     if (!caller.profile) return { ok: true };
@@ -177,7 +177,7 @@ export const markNoticeRead = createServerFn({ method: "POST" })
   });
 
 export const replyToNotice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.extend({ noticeId: z.string().uuid(), body: z.string().trim().min(1).max(2000) }).parse(input))
+  .validator((input: unknown) => Base.extend({ noticeId: z.string().uuid(), body: z.string().trim().min(1).max(2000) }).parse(input))
   .handler(async ({ data }) => {
     const caller = await callerFor(data.adminToken, "reply");
     const ids = await accessibleNoticeIds(caller);

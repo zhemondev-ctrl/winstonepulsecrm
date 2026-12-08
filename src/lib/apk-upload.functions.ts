@@ -11,7 +11,7 @@ async function requireFullIt(token: string | null | undefined) {
 
 /** Full IT PIN: a one-time signed upload slot in the private android-apk bucket (incoming/ only). */
 export const createApkUploadSlot = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(i))
+  .validator((i: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(i))
   .handler(async ({ data }) => {
     await requireFullIt(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -37,7 +37,7 @@ const verifyInput = z
  * publish is requested — make it the IT Console download.
  */
 export const verifyApkUpload = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => verifyInput.parse(i))
+  .validator((i: unknown) => verifyInput.parse(i))
   .handler(async ({ data }) => {
     await requireFullIt(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 export const getDailyAllocation = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     surface: z.enum(["hq", "leadhub", "self"]),
     adminToken: z.string().nullable().optional(),
   }).parse(input))

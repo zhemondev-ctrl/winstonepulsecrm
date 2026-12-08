@@ -62,7 +62,7 @@ export async function buildWeeklyRecoveryPdf(input: {
     y -= 6;
   };
 
-  text("Winstone Pulse - Executive HQ", M, 9, bold, muted); y -= 20;
+  text("WinFlux - Executive HQ", M, 9, bold, muted); y -= 20;
   text("Weekly Recovery review", M, 20, bold, accent); y -= 18;
   text(`Week ${from} to ${to} (Dhaka)  -  generated ${input.generatedAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}`, M, 9, font, muted); y -= 14;
   text("Read-only. A gap in verified calls is a review signal, not proof of fault. No lead was changed.", M, 9, font, muted); y -= 22;
@@ -113,6 +113,6 @@ export async function buildWeeklyRecoveryPdf(input: {
   if (rows.length > list.length) { text(`+ ${rows.length - list.length} more in the CRM Recovery review tab.`, M, 9, font, muted); y -= 14; }
 
   const pages = doc.getPages();
-  pages.forEach((p, i) => p.drawText(`Page ${i + 1} of ${pages.length}  -  Winstone Pulse Recovery review`, { x: M, y: 28, size: 8, font, color: muted }));
+  pages.forEach((p, i) => p.drawText(`Page ${i + 1} of ${pages.length}  -  WinFlux Recovery review`, { x: M, y: 28, size: 8, font, color: muted }));
   return doc.save();
 }

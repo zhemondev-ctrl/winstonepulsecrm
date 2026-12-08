@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /** Rotation happens only in the managed secret form, never through an app request. */
 export const inspectMetaCredentialSafety = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(input))
   .handler(async ({ data }) => {
     const { requireAdminToken } = await import("@/lib/admin-gate.server");
     requireAdminToken(data.adminToken);
@@ -18,7 +18,7 @@ export const inspectMetaCredentialSafety = createServerFn({ method: "POST" })
   });
 
 export const inspectMetaConnection = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(input))
   .handler(async ({ data }) => {
     const { requireAdminToken } = await import("@/lib/admin-gate.server");
     requireAdminToken(data.adminToken);

@@ -59,7 +59,10 @@ describe("Installable test APK workflow", () => {
   });
 
   it("records the public signer digest but never a key file", () => {
-    expect(workflow).toContain("apksigner verify --print-certs");
+    // The binary is resolved from the SDK build-tools dir, so it is quoted as a
+    // variable rather than a bare command; what matters is that only the public
+    // certificate is read.
+    expect(workflow).toMatch(/apksigner"? verify --print-certs/);
     expect(workflow).not.toMatch(/keytool|storepass|keypass/);
   });
 

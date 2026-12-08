@@ -14,10 +14,14 @@ vi.mock("@/integrations/supabase/client.server", () => ({
       let key = "";
       const chain: Record<string, unknown> = {
         select: () => chain,
-        eq: (_k: string, v: string) => { key = v; return chain; },
-        maybeSingle: async () => s.markerReadFails
-          ? { data: null, error: { message: "read failed" } }
-          : { data: s.markers.has(key) ? { id: "m" } : null, error: null },
+        eq: (_k: string, v: string) => {
+          key = v;
+          return chain;
+        },
+        maybeSingle: async () =>
+          s.markerReadFails
+            ? { data: null, error: { message: "read failed" } }
+            : { data: s.markers.has(key) ? { id: "m" } : null, error: null },
         insert: async (row: Record<string, unknown>) => {
           if (table === "sync_events") {
             const k = String(row.idempotency_key);
@@ -43,9 +47,20 @@ import { logLeadEventOnce } from "@/lib/lead-events-once.server";
 
 const LEAD = "11111111-1111-4111-8111-111111111111";
 const started = (callUid: string) =>
-  logLeadEventOnce({ onceKey: `call:${callUid}`, leadId: LEAD, agentId: "agent-a", kind: "call_started", detail: "x" });
+  logLeadEventOnce({
+    onceKey: `call:${callUid}`,
+    leadId: LEAD,
+    agentId: "agent-a",
+    kind: "call_started",
+    detail: "x",
+  });
 
-beforeEach(() => { s.markers.clear(); s.history = []; s.markerReadFails = false; s.historyWriteFails = false; });
+beforeEach(() => {
+  s.markers.clear();
+  s.history = [];
+  s.markerReadFails = false;
+  s.historyWriteFails = false;
+});
 
 describe("call history entries are written once per physical call", () => {
   it("a retried request for the same call adds no second entry", async () => {

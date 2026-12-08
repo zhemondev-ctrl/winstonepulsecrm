@@ -10,19 +10,33 @@ import { visibleItStep } from "@/lib/access-navigation";
 import { takeArchitectReturnFocus } from "@/lib/access-focus";
 import { lovable } from "@/integrations/lovable/index";
 import { verifyItOperator } from "@/lib/it-operator-login";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/it-access")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="IT access"
+      whatBn="আইটি অ্যাক্সেস"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { step?: string } => typeof search["step"] === "string" ? { step: search["step"] } : {},
-  head: () => ({ meta: [
-    { title: "IT access — Winstone Pulse" },
-    { name: "description", content: "IT PIN verification and operator sign-in for Winstone Pulse." },
-    { property: "og:title", content: "IT access — Winstone Pulse" },
-    { property: "og:description", content: "Restricted operator and System Architect access." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-    { name: "robots", content: "noindex, nofollow" },
-  ] }),
+  validateSearch: (search: Record<string, unknown>): { step?: string } =>
+    typeof search["step"] === "string" ? { step: search["step"] } : {},
+  head: () => ({
+    meta: [
+      { title: "IT access — WinFlux" },
+      {
+        name: "description",
+        content: "IT PIN verification and operator sign-in for WinFlux.",
+      },
+      { property: "og:title", content: "IT access — WinFlux" },
+      { property: "og:description", content: "Restricted operator and System Architect access." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: ItAccess,
 });
 
@@ -42,27 +56,46 @@ function ItAccess() {
     if (step === "pin" || step === "password") return;
     const fromArchitect = takeArchitectReturnFocus();
     const frame = requestAnimationFrame(() => {
-      const target = fromArchitect ? architectTrigger.current ?? pinTrigger.current : step === "operator" ? googleButton.current : pinTrigger.current;
+      const target = fromArchitect
+        ? (architectTrigger.current ?? pinTrigger.current)
+        : step === "operator"
+          ? googleButton.current
+          : pinTrigger.current;
       target?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
   }, [step]);
   const returnTo = (fallback: "entry" | "operator") => {
     if (router.history.canGoBack()) router.history.back();
-    else void navigate({ to: "/it-access", search: fallback === "entry" ? {} : { step: fallback }, replace: true });
+    else
+      void navigate({
+        to: "/it-access",
+        search: fallback === "entry" ? {} : { step: fallback },
+        replace: true,
+      });
   };
   const finishGoogleLogin = async () => {
-    await verifyItOperator(() => getMyAccount({ data: { adminToken: null } }), () => supabase.auth.signOut());
+    await verifyItOperator(
+      () => getMyAccount({ data: { adminToken: null } }),
+      () => supabase.auth.signOut(),
+    );
     toast.success("IT Operator signed in");
     await navigate({ to: "/system" });
   };
   useEffect(() => {
-    if (!pinVerified || step !== "operator" || sessionStorage.getItem("it-google-return") !== "pending") return;
+    if (
+      !pinVerified ||
+      step !== "operator" ||
+      sessionStorage.getItem("it-google-return") !== "pending"
+    )
+      return;
     sessionStorage.removeItem("it-google-return");
     setGooglePending(true);
-    void finishGoogleLogin().catch((error: unknown) => {
-      setGoogleError(error instanceof Error ? error.message : "Google লগইন সম্পন্ন হয়নি।");
-    }).finally(() => setGooglePending(false));
+    void finishGoogleLogin()
+      .catch((error: unknown) => {
+        setGoogleError(error instanceof Error ? error.message : "Google লগইন সম্পন্ন হয়নি।");
+      })
+      .finally(() => setGooglePending(false));
   }, [pinVerified, step]);
   const continueWithGoogle = async () => {
     setGooglePending(true);
@@ -80,30 +113,126 @@ function ItAccess() {
     } catch (error) {
       sessionStorage.removeItem("it-google-return");
       setGoogleError(error instanceof Error ? error.message : "Google লগইন সম্পন্ন হয়নি।");
-    } finally { setGooglePending(false); }
+    } finally {
+      setGooglePending(false);
+    }
   };
-  return <main className="mx-auto min-h-dvh max-w-md space-y-6 px-4 py-8 sm:py-12">
-    {step === "operator" || step === "password" ? <Button variant="ghost" size="sm" disabled={googlePending} onClick={() => returnTo(step === "password" ? "operator" : "entry")}><ArrowLeft className="size-4" />আগের ধাপে ফিরে যান</Button> : <Button asChild variant="ghost" size="sm"><Link to="/"><ArrowLeft className="size-4" />হোমে ফিরে যান</Link></Button>}
-    <header className="flex items-center gap-3 border-b border-border pb-4">
-      <ShieldCheck className="size-6 text-primary" />
-      <h1 className="text-xl font-semibold">IT Console access</h1>
-    </header>
-    <section className="space-y-3">
-      <h2 className="flex items-center gap-2 text-base font-semibold"><KeyRound className="size-4" />১. IT Console PIN</h2>
-      <Button asChild variant={step === "operator" || step === "password" ? "outline" : "default"}><Link ref={pinTrigger} to="/it-access" search={{ step: "pin" }}>{step === "operator" || step === "password" ? "PIN যাচাই হয়েছে" : "PIN দিয়ে আনলক"}</Link></Button>
-    </section>
-    {step === "operator" && <section className="space-y-4 border-t border-border pt-5">
-      <h2 className="text-base font-semibold">২. IT Operator লগইন</h2>
-      <Button ref={googleButton} type="button" variant="outline" className="google-sign-in w-full" disabled={googlePending} onClick={() => void continueWithGoogle()}>
-        {googlePending ? <Loader2 className="size-[18px] animate-spin" /> : <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="size-[18px] shrink-0"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>}
-        Google দিয়ে চালিয়ে যান
-      </Button>
-      {googleError && <p role="alert" className="text-sm text-destructive">{googleError}</p>}
-      <div className="space-y-3 border-t border-border pt-5">
-        <h2 className="text-base font-semibold">System Architect</h2>
-        <Button asChild variant="outline" className="w-full"><Link ref={architectTrigger} to="/tech"><ShieldCheck className="size-4" />Architect হিসেবে প্রবেশ</Link></Button>
-      </div>
-    </section>}
-    <AdminPinDialog open={step === "pin"} onCloseAutoFocus={(event) => { event.preventDefault(); (step === "operator" ? googleButton.current : pinTrigger.current)?.focus({ preventScroll: true }); }} onOpenChange={(open) => { if (!open) queueMicrotask(() => { if (!unlocking.current) returnTo("entry"); unlocking.current = false; }); }} surface="system" onUnlocked={() => { unlocking.current = true; setPinVerified(true); void navigate({ to: "/it-access", search: { step: "operator" }, replace: true }); }} />
-  </main>;
+  return (
+    <main className="mx-auto min-h-dvh max-w-md space-y-6 px-4 py-8 sm:py-12">
+      {step === "operator" || step === "password" ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={googlePending}
+          onClick={() => returnTo(step === "password" ? "operator" : "entry")}
+        >
+          <ArrowLeft className="size-4" />
+          আগের ধাপে ফিরে যান
+        </Button>
+      ) : (
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/">
+            <ArrowLeft className="size-4" />
+            হোমে ফিরে যান
+          </Link>
+        </Button>
+      )}
+      <header className="flex items-center gap-3 border-b border-border pb-4">
+        <ShieldCheck className="size-6 text-primary" />
+        <h1 className="text-xl font-semibold">IT Console access</h1>
+      </header>
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <KeyRound className="size-4" />
+          ১. IT Console PIN
+        </h2>
+        <Button
+          asChild
+          variant={step === "operator" || step === "password" ? "outline" : "default"}
+        >
+          <Link ref={pinTrigger} to="/it-access" search={{ step: "pin" }}>
+            {step === "operator" || step === "password" ? "PIN যাচাই হয়েছে" : "PIN দিয়ে আনলক"}
+          </Link>
+        </Button>
+      </section>
+      {step === "operator" && (
+        <section className="space-y-4 border-t border-border pt-5">
+          <h2 className="text-base font-semibold">২. IT Operator লগইন</h2>
+          <Button
+            ref={googleButton}
+            type="button"
+            variant="outline"
+            className="google-sign-in w-full"
+            disabled={googlePending}
+            onClick={() => void continueWithGoogle()}
+          >
+            {googlePending ? (
+              <Loader2 className="size-[18px] animate-spin" />
+            ) : (
+              <svg
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                className="size-[18px] shrink-0"
+              >
+                <path
+                  fill="var(--google-brand-blue)"
+                  d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                />
+                <path
+                  fill="var(--google-brand-green)"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                />
+                <path
+                  fill="var(--google-brand-yellow)"
+                  d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                />
+                <path
+                  fill="var(--google-brand-red)"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                />
+              </svg>
+            )}
+            Google দিয়ে চালিয়ে যান
+          </Button>
+          {googleError && (
+            <p role="alert" className="text-sm text-destructive">
+              {googleError}
+            </p>
+          )}
+          <div className="space-y-3 border-t border-border pt-5">
+            <h2 className="text-base font-semibold">System Architect</h2>
+            <Button asChild variant="outline" className="w-full">
+              <Link ref={architectTrigger} to="/tech">
+                <ShieldCheck className="size-4" />
+                Architect হিসেবে প্রবেশ
+              </Link>
+            </Button>
+          </div>
+        </section>
+      )}
+      <AdminPinDialog
+        open={step === "pin"}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          (step === "operator" ? googleButton.current : pinTrigger.current)?.focus({
+            preventScroll: true,
+          });
+        }}
+        onOpenChange={(open) => {
+          if (!open)
+            queueMicrotask(() => {
+              if (!unlocking.current) returnTo("entry");
+              unlocking.current = false;
+            });
+        }}
+        surface="system"
+        onUnlocked={() => {
+          unlocking.current = true;
+          setPinVerified(true);
+          void navigate({ to: "/it-access", search: { step: "operator" }, replace: true });
+        }}
+      />
+    </main>
+  );
 }

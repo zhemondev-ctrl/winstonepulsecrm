@@ -27,16 +27,17 @@ import {
 export const Route = createFileRoute("/inbox")({
   head: () => ({
     meta: [
-      { title: "Support & Messenger Inbox — Winstone Pulse" },
+      { title: "Support & Messenger Inbox — WinFlux" },
       {
         name: "description",
         content:
-          "Separate Support Desk and Messenger queues in Winstone Pulse; Messenger remains a disconnected demo until verified setup.",
+          "Separate Support Desk and Messenger queues in WinFlux; Messenger remains a disconnected demo until verified setup.",
       },
-      { property: "og:title", content: "Support & Messenger Inbox — Winstone Pulse" },
+      { property: "og:title", content: "Support & Messenger Inbox — WinFlux" },
       {
         property: "og:description",
-        content: "Separate support and Messenger workspaces with existing access controls and honest connection status.",
+        content:
+          "Separate support and Messenger workspaces with existing access controls and honest connection status.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -58,11 +59,19 @@ export const Route = createFileRoute("/inbox")({
 function InboxPage() {
   const t = useT();
   const [queue, setQueue] = useState("support");
-  return <AppShell><MessengerConnectionStatus /><Tabs value={queue} onValueChange={setQueue}>
-    <TabsList className="mb-4"><TabsTrigger value="support">Support Desk</TabsTrigger><TabsTrigger value="messenger">{t({ bn: "Messenger", en: "Messenger" })}</TabsTrigger></TabsList>
-    <TabsContent value="support">{queue === "support" && <SupportInbox />}</TabsContent>
-    <TabsContent value="messenger">{queue === "messenger" && <MessengerInbox />}</TabsContent>
-  </Tabs></AppShell>;
+  return (
+    <AppShell>
+      <MessengerConnectionStatus />
+      <Tabs value={queue} onValueChange={setQueue}>
+        <TabsList className="mb-4">
+          <TabsTrigger value="support">Support Desk</TabsTrigger>
+          <TabsTrigger value="messenger">{t({ bn: "Messenger", en: "Messenger" })}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="support">{queue === "support" && <SupportInbox />}</TabsContent>
+        <TabsContent value="messenger">{queue === "messenger" && <MessengerInbox />}</TabsContent>
+      </Tabs>
+    </AppShell>
+  );
 }
 
 function SupportInbox() {

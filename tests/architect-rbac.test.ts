@@ -12,7 +12,12 @@ const block = (name: string) => {
 
 describe("IT cannot approve payments or unlock by itself", () => {
   it("IT actions only submit, never verify or approve", () => {
-    for (const n of ["submitMaintenancePayment", "withdrawMaintenancePayment", "requestSystemUnlock", "itMaintenance"]) {
+    for (const n of [
+      "submitMaintenancePayment",
+      "withdrawMaintenancePayment",
+      "requestSystemUnlock",
+      "itMaintenance",
+    ]) {
       const b = block(n);
       expect(b, n).toMatch(/itCaller/);
       expect(b, n).not.toMatch(/architectReviewPayment|architectDecide/);
@@ -30,8 +35,20 @@ describe("IT cannot approve payments or unlock by itself", () => {
     expect(b).toMatch(/architectFromRequest/);
     expect(b).toMatch(/credentialMatches/);
     expect(b).toMatch(/recentFailures\(\)\) >= 5/);
-    expect(isArchitectIdentity({ email: "zhemongrowth@gmail.com", emailConfirmed: true, providers: ["google"] })).toBe(true);
-    expect(isArchitectIdentity({ email: "it@winstonebd.com", emailConfirmed: true, providers: ["google"] })).toBe(false);
+    expect(
+      isArchitectIdentity({
+        email: "zhemongrowth@gmail.com",
+        emailConfirmed: true,
+        providers: ["google"],
+      }),
+    ).toBe(true);
+    expect(
+      isArchitectIdentity({
+        email: "it@winstonebd.com",
+        emailConfirmed: true,
+        providers: ["google"],
+      }),
+    ).toBe(false);
   });
   it("the hidden /tech page is not indexed and holds no PIN", () => {
     const page = readFileSync("src/routes/tech.tsx", "utf8");

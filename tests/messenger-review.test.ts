@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { reviewMessengerMessage, type ReviewStore, type StoredMessage } from "@/lib/messenger-review.server";
+import {
+  reviewMessengerMessage,
+  type ReviewStore,
+  type StoredMessage,
+} from "@/lib/messenger-review.server";
 
 const stored: StoredMessage = {
   id: "message-1",
@@ -25,15 +29,31 @@ function store(overrides: Partial<ReviewStore> = {}): ReviewStore & { linked: st
 }
 
 const intakeCalls: { name: string; phone: string; ownerId: string | null; source?: string }[] = [];
-const intake = async (lead: { name: string; phoneNumber: string; ownerId: string | null; source?: string }) => {
-  intakeCalls.push({ name: lead.name, phone: lead.phoneNumber, ownerId: lead.ownerId, source: lead.source });
+const intake = async (lead: {
+  name: string;
+  phoneNumber: string;
+  ownerId: string | null;
+  source?: string;
+}) => {
+  intakeCalls.push({
+    name: lead.name,
+    phone: lead.phoneNumber,
+    ownerId: lead.ownerId,
+    source: lead.source,
+  });
   return { leadId: "lead-1", duplicate: false, assignedTo: null };
 };
 
 it("creates the lead unassigned through canonical intake with messenger source", async () => {
   intakeCalls.length = 0;
   const result = await reviewMessengerMessage(
-    { messageId: stored.id, name: "রহিম উদ্দিন", phone: "01712345678", consentConfirmed: true, actorLabel: "IT" },
+    {
+      messageId: stored.id,
+      name: "রহিম উদ্দিন",
+      phone: "01712345678",
+      consentConfirmed: true,
+      actorLabel: "IT",
+    },
     { store: store(), intake },
   );
   expect(result).toEqual({ ok: true, leadId: "lead-1", duplicate: false, assignedTo: null });
@@ -55,7 +75,12 @@ it("refuses when staff has not confirmed customer consent", async () => {
 it("refuses when the message is not genuinely stored", async () => {
   intakeCalls.length = 0;
   const result = await reviewMessengerMessage(
-    { messageId: "demo-thread-not-stored", name: "রহিম", phone: "01712345678", consentConfirmed: true },
+    {
+      messageId: "demo-thread-not-stored",
+      name: "রহিম",
+      phone: "01712345678",
+      consentConfirmed: true,
+    },
     { store: store(), intake },
   );
   expect(result).toEqual({ ok: false, code: "MESSAGE_NOT_STORED" });

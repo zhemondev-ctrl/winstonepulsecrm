@@ -1,5 +1,5 @@
 /**
- * Winstone Pulse offline shell.
+ * WinFlux offline shell.
  *
  * Small and honest: navigations and static assets are served from a runtime
  * cache when the network is unavailable, so an agent can still open the CRM,
@@ -7,9 +7,54 @@
  * pretends a write reached the server — writes go through the local queue in
  * src/lib/offline-queue.ts and only sync when the network is back.
  */
-const CACHE = "winstone-shell-v4";
+const CACHE = "winstone-shell-v5";
 
-self.addEventListener("install", () => self.skipWaiting());
+/**
+ * What a first visit must leave behind for the offline shell to be honest.
+ *
+ * Before this, nothing was pre-cached: the shell only ever held pages the agent had
+ * already opened, so a phone that had visited once still showed the browser's offline
+ * error on a second visit — the service worker existed but had nothing to serve. The
+ * list is deliberately small (the shell, its stylesheet and the two first-paint
+ * fonts). Route chunks stay runtime-cached: pre-fetching every screen would cost
+ * more than it saves on the same 3G link this is meant to survive.
+ */
+const PRECACHE = [
+  "/",
+  "/manifest.webmanifest",
+  "/fonts/inter-400-latin.woff2",
+  "/fonts/hind-siliguri-400-bengali.woff2",
+];
+
+/**
+ * Mark a cached page as served-from-cache. `Response` from `cache.match` is
+ * immutable in the headers sense, so a new one is built rather than mutated.
+ */
+function withOfflineHeader(response) {
+  try {
+    const headers = new Headers(response.headers);
+    headers.set("x-served-from-cache", "1");
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  } catch {
+    return response;
+  }
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      // `addAll` rejects the whole batch if any single URL fails. A deployment where
+      // one font is renamed must not leave the agent with no worker at all, so each
+      // URL is added on its own and failures are ignored on purpose.
+      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => undefined))))
+      .then(() => self.skipWaiting()),
+  );
+});
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -46,10 +91,14 @@ self.addEventListener("fetch", (event) => {
           void caches.open(CACHE).then((cache) => cache.put(request, copy));
           return response;
         })
+        // Offline: the cached page is served, but it must not claim to be current.
+        // The offline bar (OfflineSyncBar) already tells the agent the truth about
+        // writes; this header is the machine-readable half of the same statement.
         .catch(() =>
           caches
             .match(request)
             .then((hit) => hit ?? caches.match("/"))
+            .then((hit) => (hit ? withOfflineHeader(hit) : hit))
             .then(
               (hit) =>
                 hit ??
@@ -59,6 +108,32 @@ self.addEventListener("fetch", (event) => {
                 }),
             ),
         ),
+    );
+    return;
+  }
+
+  // Hashed build output is immutable, so a cache hit can never be stale: serve it
+  // from cache and skip the network entirely. This is what makes a repeat visit
+  // instant on a weak link, and it is safe precisely because the filename changes
+  // whenever the bytes do.
+  const immutable =
+    request.destination === "script" ||
+    request.destination === "style" ||
+    url.pathname.startsWith("/assets/") ||
+    url.pathname.startsWith("/fonts/");
+  if (immutable) {
+    event.respondWith(
+      caches.match(request).then(
+        (hit) =>
+          hit ??
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              void caches.open(CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          }),
+      ),
     );
     return;
   }

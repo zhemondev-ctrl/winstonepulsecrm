@@ -1,10 +1,15 @@
+import { jsonSafeMock } from "./device-auth-mock";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 
 // Isolated: every database call is mocked — nothing is written anywhere.
 const s = vi.hoisted(() => ({
   intake: null as null | Record<string, unknown>,
-  collection: null as null | { agentId: string; requestKey: string; rows: Array<Record<string, unknown>> },
+  collection: null as null | {
+    agentId: string;
+    requestKey: string;
+    rows: Array<Record<string, unknown>>;
+  },
   rpc: [] as Array<{ fn: string; args: Record<string, unknown> }>,
   rpcResult: { data: null as unknown, error: null as null | { message: string } },
   leadUpdates: 0,
@@ -21,6 +26,7 @@ const s = vi.hoisted(() => ({
 }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (v: unknown) => v }));
 vi.mock("@/lib/device-auth.server", () => ({
+  ...jsonSafeMock,
   resolveApiCaller: async () => ({
     kind: "device",
     profile: { id: "agent-a" },
@@ -43,7 +49,11 @@ vi.mock("@/lib/lead-intake.server", () => ({
   InvalidLeadPhoneError: class extends Error {},
 }));
 vi.mock("@/lib/lead-collection.server", () => ({
-  submitCollection: async (agentId: string, requestKey: string, rows: Array<Record<string, unknown>>) => {
+  submitCollection: async (
+    agentId: string,
+    requestKey: string,
+    rows: Array<Record<string, unknown>>,
+  ) => {
     s.collection = { agentId, requestKey, rows };
     return { results: [{ status: "saved", receiptId: "rcpt-1" }] };
   },
@@ -244,7 +254,9 @@ describe("P2-4 sign-out revokes only this phone's token", () => {
   it("queued jobs are stamped with their account and checked before sending", () => {
     const q = src("android/app/src/main/java/com/winstone/connect/data/sync/CallSyncQueue.kt");
     // Signed-in account by default; an owner already on the job (recordings, resends) is kept.
-    expect(q).toContain('data.getString(KEY_OWNER)?.takeIf { it.isNotBlank() } ?: AgentSession.employeeIdNow(context)');
+    expect(q).toContain(
+      "data.getString(KEY_OWNER)?.takeIf { it.isNotBlank() } ?: AgentSession.employeeIdNow(context)",
+    );
     expect(q).toContain(".putString(KEY_OWNER, owner)");
     expect(q).toContain("QueueOwnership.Decision.DROP -> return Result.failure()");
   });

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { META_VERIFICATION_TRACKS, latestPerTrack, validateEvidenceNote } from "@/lib/meta-verification";
+import {
+  META_VERIFICATION_TRACKS,
+  latestPerTrack,
+  validateEvidenceNote,
+} from "@/lib/meta-verification";
 
 describe("meta verification checklist", () => {
   it("covers exactly the four evidence tracks in a fixed order", () => {
@@ -17,7 +21,9 @@ describe("meta verification checklist", () => {
   });
 
   it("accepts a plain evidence note", () => {
-    const result = validateEvidenceNote("App Review স্ক্রিনে pages_messaging-এর পাশে Approved দেখা গেছে");
+    const result = validateEvidenceNote(
+      "App Review স্ক্রিনে pages_messaging-এর পাশে Approved দেখা গেছে",
+    );
     expect(result.ok).toBe(true);
   });
 
@@ -36,9 +42,30 @@ describe("meta verification checklist", () => {
 
   it("keeps the latest record per track", () => {
     const records = [
-      { id: "1", track: "app_review" as const, outcome: "failed" as const, note: "a", actorLabel: null, createdAt: "2026-10-25T01:00:00Z" },
-      { id: "2", track: "app_review" as const, outcome: "verified" as const, note: "b", actorLabel: null, createdAt: "2026-10-25T02:00:00Z" },
-      { id: "3", track: "live_mode" as const, outcome: "verified" as const, note: "c", actorLabel: null, createdAt: "2026-10-25T01:30:00Z" },
+      {
+        id: "1",
+        track: "app_review" as const,
+        outcome: "failed" as const,
+        note: "a",
+        actorLabel: null,
+        createdAt: "2026-10-25T01:00:00Z",
+      },
+      {
+        id: "2",
+        track: "app_review" as const,
+        outcome: "verified" as const,
+        note: "b",
+        actorLabel: null,
+        createdAt: "2026-10-25T02:00:00Z",
+      },
+      {
+        id: "3",
+        track: "live_mode" as const,
+        outcome: "verified" as const,
+        note: "c",
+        actorLabel: null,
+        createdAt: "2026-10-25T01:30:00Z",
+      },
     ];
     const latest = latestPerTrack(records);
     expect(latest.get("app_review")?.id).toBe("2");

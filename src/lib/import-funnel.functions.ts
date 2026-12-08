@@ -18,7 +18,7 @@ const Input = z
  * identities or contact details.
  */
 export const leadImportFunnel = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => Input.parse(i))
+  .validator((i: unknown) => Input.parse(i))
   .handler(async ({ data }) => {
     const { requireLeadHub } = await import("@/lib/access.server");
     await requireLeadHub(data.adminToken);

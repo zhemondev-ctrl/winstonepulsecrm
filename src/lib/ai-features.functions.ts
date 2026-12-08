@@ -16,7 +16,7 @@ async function agentScope(adminToken: string | null | undefined, agentId?: strin
 }
 
 export const getAiLeadPriority = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({ adminToken: z.string().nullable().optional(), agentId: z.string().uuid().optional() })
       .parse(i),
@@ -28,7 +28,7 @@ export const getAiLeadPriority = createServerFn({ method: "POST" })
   });
 
 export const draftAiMessage = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({
         adminToken: z.string().nullable().optional(),
@@ -44,7 +44,7 @@ export const draftAiMessage = createServerFn({ method: "POST" })
   });
 
 export const getAiTeamSummary = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({ adminToken: z.string().nullable().optional(), lang: Lang }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -56,7 +56,7 @@ export const getAiTeamSummary = createServerFn({ method: "POST" })
   });
 
 export const getAiModel = createServerFn({ method: "GET" })
-  .inputValidator((i: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const c = await resolveCaller(data.adminToken ?? null);
@@ -66,7 +66,7 @@ export const getAiModel = createServerFn({ method: "GET" })
   });
 
 export const setAiModel = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z
       .object({ adminToken: z.string().min(1), model: z.enum(["openai", "gemini", "meta", "vertex"]) })
       .parse(i),
@@ -81,7 +81,7 @@ export const setAiModel = createServerFn({ method: "POST" })
   });
 
 export const tidyAiReportNote = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({ adminToken: z.string().nullable().optional(), text: z.string().max(4000), lang: Lang }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -91,7 +91,7 @@ export const tidyAiReportNote = createServerFn({ method: "POST" })
   });
 
 export const getAiLeadNextStep = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({ adminToken: z.string().nullable().optional(), leadId: z.string().uuid(), lang: Lang }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -101,7 +101,7 @@ export const getAiLeadNextStep = createServerFn({ method: "POST" })
   });
 
 export const getAiCallLogInsights = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: z.string().nullable().optional(),
       day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

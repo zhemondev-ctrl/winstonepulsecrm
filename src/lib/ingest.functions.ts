@@ -5,7 +5,7 @@ import { validatePayload, type IngestKind } from "@/lib/ingest-schemas";
 
 /** Checks a sample payload against the live ingest rules. Never writes anything. */
 export const checkIngestPayload = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         adminToken: z.string().min(1),
@@ -38,7 +38,7 @@ export const checkIngestPayload = createServerFn({ method: "POST" })
 
 /** Live health of the pipes plus the data problems worth fixing. */
 export const runIngestDiagnostics = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     const { requireAdminToken } = await import("@/lib/admin-gate.server");
     requireAdminToken(data.adminToken);

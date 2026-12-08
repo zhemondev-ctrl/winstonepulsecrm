@@ -6,7 +6,7 @@ const Base = z.object({ adminToken: z.string().nullable().optional() });
 
 /** Any signed-in staff session reads the thresholds (agents need them for alerts). */
 export const getOfflineAlertConfig = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -18,7 +18,7 @@ export const getOfflineAlertConfig = createServerFn({ method: "POST" })
 
 /** IT/coordinator only, never read-only HQ; every change is audited. */
 export const saveOfflineAlertConfig = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({ syncingMinutes: z.number(), notSentMinutes: z.number() }).parse(input),
   )
   .handler(async ({ data }) => {

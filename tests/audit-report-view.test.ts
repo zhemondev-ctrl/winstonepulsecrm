@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { auditAgeDays, countResults, filterItems, resultKind, resultOptions } from "@/lib/audit-report-view";
+import {
+  auditAgeDays,
+  countResults,
+  filterItems,
+  resultKind,
+  resultOptions,
+} from "@/lib/audit-report-view";
 import { AUDIT_ITEMS } from "@/lib/handover-docs";
 
 describe("audit report view", () => {
@@ -11,7 +17,8 @@ describe("audit report view", () => {
     expect(c.pass).toBe(AUDIT_ITEMS.filter((i) => i.result === "PASS").length);
   });
   it("filter options come only from results that exist", () => {
-    for (const o of resultOptions(AUDIT_ITEMS)) expect(AUDIT_ITEMS.some((i) => i.result === o)).toBe(true);
+    for (const o of resultOptions(AUDIT_ITEMS))
+      expect(AUDIT_ITEMS.some((i) => i.result === o)).toBe(true);
   });
   it("qualified PASS is never treated as full PASS", () => {
     expect(resultKind("PASS (code/test)")).toBe("qualified");

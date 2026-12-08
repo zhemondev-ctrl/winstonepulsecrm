@@ -8,7 +8,7 @@ const HealthInput = z.object({
 });
 
 export const versionDataCoverage = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => HealthInput.parse(input))
+  .validator((input: unknown) => HealthInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireDispatch } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -24,7 +24,7 @@ const ReplayInput = z.object({
 });
 
 export const replayVersionDataFn = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ReplayInput.parse(input))
+  .validator((input: unknown) => ReplayInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireDispatch } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

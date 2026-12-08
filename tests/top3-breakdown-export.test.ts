@@ -2,7 +2,25 @@ import { describe, expect, it } from "vitest";
 import { rankPerformers, scoreBreakdown, scoreOf } from "@/lib/top-performer.server";
 import { buildLead360Export } from "@/lib/lead360-export";
 
-const line = (o: Record<string, unknown>) => ({ agentId: "a", name: "A", called: 0, connected: 0, reports: 0, followUps: 0, talkMinutes: 0, connectRate: 0, score: 10, quota: 50, targetQuota: 50, assigned: 0, completed: 0, completionPercent: 0, fairScore: 0, ...o }) as never;
+const line = (o: Record<string, unknown>) =>
+  ({
+    agentId: "a",
+    name: "A",
+    called: 0,
+    connected: 0,
+    reports: 0,
+    followUps: 0,
+    talkMinutes: 0,
+    connectRate: 0,
+    score: 10,
+    quota: 50,
+    targetQuota: 50,
+    assigned: 0,
+    completed: 0,
+    completionPercent: 0,
+    fairScore: 0,
+    ...o,
+  }) as never;
 
 describe("Top 3 breakdown and tie-breakers", () => {
   it("breakdown sums to the score formula", () => {
@@ -25,7 +43,20 @@ describe("Top 3 breakdown and tie-breakers", () => {
 describe("Lead 360 server export", () => {
   it("includes filters, generated-at and neutralised cells", () => {
     const out = buildLead360Export(
-      [{ id: "1", name: "=HYPERLINK()", phone: "017", source: null, referenceBy: null, calls: 1, connected: 1, followUps: 0, nextFollowUpAt: null, fuState: "none" }],
+      [
+        {
+          id: "1",
+          name: "=HYPERLINK()",
+          phone: "017",
+          source: null,
+          referenceBy: null,
+          calls: 1,
+          connected: 1,
+          followUps: 0,
+          nextFollowUpAt: null,
+          fuState: "none",
+        },
+      ],
       [{ label: "Source", value: "facebook" }],
       new Date("2026-09-30T13:00:00Z"),
     );

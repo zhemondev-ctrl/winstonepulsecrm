@@ -11,16 +11,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listAllDocs } from "@/lib/docs.functions";
 import { useAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/docs-admin")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Docs admin"
+      whatBn="ডকস অ্যাডমিন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "ডকুমেন্টেশন ব্যবস্থাপনা — Winstone Pulse" },
+      { title: "ডকুমেন্টেশন ব্যবস্থাপনা — WinFlux" },
       {
         name: "description",
-        content: "Winstone Pulse-এর নির্দেশিকা পাতা তৈরি, সম্পাদনা ও প্রকাশ করার কনসোল।",
+        content: "WinFlux-এর নির্দেশিকা পাতা তৈরি, সম্পাদনা ও প্রকাশ করার কনসোল।",
       },
-      { property: "og:title", content: "ডকুমেন্টেশন ব্যবস্থাপনা — Winstone Pulse" },
+      { property: "og:title", content: "ডকুমেন্টেশন ব্যবস্থাপনা — WinFlux" },
       {
         property: "og:description",
         content: "খসড়া থেকে প্রকাশ পর্যন্ত নির্দেশিকা পাতার নিয়ন্ত্রণ।",
@@ -43,7 +51,7 @@ function DocsAdminPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator"]}
+        allow={["authority"]}
         icon={<ShieldCheck className="size-7" />}
         title="ডকুমেন্টেশন ব্যবস্থাপনা"
         description="নির্দেশিকা লিখতে ও প্রকাশ করতে IT Console বা এইচকিউ অ্যাকাউন্ট লাগবে।"

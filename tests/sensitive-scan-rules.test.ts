@@ -15,9 +15,13 @@ describe("sensitive file scan rules", () => {
     expect(checkContent("build.gradle", 'storePassword = "hunter2secret"')).toHaveLength(1);
   });
   it("does not flag key-parsing code or passwords read from variables", () => {
-    expect(checkContent("auth.ts", 'pem.replace(/-----BEGIN PRIVATE KEY-----|\\s/g, "")')).toEqual([]);
+    expect(checkContent("auth.ts", 'pem.replace(/-----BEGIN PRIVATE KEY-----|\\s/g, "")')).toEqual(
+      [],
+    );
     expect(checkContent("b.kts", "storePassword = storePass")).toEqual([]);
-    expect(checkContent("ci.yml", "KEY_PASSWORD: ${{ secrets.WINSTONE_KEY_PASSWORD }}")).toEqual([]);
+    expect(checkContent("ci.yml", "KEY_PASSWORD: ${{ secrets.WINSTONE_KEY_PASSWORD }}")).toEqual(
+      [],
+    );
   });
   it("allows only browser-safe names in .env files", () => {
     expect(checkEnv(".env", "VITE_SUPABASE_URL=x\nSUPABASE_PUBLISHABLE_KEY=y")).toEqual([]);

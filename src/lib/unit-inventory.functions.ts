@@ -26,7 +26,7 @@ async function load() {
 }
 
 export const listUnits = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken).catch(() => null);
@@ -38,7 +38,7 @@ export const listUnits = createServerFn({ method: "POST" })
 
 const n = (max: number) => z.number().nonnegative().max(max).nullish().transform((v) => v ?? null);
 export const saveUnit = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token, id: z.string().uuid().nullish(), projectId: z.string().uuid(), code: z.string().trim().min(1).max(40),
       kind: z.enum(UNIT_KINDS), floor: z.string().trim().max(20).nullish().transform((v) => v || null),
@@ -72,7 +72,7 @@ export const saveUnit = createServerFn({ method: "POST" })
 
 /** Recent customer WhatsApp messages per lead, scoped to the caller (agents: own leads only). */
 export const whatsappQualificationFeed = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken).catch(() => null);
@@ -132,7 +132,7 @@ async function backupStore(c: { agentId: string | null; actor: string }) {
 const envName = () => (process.env["SUPABASE_PROJECT_ID"] ?? process.env["VITE_SUPABASE_PROJECT_ID"] ?? "winstone-crm").slice(0, 40);
 
 export const exportUnitBackup = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken);
@@ -146,7 +146,7 @@ const MAX_FILE = 5_000_000;
 const parseFile = (s: string) => { try { return JSON.parse(s) as unknown; } catch { return undefined; } };
 
 export const previewUnitRestore = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token, json: z.string().max(MAX_FILE) }).parse(i))
+  .validator((i: unknown) => z.object({ adminToken: Token, json: z.string().max(MAX_FILE) }).parse(i))
   .handler(async ({ data }) => {
     const { siCaller, requireAdminWriter } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken);
@@ -158,7 +158,7 @@ export const previewUnitRestore = createServerFn({ method: "POST" })
   });
 
 export const applyUnitRestore = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({
+  .validator((i: unknown) => z.object({
     adminToken: Token, json: z.string().max(MAX_FILE), filename: z.string().max(200), mode: z.enum(["merge", "full"]),
     overwriteIds: z.array(z.string().uuid()).max(5000), expectedLiveChecksum: z.string().max(100), confirmFull: z.boolean(),
   }).parse(i))

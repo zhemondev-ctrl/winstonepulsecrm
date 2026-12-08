@@ -9,7 +9,11 @@ import {
   type MessengerSyncDecision,
 } from "@/lib/messenger-sync-decisions";
 
-const record = (track: string, outcome: "verified" | "failed", createdAt: string): MetaVerificationRecord => ({
+const record = (
+  track: string,
+  outcome: "verified" | "failed",
+  createdAt: string,
+): MetaVerificationRecord => ({
   id: `${track}-${createdAt}`,
   track: track as MetaVerificationRecord["track"],
   outcome,
@@ -19,7 +23,9 @@ const record = (track: string, outcome: "verified" | "failed", createdAt: string
 });
 
 const allVerified = (): MetaVerificationRecord[] =>
-  META_VERIFICATION_TRACKS.map((track, index) => record(track.id, "verified", `2026-10-25T0${index}:00:00Z`));
+  META_VERIFICATION_TRACKS.map((track, index) =>
+    record(track.id, "verified", `2026-10-25T0${index}:00:00Z`),
+  );
 
 describe("evaluateSyncEnable", () => {
   it("refuses enable when no evidence exists at all", () => {
@@ -39,10 +45,7 @@ describe("evaluateSyncEnable", () => {
   });
 
   it("refuses enable when a track's latest outcome is failed", () => {
-    const records = [
-      ...allVerified(),
-      record("live_mode", "failed", "2026-10-25T09:00:00Z"),
-    ];
+    const records = [...allVerified(), record("live_mode", "failed", "2026-10-25T09:00:00Z")];
     const result = evaluateSyncEnable(records);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.missingTracks).toEqual(["live_mode"]);

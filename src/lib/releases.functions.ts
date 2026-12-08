@@ -21,7 +21,7 @@ function decodeBase64(input: string): Uint8Array {
 }
 
 export const listAppReleases = createServerFn({ method: "GET" })
-  .inputValidator((input: { adminToken?: string | null }) => input)
+  .validator((input: { adminToken?: string | null }) => input)
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken);
@@ -56,7 +56,7 @@ export const listAppReleases = createServerFn({ method: "GET" })
   });
 
 export const publishAppRelease = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (input: {
       adminToken?: string | null;
       versionCode: number;
@@ -97,7 +97,9 @@ export const publishAppRelease = createServerFn({ method: "POST" })
     if (existing) throw new Error(`Version code ${versionCode} আগেই প্রকাশিত হয়েছে`);
 
     // Release-specific paths preserve all earlier APK bytes.
-    const storagePath = `releases/${versionCode}/winstone-pulse.apk`;
+    // Version-prefixed, so this object name is never a public URL: renaming it here
+    // cannot break an existing download.
+    const storagePath = `releases/${versionCode}/winflux-connect.apk`;
     const { error: uploadError } = await supabaseAdmin.storage
       .from("app-downloads")
       .upload(storagePath, bytes, {

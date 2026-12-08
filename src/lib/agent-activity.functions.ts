@@ -31,7 +31,7 @@ const DONE = new Set(["done", "completed", "cancelled", "canceled", "rescheduled
  * whether a reset is pending, pending backlog and Android sign-in. Read-only.
  */
 export const listAgentActivity = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }): Promise<{ rows: AgentActivityRow[]; generatedAt: string }> => {

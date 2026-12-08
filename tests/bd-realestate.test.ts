@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { formatTaka, kathaToSqft, normalizeBdPhone, sqftToKatha, DHAKA_LOCATIONS } from "@/lib/bd-format";
-import { extractQualification, scoreQualification, qualifyConversation, sortByPriority } from "@/lib/lead-qualification";
+import {
+  formatTaka,
+  kathaToSqft,
+  normalizeBdPhone,
+  sqftToKatha,
+  DHAKA_LOCATIONS,
+} from "@/lib/bd-format";
+import {
+  extractQualification,
+  scoreQualification,
+  qualifyConversation,
+  sortByPriority,
+} from "@/lib/lead-qualification";
 import { buildSchedule, validateSchedule, DEFAULT_MILESTONES } from "@/lib/payment-schedule";
 
 describe("BD formats", () => {
@@ -22,21 +33,44 @@ describe("BD formats", () => {
     expect(normalizeBdPhone("0171234567")).toBeNull();
   });
   it("has the seven Dhaka areas", () => {
-    expect(DHAKA_LOCATIONS.map((l) => l.en)).toEqual(["Gulshan", "Banani", "Dhanmondi", "Uttara", "Bashundhara", "Purbachal", "Mirpur"]);
+    expect(DHAKA_LOCATIONS.map((l) => l.en)).toEqual([
+      "Gulshan",
+      "Banani",
+      "Dhanmondi",
+      "Uttara",
+      "Bashundhara",
+      "Purbachal",
+      "Mirpur",
+    ]);
   });
 });
 
 describe("WhatsApp qualification", () => {
   it("reads Banglish", () => {
-    const q = extractQualification("Bhai 1.5 koti budget, Bashundhara te 3 bed 3 bath flat lagbe, ekhoni kinbo");
-    expect(q).toMatchObject({ budgetBdt: 15_000_000, location: "bashundhara", bedrooms: 3, bathrooms: 3, timeline: "immediate" });
+    const q = extractQualification(
+      "Bhai 1.5 koti budget, Bashundhara te 3 bed 3 bath flat lagbe, ekhoni kinbo",
+    );
+    expect(q).toMatchObject({
+      budgetBdt: 15_000_000,
+      location: "bashundhara",
+      bedrooms: 3,
+      bathrooms: 3,
+      timeline: "immediate",
+    });
   });
   it("reads Bangla", () => {
     const q = extractQualification("আমার বাজেট ৮০ লাখ, উত্তরায় ২ বেড চাই, ৩ মাসের মধ্যে");
-    expect(q).toMatchObject({ budgetBdt: 8_000_000, location: "uttara", bedrooms: 2, timeline: "within_3_months" });
+    expect(q).toMatchObject({
+      budgetBdt: 8_000_000,
+      location: "uttara",
+      bedrooms: 2,
+      timeline: "within_3_months",
+    });
   });
   it("full info + visit is hot and prioritised", () => {
-    const s = scoreQualification(qualifyConversation(["90 lakh Mirpur 3 bed 2 bath", "urgent, site visit possible?"]));
+    const s = scoreQualification(
+      qualifyConversation(["90 lakh Mirpur 3 bed 2 bath", "urgent, site visit possible?"]),
+    );
     expect(s.temperature).toBe("hot");
     expect(s.priority).toBe(true);
   });
@@ -44,15 +78,27 @@ describe("WhatsApp qualification", () => {
     expect(scoreQualification(extractQualification("hello")).temperature).toBe("cold");
   });
   it("hot leads sort first", () => {
-    const hot = scoreQualification(qualifyConversation(["1 crore gulshan 4 bed 4 bath asap visit"]));
+    const hot = scoreQualification(
+      qualifyConversation(["1 crore gulshan 4 bed 4 bath asap visit"]),
+    );
     const cold = scoreQualification(extractQualification("hi"));
-    const out = sortByPriority([{ id: "c", score: cold, lastAt: "2026-10-19" }, { id: "h", score: hot, lastAt: "2026-10-01" }]);
+    const out = sortByPriority([
+      { id: "c", score: cold, lastAt: "2026-10-19" },
+      { id: "h", score: hot, lastAt: "2026-10-01" },
+    ]);
     expect(out[0].id).toBe("h");
   });
 });
 
 describe("payment schedule", () => {
-  const base = { totalBdt: 10_000_000, downPaymentPct: 20, installmentMonths: 36, installmentPct: 50, milestones: DEFAULT_MILESTONES, startDate: "2026-10-19" };
+  const base = {
+    totalBdt: 10_000_000,
+    downPaymentPct: 20,
+    installmentMonths: 36,
+    installmentPct: 50,
+    milestones: DEFAULT_MILESTONES,
+    startDate: "2026-10-19",
+  };
   it("rows sum to total and handover gets the rest", () => {
     const rows = buildSchedule(base);
     expect(rows.reduce((a, r) => a + r.amountBdt, 0)).toBe(10_000_000);

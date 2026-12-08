@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { MESSENGER_RETENTION_DAYS, MESSENGER_RETENTION_NOTE, retentionCutoff } from "@/lib/messenger-retention";
+import {
+  MESSENGER_RETENTION_DAYS,
+  MESSENGER_RETENTION_NOTE,
+  retentionCutoff,
+} from "@/lib/messenger-retention";
 
 describe("messenger retention policy", () => {
   it("keeps messages 90 days and delivery history 180 days", () => {

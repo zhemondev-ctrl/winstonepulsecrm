@@ -8,7 +8,7 @@ const input = z.object({ adminToken: z.string().nullable().optional(), from: day
 
 /** HQ/IT PIN only, read-only: real synced call rows, call-log confirmation, AI summary text. No audio. */
 export const readCallRecords = createServerFn({ method: "POST" })
-  .inputValidator((v: unknown) => input.parse(v))
+  .validator((v: unknown) => input.parse(v))
   .handler(async ({ data }) => {
     const { resolveCaller, requireAuthority } = await import("./access.server");
     requireAuthority(await resolveCaller(data.adminToken));

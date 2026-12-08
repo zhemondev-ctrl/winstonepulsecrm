@@ -4,11 +4,13 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { floorLockAdmin, setFloorLock } from "@/lib/floor-lock.functions";
+import { useT } from "@/lib/i18n";
 import { useAdminToken } from "@/lib/local-session";
 import { REVIEW_ROWS } from "@/lib/performance-review";
 
 /** HQ control for the review notice: who stays locked out, who is cleared. */
 export function FloorLockAdminPanel() {
+  const t = useT();
   const adminToken = useAdminToken();
   const queryClient = useQueryClient();
   const state = useQuery({
@@ -19,8 +21,10 @@ export function FloorLockAdminPanel() {
   });
 
   const change = useMutation({
-    mutationFn: (input: { action: "approve" | "revoke" | "restrict" | "unrestrict"; employeeId: string }) =>
-      setFloorLock({ data: { adminToken, ...input } }),
+    mutationFn: (input: {
+      action: "approve" | "revoke" | "restrict" | "unrestrict";
+      employeeId: string;
+    }) => setFloorLock({ data: { adminToken, ...input } }),
     onSuccess: () => {
       toast.success("হেড কোয়ার্টারের সিদ্ধান্ত সংরক্ষিত হয়েছে");
       void queryClient.invalidateQueries({ queryKey: ["floor-lock-admin"] });
@@ -38,8 +42,8 @@ export function FloorLockAdminPanel() {
         <Lock className="size-4 text-destructive" /> পারফরম্যান্স রিভিউ লক / Floor lock
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        সাড়ে ৯টা (ঢাকা) পর্যন্ত সবার ড্যাশবোর্ডে রিভিউ নোটিশ থাকবে। এরপর শুধু নিচে চিহ্নিত অ্যাকাউন্ট
-        বন্ধ থাকবে — হেড কোয়ার্টার অনুমোদন দিলে খুলে যাবে।
+        সাড়ে ৯টা (ঢাকা) পর্যন্ত সবার ড্যাশবোর্ডে রিভিউ নোটিশ থাকবে। এরপর শুধু নিচে চিহ্নিত অ্যাকাউন্ট বন্ধ
+        থাকবে — হেড কোয়ার্টার অনুমোদন দিলে খুলে যাবে।
       </p>
 
       <ul className="mt-3 space-y-2">
@@ -57,9 +61,7 @@ export function FloorLockAdminPanel() {
                 {restricted && (
                   <span
                     className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      approved
-                        ? "bg-live/15 text-live"
-                        : "bg-destructive/15 text-destructive"
+                      approved ? "bg-live/15 text-live" : "bg-destructive/15 text-destructive"
                     }`}
                   >
                     {approved ? "অনুমোদিত" : "বন্ধ — অনুমোদন দরকার"}
@@ -68,36 +70,33 @@ export function FloorLockAdminPanel() {
               </span>
               <span className="flex gap-2">
                 {restricted ? (
-                  <>
-                    <Button
-                      size="sm"
-                      className="h-8 gap-1.5 text-xs"
-                      disabled={approved || change.isPending}
-                      onClick={() =>
-                        change.mutate({ action: "approve", employeeId: row.employeeId })
-                      }
-                    >
-                      <ShieldCheck className="size-3.5" /> অনুমোদন দিন
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs"
-                      disabled={change.isPending}
-                      onClick={() =>
-                        change.mutate({ action: "unrestrict", employeeId: row.employeeId })
-                      }
-                    >
-                      লক তুলে নিন
-                    </Button>
-                  </>
+                  <Button
+                    size="sm"
+                    className="h-8 gap-1.5 text-xs"
+                    disabled={approved || change.isPending}
+                    // One button, not two. "লক তুলে নিন" used to sit next to this
+                    // and look like the same decision, but it left the agent's
+                    // held leads stuck with no message. Approving both unlocks the
+                    // account and starts its lead release, so that is the only
+                    // choice offered now.
+                    title={t({
+                      bn: "অ্যাকাউন্ট খোলে এবং আটকে থাকা লিড ছাড়ে",
+                      en: "Unlocks the account and releases the held leads",
+                    })}
+                    onClick={() => change.mutate({ action: "approve", employeeId: row.employeeId })}
+                  >
+                    <ShieldCheck className="size-3.5" />{" "}
+                    {t({ bn: "লক খুলুন ও লিড ছাড়ুন", en: "Unlock and release leads" })}
+                  </Button>
                 ) : (
                   <Button
                     size="sm"
                     variant="outline"
                     className="h-8 text-xs"
                     disabled={change.isPending}
-                    onClick={() => change.mutate({ action: "restrict", employeeId: row.employeeId })}
+                    onClick={() =>
+                      change.mutate({ action: "restrict", employeeId: row.employeeId })
+                    }
                   >
                     লক করুন
                   </Button>

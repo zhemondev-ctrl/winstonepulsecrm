@@ -26,11 +26,10 @@ import {
   type ReportFilters,
 } from "@/lib/crm-reports";
 
-
 export function ReportsBoard() {
   const data = useSnapshot();
   const { scope } = useMyAccount();
-  const canSeeDayExport = scope === "authority" || scope === "coordinator";
+  const canSeeDayExport = scope === "authority";
   const [filters, setFilters] = useState<ReportFilters>(() => defaultFilters(30));
   const [showFilters, setShowFilters] = useState(false);
   const [trend, setTrend] = useState<"activity" | "pipeline">("activity");

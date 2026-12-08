@@ -11,12 +11,16 @@ describe("automatic carrier-call wiring regression guards", () => {
   it("signed-out resume cannot consume the call-log cursor", () => {
     const sweep = readFileSync(root + "telephony/CallLogSweeper.kt", "utf8");
     expect(sweep.indexOf("AgentSession.employeeIdNow(context) == null")).toBeGreaterThan(0);
-    expect(sweep.indexOf("AgentSession.employeeIdNow(context) == null")).toBeLessThan(sweep.indexOf("val prefs ="));
+    expect(sweep.indexOf("AgentSession.employeeIdNow(context) == null")).toBeLessThan(
+      sweep.indexOf("val prefs ="),
+    );
   });
   it("granting call-log access retries local reconciliation", () => {
     const main = readFileSync(root + "MainActivity.kt", "utf8");
     const callback = main.slice(main.indexOf("override fun onRequestPermissionsResult"));
-    expect(callback).toContain("grantResults.getOrNull(logIndex) == PackageManager.PERMISSION_GRANTED");
+    expect(callback).toContain(
+      "grantResults.getOrNull(logIndex) == PackageManager.PERMISSION_GRANTED",
+    );
     expect(callback).toContain("CallLogSweeper.sweep(applicationContext)");
   });
 });

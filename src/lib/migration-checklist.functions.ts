@@ -48,7 +48,7 @@ async function loadState(): Promise<ChecklistStateMap> {
 }
 
 export const getMigrationChecklist = createServerFn({ method: "POST" })
-  .inputValidator((input: { adminToken?: string | null }) => input)
+  .validator((input: { adminToken?: string | null }) => input)
   .handler(async ({ data }): Promise<{ states: ChecklistStateMap }> => {
     const { resolveCaller, requireAuthority } = await import("./access.server");
     requireAuthority(await resolveCaller(data.adminToken ?? null));
@@ -56,7 +56,7 @@ export const getMigrationChecklist = createServerFn({ method: "POST" })
   });
 
 export const setMigrationChecklistItem = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (input: {
       adminToken?: string | null;
       id: string;

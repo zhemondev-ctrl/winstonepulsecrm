@@ -7,7 +7,27 @@ const route = (f: string) => readFileSync(`src/routes/${f}`, "utf8");
 
 describe("route-by-role UI gates", () => {
   // Screens that must only open for HQ / IT (authority) sessions.
-  const authorityOnly = ["hq.tsx", "agent-activity.tsx", "staff-portal.tsx", "booking-review.tsx", "contributions.tsx", "audit-log.tsx", "credits.tsx", "social-pages.tsx", "system.tsx", "runtime-errors.tsx", "load-diagnostics.tsx", "sync-failures.tsx", "migration.tsx", "migration-export.tsx", "facebook-ads.tsx", "meta-control-center.tsx", "call-records.tsx", "release-status.tsx", "score-versions.tsx"];
+  const authorityOnly = [
+    "hq.tsx",
+    "agent-activity.tsx",
+    "staff-portal.tsx",
+    "booking-review.tsx",
+    "contributions.tsx",
+    "audit-log.tsx",
+    "credits.tsx",
+    "social-pages.tsx",
+    "system.tsx",
+    "runtime-errors.tsx",
+    "load-diagnostics.tsx",
+    "sync-failures.tsx",
+    "migration.tsx",
+    "migration-export.tsx",
+    "facebook-ads.tsx",
+    "meta-control-center.tsx",
+    "call-records.tsx",
+    "release-status.tsx",
+    "score-versions.tsx",
+  ];
   for (const f of authorityOnly) {
     it(`${f} is gated to authority and never lets agents in`, () => {
       const src = route(f);
@@ -22,7 +42,7 @@ describe("route-by-role UI gates", () => {
   });
   it("every page route file is in the reviewed inventory", () => {
     const files = readdirSync("src/routes").filter((f) => f.endsWith(".tsx") && f !== "__root.tsx");
-    expect(files.length).toBe(69); // +call-records.tsx, +release-status.tsx, +score-versions.tsx: authority-gated HQ/IT pages.
+    expect(files.length).toBe(71); // +arena.tsx: model arena, authority-only. +agent-guide.tsx: public Bengali guide. +call-records, +release-status, +score-versions.
   });
 });
 
@@ -33,7 +53,10 @@ describe("read-only Executive HQ", () => {
   });
   it("record restore requires a writable session", () => {
     const src = readFileSync("src/lib/crm-backup.functions.ts", "utf8");
-    const restore = src.slice(src.indexOf("export const restoreCrmRecord"), src.indexOf("const AuditQuery"));
+    const restore = src.slice(
+      src.indexOf("export const restoreCrmRecord"),
+      src.indexOf("const AuditQuery"),
+    );
     expect(restore).toMatch(/requireWrite\(c\)/);
   });
 });

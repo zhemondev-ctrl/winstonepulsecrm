@@ -11,6 +11,10 @@ describe("IT access history cannot grant authority", () => {
     expect(visibleItStep("password", true, true)).toBe("password");
   });
   it("supports backward and forward steps while verification is in memory", () => {
-    expect([undefined, "pin", "operator", "password", "operator", "password"].map(step => visibleItStep(step, true, true))).toEqual(["entry", "pin", "operator", "password", "operator", "password"]);
+    expect(
+      [undefined, "pin", "operator", "password", "operator", "password"].map((step) =>
+        visibleItStep(step, true, true),
+      ),
+    ).toEqual(["entry", "pin", "operator", "password", "operator", "password"]);
   });
 });

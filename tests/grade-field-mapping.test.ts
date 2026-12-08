@@ -24,7 +24,9 @@ describe("grade field mapping: web form, phone app and server agree", () => {
   });
 
   it("web submits the selected grade under `grade`, only for qualifying sales calls", () => {
-    expect(form).toMatch(/grade: qualifying \? \(REPORT_GRADES\.find\(value => value === grade\) \?\? null\) : null/);
+    expect(form).toMatch(
+      /grade: qualifying \? \(REPORT_GRADES\.find\(value => value === grade\) \?\? null\) : null/,
+    );
     expect(fns).toMatch(/grade: z\.enum\(\["A", "B", "C", "D"\]\)\.nullable\(\)\.optional\(\)/);
     expect(fns).toMatch(/grade: data\.grade \?\? null/);
   });
@@ -37,23 +39,45 @@ describe("grade field mapping: web form, phone app and server agree", () => {
   });
 
   it("submit path uses the shared validator and never allows a pending grade", () => {
-    const submit = server.slice(server.indexOf("export async function submitCallReport"), server.indexOf("export async function loadPendingReportDetail"));
+    const submit = server.slice(
+      server.indexOf("export async function submitCallReport"),
+      server.indexOf("export async function loadPendingReportDetail"),
+    );
     expect(submit).toMatch(/qualifyCallReport\(/);
     expect(submit).not.toMatch(/allowPendingGrade: true/);
   });
 
   it("database requires the same A/B/C/D grade only for connected non-rejection reports", () => {
     expect(db).toMatch(/NEW\.grade NOT IN \('A','B','C','D'\)/);
-    expect(db).toMatch(/IF NEW\.category IN \('not_interested','wrong_number'\) THEN[\s\S]*NEW\.grade := NULL/);
+    expect(db).toMatch(
+      /IF NEW\.category IN \('not_interested','wrong_number'\) THEN[\s\S]*NEW\.grade := NULL/,
+    );
     expect([...REPORT_GRADES]).toEqual(["A", "B", "C", "D"]);
   });
 
   it("server accepts a selected grade and rejects a missing one", () => {
-    const answers = { project_interest: true, asked_price: false, wanted_info: true, visit_interest: false, decision_30d: true, wants_follow_up: false };
-    const base = { category: "interested", connected: true, evaluationAnswers: answers, followUpPending: false };
-    expect(qualifyCallReport({ ...base, grade: "C" })).toMatchObject({ grade: "C", evaluation: { score: 45, category: "warm" } });
+    const answers = {
+      project_interest: true,
+      asked_price: false,
+      wanted_info: true,
+      visit_interest: false,
+      decision_30d: true,
+      wants_follow_up: false,
+    };
+    const base = {
+      category: "interested",
+      connected: true,
+      evaluationAnswers: answers,
+      followUpPending: false,
+    };
+    expect(qualifyCallReport({ ...base, grade: "C" })).toMatchObject({
+      grade: "C",
+      evaluation: { score: 45, category: "warm" },
+    });
     expect(() => qualifyCallReport({ ...base, grade: null })).toThrow("Grade");
     for (const category of ["not_interested", "wrong_number", "fake"])
-      expect(qualifyCallReport({ ...base, category, grade: null, evaluationAnswers: null })).toMatchObject({ grade: null, answers: null, evaluation: null });
+      expect(
+        qualifyCallReport({ ...base, category, grade: null, evaluationAnswers: null }),
+      ).toMatchObject({ grade: null, answers: null, evaluation: null });
   });
 });

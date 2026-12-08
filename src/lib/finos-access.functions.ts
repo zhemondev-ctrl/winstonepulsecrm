@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 export const getFinosSecurityStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(input))
+  .validator((input: unknown) => z.object({ adminToken: z.string().max(256).nullable() }).strict().parse(input))
   .handler(async ({ data }) => {
     const { finosSecurityStatus } = await import("./finos-security.server");
     return finosSecurityStatus(data.adminToken, {
@@ -12,7 +12,7 @@ export const getFinosSecurityStatus = createServerFn({ method: "POST" })
   });
 
 export const getFinosAccessLog = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     adminToken: z.string().max(256).nullable(),
     page: z.number().int().min(0).max(10000),
     summaryType: z.enum(["all", "financial", "work"]),

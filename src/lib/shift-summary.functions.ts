@@ -8,7 +8,7 @@ const Input = z.object({
 
 /** Shift summaries for management surfaces. HQ sees the rolling month, IT sees all. */
 export const shiftSummaries = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireDispatch } = await import("@/lib/access.server");
     requireDispatch(await resolveCaller(data.adminToken ?? null));
@@ -21,7 +21,7 @@ export const shiftSummaries = createServerFn({ method: "POST" })
 
 /** Manual "generate now" for the window that already closed today. */
 export const generateShiftSummaryNow = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -36,7 +36,7 @@ export const generateShiftSummaryNow = createServerFn({ method: "POST" })
  * an update an agent just submitted appears immediately in the IT Console.
  */
 export const liveShiftSheetNow = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -48,7 +48,7 @@ export const liveShiftSheetNow = createServerFn({ method: "POST" })
 
 /** Rebuilds summaries for windows that already closed on the last two weeks. */
 export const backfillShiftSummariesNow = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().nullable().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -60,7 +60,7 @@ export const backfillShiftSummariesNow = createServerFn({ method: "POST" })
 
 /** Uploads one stored summary to the company Drive shift folder on demand. */
 export const exportShiftSummaryToDrive = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ adminToken: z.string().nullable().optional(), shiftKey: z.string().min(3) })
       .parse(input),
@@ -77,7 +77,7 @@ export const exportShiftSummaryToDrive = createServerFn({ method: "POST" })
 
 /** Writes one stored summary into the Google Sheets "শিফট সামারি" tab on demand. */
 export const exportShiftSummaryToSheets = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ adminToken: z.string().nullable().optional(), shiftKey: z.string().min(3) })
       .parse(input),

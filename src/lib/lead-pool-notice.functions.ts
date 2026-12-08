@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /** HQ read-only: open lead-pool shortage / hand-out failure alerts plus the live usable pool size. */
 export const getLeadPoolNotice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}))
+  .validator((input: unknown) => z.object({ adminToken: z.string().nullable().optional() }).parse(input ?? {}))
   .handler(async ({ data }) => {
     const access = await import("@/lib/access.server");
     access.requireAuthority(await access.resolveCaller(data.adminToken ?? null));

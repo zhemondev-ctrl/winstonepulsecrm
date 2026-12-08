@@ -3,7 +3,7 @@ import { DeviceCallTestSchema } from "@/lib/device-call-test";
 
 /** Saves a manual phone test result. Touches only device_call_tests — never leads, calls or reports. */
 export const submitDeviceCallTest = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => DeviceCallTestSchema.parse(i))
+  .validator((i: unknown) => DeviceCallTestSchema.parse(i))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const me = await resolveCaller(null);

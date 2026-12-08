@@ -31,8 +31,8 @@ export function AndroidApkInstallGuide() {
     {
       title: t({ en: "4. Sign in and grant permissions", bn: "৪. সাইন ইন ও অনুমতি" }),
       body: t({
-        en: "Open the app, sign in with your CRM account, and allow Phone, Call logs, Microphone and Notifications when asked (Settings → Apps → Winstone Pulse → Permissions).",
-        bn: "অ্যাপ খুলে আপনার CRM অ্যাকাউন্টে সাইন ইন করুন এবং বললে Phone, Call logs, Microphone ও Notifications অনুমতি দিন (Settings → Apps → Winstone Pulse → Permissions)।",
+        en: "Open the app, sign in with your CRM account, and allow Phone, Call logs, Microphone and Notifications when asked (Settings → Apps → WinFlux → Permissions).",
+        bn: "অ্যাপ খুলে আপনার CRM অ্যাকাউন্টে সাইন ইন করুন এবং বললে Phone, Call logs, Microphone ও Notifications অনুমতি দিন (Settings → Apps → WinFlux → Permissions)।",
       }),
     },
     {

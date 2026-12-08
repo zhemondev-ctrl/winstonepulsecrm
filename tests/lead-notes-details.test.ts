@@ -10,7 +10,11 @@ describe("lead details: dates, report description, personal notes", () => {
     expect(fullDateTime(null)).toBe("—");
   });
   it("never drops the manual description and labels summary separately", () => {
-    const f = reportFields({ note: "আত্মীয়, উত্তরা থাকেন", summary: "দাম জানতে চেয়েছেন", interest: "" });
+    const f = reportFields({
+      note: "আত্মীয়, উত্তরা থাকেন",
+      summary: "দাম জানতে চেয়েছেন",
+      interest: "",
+    });
     expect(f.map((x) => x.label)).toEqual(["বিবরণ / মন্তব্য", "সারসংক্ষেপ"]);
     expect(reportWhen({ submitted_at: "b", created_at: "c" })).toBe("b");
   });
@@ -21,6 +25,7 @@ describe("lead details: dates, report description, personal notes", () => {
   });
   it("lead details keep Brief Me plus notes, reports and timeline sections", () => {
     const s = readFileSync("src/components/crm/LeadDossier.tsx", "utf8");
-    for (const part of ["PreCallBriefCard", "LeadNotesPanel", "LeadReportsSection", "টাইমলাইন"]) expect(s).toContain(part);
+    for (const part of ["PreCallBriefCard", "LeadNotesPanel", "LeadReportsSection", "টাইমলাইন"])
+      expect(s).toContain(part);
   });
 });

@@ -47,7 +47,7 @@ async function logPhotoView(
 }
 
 export const listProjects = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
+  .validator((i: unknown) => z.object({ adminToken: Token }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const { siCaller } = await import("@/lib/sales-intel.server");
     const c = await siCaller(data.adminToken).catch(() => null);
@@ -72,7 +72,7 @@ export const listProjects = createServerFn({ method: "POST" })
   });
 
 export const saveProject = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token,
       id: z.string().uuid().optional().nullable(),
@@ -95,7 +95,7 @@ export const saveProject = createServerFn({ method: "POST" })
   });
 
 export const leadProjectActivity = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token, leadId: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ adminToken: Token, leadId: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
     const { c, db } = await ctx(data.adminToken);
     const { leadForCaller } = await import("@/lib/sales-intel.server");
@@ -109,7 +109,7 @@ export const leadProjectActivity = createServerFn({ method: "POST" })
   });
 
 export const addSalesUpdate = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token, leadId: z.string().uuid(), projectId: z.string().uuid(),
       interest: z.enum(INTERESTS), offeredPrice: z.number().positive().max(100_000_000_000).optional().nullable(), note: txt(500),
@@ -136,7 +136,7 @@ export const addSalesUpdate = createServerFn({ method: "POST" })
   });
 
 export const listProjectNotes = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token, projectId: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ adminToken: Token, projectId: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
     const { c, db } = await ctx(data.adminToken);
     let q = db.from("project_discussion_notes").select("id, party, lead_id, note, created_by, created_at").eq("project_id", data.projectId);
@@ -148,7 +148,7 @@ export const listProjectNotes = createServerFn({ method: "POST" })
   });
 
 export const addProjectNote = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({ adminToken: Token, projectId: z.string().uuid(), party: z.enum(PARTIES), leadId: z.string().uuid().optional().nullable(), note: z.string().trim().min(2).max(1000) }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -181,7 +181,7 @@ const importRow = z.object({
 
 /** Insert new projects, update existing ones matched by name (case-insensitive). Never deletes. */
 export const importProjects = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ adminToken: Token, rows: z.array(z.unknown()).min(1).max(300) }).parse(i))
+  .validator((i: unknown) => z.object({ adminToken: Token, rows: z.array(z.unknown()).min(1).max(300) }).parse(i))
   .handler(async ({ data }) => {
     const { c, db } = await ctx(data.adminToken);
     const { requireAdminWriter } = await import("@/lib/sales-intel.server");
@@ -219,7 +219,7 @@ const dhakaEnd = (d: string) => new Date(new Date(`${d}T00:00:00+06:00`).getTime
 
 /** Agents see only their own updates; HQ/IT see all and can filter by agent. */
 export const salesUpdatesReport = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token, from: dateKey, to: dateKey,
       projectId: z.string().uuid().nullish(), agentId: z.string().uuid().nullish(), interest: z.enum(INTERESTS).nullish(),
@@ -266,7 +266,7 @@ export const salesUpdatesReport = createServerFn({ method: "POST" })
  * on that project in the append-only sales updates.
  */
 export const captureProjectInterest = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) =>
+  .validator((i: unknown) =>
     z.object({
       adminToken: Token, projectId: z.string().uuid(),
       name: z.string().trim().min(1).max(120), phone: z.string().trim().min(6).max(40),

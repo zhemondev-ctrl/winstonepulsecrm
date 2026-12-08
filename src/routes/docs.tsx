@@ -6,20 +6,27 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/crm/AppShell";
 import { Input } from "@/components/ui/input";
 import { listPublishedDocs } from "@/lib/docs.functions";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/docs")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Docs"
+      whatBn="ডকুমেন্টেশন"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Winstone Pulse ডকুমেন্টেশন" },
+      { title: "WinFlux ডকুমেন্টেশন" },
       {
         name: "description",
-        content:
-          "Winstone Pulse ব্যবহারের নির্দেশিকা — এজেন্ট ডেস্ক, কল রিপোর্ট, ফলো-আপ ও এইচকিউ।",
+        content: "WinFlux ব্যবহারের নির্দেশিকা — এজেন্ট ডেস্ক, কল রিপোর্ট, ফলো-আপ ও এইচকিউ।",
       },
-      { property: "og:title", content: "Winstone Pulse ডকুমেন্টেশন" },
+      { property: "og:title", content: "WinFlux ডকুমেন্টেশন" },
       {
         property: "og:description",
-        content: "এজেন্ট, কোঅর্ডিনেটর ও এইচকিউ-এর জন্য ধাপে ধাপে নির্দেশিকা।",
+        content: "এজেন্ট, টিম লিডার ও এইচকিউ-এর জন্য ধাপে ধাপে নির্দেশিকা।",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -58,7 +65,8 @@ function DocsIndexPage() {
             সিস্টেম ব্যবহারের নির্দেশিকা। প্রকাশিত পাতাগুলো সবাই পড়তে পারেন।
           </p>
           <p className="text-xs text-muted-foreground sm:text-sm">
-            এখানে লিড কাজ, কল রিপোর্ট জমা, ফলো-আপ, বুকিং অনুরোধ ও দৈনিক পারফরম্যান্স সংক্রান্ত নির্দেশিকা পাওয়া যায়। বিষয় অনুযায়ী সাজানো পাতা খুঁজতে উপরের সার্চ ব্যবহার করুন।
+            এখানে লিড কাজ, কল রিপোর্ট জমা, ফলো-আপ, বুকিং অনুরোধ ও দৈনিক পারফরম্যান্স সংক্রান্ত নির্দেশিকা
+            পাওয়া যায়। বিষয় অনুযায়ী সাজানো পাতা খুঁজতে উপরের সার্চ ব্যবহার করুন।
           </p>
         </header>
 
@@ -75,9 +83,20 @@ function DocsIndexPage() {
         {docs.isLoading ? (
           <p className="text-xs text-muted-foreground">আসছে…</p>
         ) : grouped.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            এখনো কোনো প্রকাশিত ডকুমেন্ট নেই। IT Console → ডকুমেন্টেশন থেকে প্রথম পাতাটি লিখুন।
-          </p>
+          <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm">
+            <p className="text-muted-foreground">এখনো কোনো প্রকাশিত ডকুমেন্ট নেই।</p>
+            <p className="mt-2">
+              <Link
+                to="/manual"
+                className="font-semibold text-primary underline underline-offset-2"
+              >
+                বাংলা ব্যবহার নির্দেশিকা পড়ুন
+              </Link>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              IT Console → ডকুমেন্টেশন থেকে এখানে পাতা যোগ করা যায়।
+            </p>
+          </div>
         ) : (
           grouped.map(([category, pages]) => (
             <section key={category} className="card-elevated space-y-2 p-4">

@@ -10,7 +10,7 @@ async function requireFullIt(token: string | null) {
 
 /** Read the latest 60 saved database performance snapshots (full IT PIN). */
 export const getDbPerformanceSnapshots = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenInput.parse(input))
+  .validator((input: unknown) => tokenInput.parse(input))
   .handler(async ({ data }) => {
     await requireFullIt(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -23,7 +23,7 @@ export const getDbPerformanceSnapshots = createServerFn({ method: "POST" })
 
 /** Save one snapshot of current database size and query statistics (full IT PIN). */
 export const captureDbPerformanceSnapshot = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenInput.parse(input))
+  .validator((input: unknown) => tokenInput.parse(input))
   .handler(async ({ data }) => {
     await requireFullIt(data.adminToken);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

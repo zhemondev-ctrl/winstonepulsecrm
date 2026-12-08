@@ -32,7 +32,7 @@ const toDecision = (row: DecisionRow): MessengerSyncDecision => ({
 
 /** Staff read of the sync decision audit log; newest first, bounded. */
 export const listMessengerSyncDecisions = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Base.parse(input ?? {}))
+  .validator((input: unknown) => Base.parse(input ?? {}))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -60,7 +60,7 @@ export const listMessengerSyncDecisions = createServerFn({ method: "POST" })
  * the audit shows exactly what was verified at decision time. Append-only.
  */
 export const recordMessengerSyncDecision = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     Base.extend({
       action: z.enum(["enable", "disable"]),
       reason: z.string().min(1).max(1000),

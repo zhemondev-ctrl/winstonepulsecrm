@@ -8,7 +8,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // only used categories, project photo links last 1 minute, recording links 30 seconds.
 describe("security limits decided 2026-10-27", () => {
   it("neutralises formula-leading text before it reaches a spreadsheet", () => {
-    expect(safeCell("=HYPERLINK(\"http://x\",\"click\")")).toBe("'=HYPERLINK(\"http://x\",\"click\")");
+    expect(safeCell('=HYPERLINK("http://x","click")')).toBe('\'=HYPERLINK("http://x","click")');
     expect(safeCell("@cmd")).toBe("'@cmd");
     expect(safeCell("+1 555")).toBe("'+1 555");
     expect(safeCell("Rahim")).toBe("Rahim");
@@ -36,7 +36,11 @@ describe("security limits decided 2026-10-27", () => {
 
   it("help centre lists only categories that have a published article", () => {
     const src = read("src/lib/support.functions.ts");
-    expect(src).toMatch(/const used = new Set\(\(articles \?\? \[\]\)\.map\(\(a\) => a\.category_id\)\.filter\(Boolean\)\)/);
-    expect(src).toMatch(/categories: \(categories \?\? \[\]\)\.filter\(\(c\) => used\.has\(c\.id\)\)/);
+    expect(src).toMatch(
+      /const used = new Set\(\(articles \?\? \[\]\)\.map\(\(a\) => a\.category_id\)\.filter\(Boolean\)\)/,
+    );
+    expect(src).toMatch(
+      /categories: \(categories \?\? \[\]\)\.filter\(\(c\) => used\.has\(c\.id\)\)/,
+    );
   });
 });

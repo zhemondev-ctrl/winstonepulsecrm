@@ -22,7 +22,7 @@ const PriceLookupSchema = z
  * before any request is sent to Paddle.
  */
 export const resolvePaddlePrice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => PriceLookupSchema.parse(input))
+  .validator((input: unknown) => PriceLookupSchema.parse(input))
   .handler(async ({ data: raw }) => {
     const data = PriceLookupSchema.parse(raw);
     const { requireAdminToken } = await import("@/lib/admin-gate.server");
@@ -58,7 +58,7 @@ export type LicenseStatus = {
  * quantity records how many agents were paid for.
  */
 export const getLicenseStatus = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ environment: EnvSchema, adminToken: z.string().optional().nullable() })
       .parse(input),
@@ -109,7 +109,7 @@ export const getLicenseStatus = createServerFn({ method: "GET" })
 
 /** Paddle-hosted billing portal (cancel, invoices, payment method). Authority PIN only. */
 export const openBillingPortal = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ adminToken: z.string().min(1), environment: EnvSchema }).parse(input),
   )
   .handler(async ({ data }) => {

@@ -8,12 +8,16 @@ describe("routine tests cannot reach the real database", () => {
     if (process.env["RUN_LIVE_SCOPE_TESTS"] === "1") return; // explicit live mode allows reads
     const { takeBlockedRequests } = await import("./setup/block-live-database");
     await expect(fetch(`${LIVE}/rest/v1/leads?select=id&limit=1`)).rejects.toThrow("[test-guard]");
-    await expect(fetch(`${LIVE}/rest/v1/leads`, { method: "POST", body: "{}" })).rejects.toThrow("[test-guard]");
+    await expect(fetch(`${LIVE}/rest/v1/leads`, { method: "POST", body: "{}" })).rejects.toThrow(
+      "[test-guard]",
+    );
     expect(takeBlockedRequests()).toEqual(["GET /rest/v1/leads", "POST /rest/v1/leads"]);
   });
 
   it("the guard is loaded for every routine test file", () => {
-    expect(readFileSync("vitest.config.ts", "utf8")).toMatch(/setupFiles:.*block-live-database\.ts/);
+    expect(readFileSync("vitest.config.ts", "utf8")).toMatch(
+      /setupFiles:.*block-live-database\.ts/,
+    );
   });
 
   it("tests that write probe rows only run against an isolated staging backend", () => {

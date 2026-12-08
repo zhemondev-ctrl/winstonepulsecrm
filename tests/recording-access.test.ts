@@ -17,6 +17,8 @@ describe("who may hear any recording regardless of lead ownership", () => {
 
   it("plain agent and team leader must own the lead", () => {
     expect(hasFullRecordingAccess({ scope: "agent", profile: { role: "agent" } })).toBe(false);
-    expect(hasFullRecordingAccess({ scope: "coordinator", profile: { role: "team_leader" } })).toBe(false);
+    expect(hasFullRecordingAccess({ scope: "coordinator", profile: { role: "team_leader" } })).toBe(
+      false,
+    );
   });
 });

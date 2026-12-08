@@ -48,7 +48,7 @@ export async function buildHqDailyReportPdf(input: { day: string; rows: AgentDay
   const fontkit = (await import("@pdf-lib/fontkit")).default;
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  doc.setTitle(`Winstone Pulse দৈনিক রিপোর্ট ${input.day}`);
+  doc.setTitle(`WinFlux দৈনিক রিপোর্ট ${input.day}`);
   const reg = await doc.embedFont(dataUriBytes(regularFont), { subset: true });
   const bold = await doc.embedFont(dataUriBytes(boldFont), { subset: true });
 

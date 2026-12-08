@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ caller: { scope: "authority", profile: null } as { scope: string; profile: { id: string } | null } }));
-vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ handler: (fn: () => unknown) => fn }) }));
+const m = vi.hoisted(() => ({
+  caller: { scope: "authority", profile: null } as {
+    scope: string;
+    profile: { id: string } | null;
+  },
+}));
+vi.mock("@tanstack/react-start", () => ({
+  createServerFn: () => ({ handler: (fn: () => unknown) => fn }),
+}));
 vi.mock("@/lib/access.server", () => ({ resolveWorkCaller: async () => m.caller }));
 import { getDeskWork } from "@/lib/desk-work.functions";
 const run = getDeskWork as unknown as () => Promise<unknown>;

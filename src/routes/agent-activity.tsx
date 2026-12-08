@@ -7,14 +7,28 @@ import { RoleGate } from "@/components/crm/RoleGate";
 import { Button } from "@/components/ui/button";
 import { daysWaiting, pendingResets } from "@/lib/pending-password-resets";
 import { useT } from "@/lib/i18n";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/agent-activity")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Agent activity"
+      whatBn="এজেন্টের কার্যক্রম"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Agent activity — Winstone Pulse" },
-      { name: "description", content: "Staff-only view of agent last login, pending backlog and Android sign-in." },
-      { property: "og:title", content: "Agent activity — Winstone Pulse" },
-      { property: "og:description", content: "Last login, backlog and Android status for each agent." },
+      { title: "Agent activity — WinFlux" },
+      {
+        name: "description",
+        content: "Staff-only view of agent last login, pending backlog and Android sign-in.",
+      },
+      { property: "og:title", content: "Agent activity — WinFlux" },
+      {
+        property: "og:description",
+        content: "Last login, backlog and Android status for each agent.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,7 +51,12 @@ function Page() {
   );
 }
 
-function status(r: { isActive: boolean; approved: boolean; mustChangePassword: boolean; hasAccount: boolean }) {
+function status(r: {
+  isActive: boolean;
+  approved: boolean;
+  mustChangePassword: boolean;
+  hasAccount: boolean;
+}) {
   if (!r.hasAccount) return "অ্যাকাউন্ট নেই";
   if (r.mustChangePassword) return "নতুন পাসওয়ার্ড বাকি";
   if (!r.approved) return "অনুমোদন বাকি";
@@ -59,7 +78,8 @@ function Board() {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        IT-only · পাসওয়ার্ড এখানে নেই, কখনো দেখানো হয় না · তৈরি: {dhaka(data?.generatedAt ?? null)} (ঢাকা)
+        IT-only · পাসওয়ার্ড এখানে নেই, কখনো দেখানো হয় না · তৈরি: {dhaka(data?.generatedAt ?? null)}{" "}
+        (ঢাকা)
       </p>
       {!isLoading && <PendingResets rows={data?.rows ?? []} />}
       {isLoading ? (
@@ -122,10 +142,14 @@ function PendingResets({ rows }: { rows: ActivityRows }) {
   const list = pendingResets(rows);
   const now = new Date();
   return (
-    <section className="rounded-lg border border-border bg-card p-3 print:hidden" aria-labelledby="pending-resets">
+    <section
+      className="rounded-lg border border-border bg-card p-3 print:hidden"
+      aria-labelledby="pending-resets"
+    >
       <h2 id="pending-resets" className="flex items-center gap-2 text-sm font-semibold">
         <KeyRound className="size-4" />
-        {t({ bn: "নতুন পাসওয়ার্ড দেওয়া বাকি", en: "Still need to set a new password" })} ({list.length})
+        {t({ bn: "নতুন পাসওয়ার্ড দেওয়া বাকি", en: "Still need to set a new password" })} (
+        {list.length})
       </h2>
       <p className="mt-1 text-xs text-muted-foreground">
         {t({
@@ -135,17 +159,25 @@ function PendingResets({ rows }: { rows: ActivityRows }) {
       </p>
       {list.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
-          {t({ bn: "কেউ বাকি নেই — সবাই নতুন পাসওয়ার্ড দিয়েছে।", en: "Nobody is waiting — everyone has set a new password." })}
+          {t({
+            bn: "কেউ বাকি নেই — সবাই নতুন পাসওয়ার্ড দিয়েছে।",
+            en: "Nobody is waiting — everyone has set a new password.",
+          })}
         </p>
       ) : (
         <ul className="mt-3 divide-y divide-border">
           {list.map((r) => {
             const days = daysWaiting(r.resetIssuedAt, now);
             return (
-              <li key={r.profileId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 text-sm">
+              <li
+                key={r.profileId}
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 text-sm"
+              >
                 <span className="min-w-0">
                   <span className="font-medium">{r.name}</span>{" "}
-                  <span className="tabular text-xs text-muted-foreground">{r.employeeId ?? "—"}</span>
+                  <span className="tabular text-xs text-muted-foreground">
+                    {r.employeeId ?? "—"}
+                  </span>
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {r.resetIssuedAt

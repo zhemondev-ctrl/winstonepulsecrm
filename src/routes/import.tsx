@@ -14,17 +14,25 @@ import { DEMO_CSV, parseCsv, toLeadRows, type CsvLeadRow } from "@/lib/csv-leads
 import { importLeads } from "@/lib/crm.functions";
 import { previewSheetLeads } from "@/lib/lead-sheet.functions";
 import { getAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/import")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Lead import"
+      whatBn="লিড ইমপোর্ট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "লিড ইমপোর্ট — Winstone Pulse" },
+      { title: "লিড ইমপোর্ট — WinFlux" },
       {
         name: "description",
         content:
           "CSV ফাইল থেকে লিড ইমপোর্ট করুন: আপলোড করুন, প্রিভিউ দেখে ঠিক করুন, তারপর এজেন্টদের মধ্যে ভাগ করে দিন।",
       },
-      { property: "og:title", content: "লিড ইমপোর্ট — Winstone Pulse" },
+      { property: "og:title", content: "লিড ইমপোর্ট — WinFlux" },
       {
         property: "og:description",
         content: "CSV আপলোড, প্রিভিউ ও ডেমো ফাইল দিয়ে লিড ইমপোর্ট যাচাই করুন।",
@@ -40,10 +48,10 @@ function ImportPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator"]}
+        allow={["authority"]}
         icon={<FileUp className="size-7" />}
         title="লিড ইমপোর্ট"
-        description="CSV ফাইল থেকে লিড যোগ করা। কোঅর্ডিনেটর একাউন্ট বা মাস্টার পিন দরকার।"
+        description="CSV ফাইল থেকে লিড যোগ করা। মাস্টার পিন দরকার।"
       >
         <ImportScreen />
       </RoleGate>
@@ -80,8 +88,7 @@ function ImportScreen() {
       setSheetTab(result.tab);
       setRows(result.rows);
       setFileName(`Google Sheet · ${result.tab}`);
-      if (result.rows.length === 0)
-        toast.error("এই ট্যাবে নাম ও ফোন নম্বরসহ কোনো সারি পাওয়া যায়নি");
+      if (result.rows.length === 0) toast.error("এই ট্যাবে নাম ও ফোন নম্বরসহ কোনো সারি পাওয়া যায়নি");
       else toast.success(`${result.rows.length}টি লিড প্রিভিউতে এলো`);
     },
     onError: (error: Error) => toast.error(error.message),
@@ -152,7 +159,9 @@ function ImportScreen() {
           </div>
         </div>
 
-        <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-muted-foreground">সব ইমপোর্ট Canonical Lead Database-এ UNASSIGNED থাকে — LeadHub Nexus থেকে assignment হয়।</p>
+        <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-muted-foreground">
+          সব ইমপোর্ট Canonical Lead Database-এ UNASSIGNED থাকে — LeadHub Nexus থেকে assignment হয়।
+        </p>
       </section>
 
       <section className="card-elevated space-y-3 p-4">

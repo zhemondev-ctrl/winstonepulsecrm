@@ -5,17 +5,25 @@ import { BarChart3 } from "lucide-react";
 import { RoleGate } from "@/components/crm/RoleGate";
 import { AppShell } from "@/components/crm/AppShell";
 import { SnapshotSkeleton } from "@/components/crm/SnapshotSkeleton";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/reports")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Reports"
+      whatBn="রিপোর্ট"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Custom Reports — Winstone Pulse" },
+      { title: "Custom Reports — WinFlux" },
       {
         name: "description",
         content:
           "Filterable tele-sales performance reports: dial and connect trends, lead funnel, source mix, agent scorecards and CSV export.",
       },
-      { property: "og:title", content: "Custom Reports — Winstone Pulse" },
+      { property: "og:title", content: "Custom Reports — WinFlux" },
       {
         property: "og:description",
         content: "Charts, filters and CSV export for call activity, lead funnel and agent output.",
@@ -36,7 +44,7 @@ function ReportsPage() {
   return (
     <AppShell>
       <RoleGate
-        allow={["authority", "coordinator", "agent"]}
+        allow={["authority", "agent"]}
         icon={<BarChart3 className="size-7" />}
         title="Reports"
         description="Performance charts, filters and exports. Sign in to your desk or enter the master PIN."
@@ -46,4 +54,3 @@ function ReportsPage() {
     </AppShell>
   );
 }
-

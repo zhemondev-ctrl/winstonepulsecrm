@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { recordingRecovery, assertRecordingRetry, analysisOutcomeOk, analysisLeaseExpired } from "../src/lib/recording-recovery";
+import {
+  recordingRecovery,
+  assertRecordingRetry,
+  analysisOutcomeOk,
+  analysisLeaseExpired,
+} from "../src/lib/recording-recovery";
 
-const row = { storage_path: "audio/call.mp3", audio_url: null, upload_status: "uploaded", analysis_status: "failed", analysis_error: "AI_PROVIDER_FAILED", stt_error_message: null, transcription_text: "আসল কথোপকথন", ai_summary: null };
+const row = {
+  storage_path: "audio/call.mp3",
+  audio_url: null,
+  upload_status: "uploaded",
+  analysis_status: "failed",
+  analysis_error: "AI_PROVIDER_FAILED",
+  stt_error_message: null,
+  transcription_text: "আসল কথোপকথন",
+  ai_summary: null,
+};
 describe("recording recovery", () => {
   it("requires real audio upload before either retry", () => {
     const missing = { ...row, storage_path: null };
@@ -19,8 +33,12 @@ describe("recording recovery", () => {
     expect(recordingRecovery(row, "verified").driveRetry).toBe(false);
   });
   it("blocks duplicate processing and unavailable-audio analysis", () => {
-    expect(() => assertRecordingRetry({ ...row, analysis_status: "processing" }, "analysis")).toThrow();
-    expect(() => assertRecordingRetry({ ...row, analysis_status: "not_available" }, "analysis")).toThrow();
+    expect(() =>
+      assertRecordingRetry({ ...row, analysis_status: "processing" }, "analysis"),
+    ).toThrow();
+    expect(() =>
+      assertRecordingRetry({ ...row, analysis_status: "not_available" }, "analysis"),
+    ).toThrow();
   });
   it("never labels failed or unavailable analysis as successful", () => {
     expect(analysisOutcomeOk("failed")).toBe(false);

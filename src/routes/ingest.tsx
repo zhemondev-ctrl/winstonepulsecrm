@@ -20,17 +20,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { checkIngestPayload, runIngestDiagnostics } from "@/lib/ingest.functions";
 import { INGEST_ENDPOINTS, type IngestKind } from "@/lib/ingest-schemas";
 import { useAdminToken } from "@/lib/local-session";
+import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 
 export const Route = createFileRoute("/ingest")({
+  errorComponent: ({ error }) => (
+    <PageLoadFailure
+      what="Ingest check"
+      whatBn="ইনজেস্ট চেক"
+      detail={String((error as Error)?.message ?? error)}
+    />
+  ),
   head: () => ({
     meta: [
-      { title: "Ingest Validation — Winstone Pulse" },
+      { title: "Ingest Validation — WinFlux" },
       {
         name: "description",
         content:
           "Check the phone app's data pipes: endpoint health, payload validation and the data problems worth fixing before the floor goes live.",
       },
-      { property: "og:title", content: "Ingest Validation — Winstone Pulse" },
+      { property: "og:title", content: "Ingest Validation — WinFlux" },
       {
         property: "og:description",
         content: "Validate call recording, WhatsApp and lead payloads against the live rules.",

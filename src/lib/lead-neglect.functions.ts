@@ -5,7 +5,7 @@ const TokenInput = z.object({ adminToken: z.string().nullable().optional() });
 
 /** Agent: own neglect warnings (last 7 days) and recall disputes. */
 export const myNeglect = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);
@@ -32,7 +32,7 @@ export const myNeglect = createServerFn({ method: "POST" })
 
 /** HQ + IT: neglect disputes across agents. */
 export const listNeglectDisputes = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => TokenInput.parse(input))
+  .validator((input: unknown) => TokenInput.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

@@ -9,7 +9,7 @@ const Input = z.object({
 });
 
 export const previewSheetLeads = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { resolveCaller, requireDispatch } = await import("@/lib/access.server");
     const caller = await resolveCaller(data.adminToken ?? null);

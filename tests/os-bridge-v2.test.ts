@@ -28,12 +28,19 @@ const envelope = (o: Record<string, unknown> = {}) => ({
   ...o,
 });
 
-async function post(body: unknown, headers: Record<string, string> = { authorization: `Bearer ${SECRET}` }) {
+async function post(
+  body: unknown,
+  headers: Record<string, string> = { authorization: `Bearer ${SECRET}` },
+) {
   const { Route } = await import("@/routes/api/public/os/events");
   const handlers = (Route.options as any).server.handlers;
   const req = new Request("http://x/api/public/os/events", {
     method: "POST",
-    headers: { "content-type": "application/json", "cf-connecting-ip": String(Math.random()), ...headers },
+    headers: {
+      "content-type": "application/json",
+      "cf-connecting-ip": String(Math.random()),
+      ...headers,
+    },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
   const res: Response = await handlers.POST({ request: req });
@@ -46,9 +53,19 @@ describe("unified envelope parsing", () => {
     expect(r.ok && r.phone).toBe("8801712345678");
   });
   it("rejects unknown discriminator, bad payload and non-BD phone with 422", () => {
-    expect(parseV2Envelope(envelope({ event_type: "x" }))).toMatchObject({ ok: false, status: 422, error: "unsupported_event_type" });
-    expect(parseV2Envelope(envelope({ payload: { ...lead, contact: { name: "a" } } }))).toMatchObject({ error: "invalid_payload" });
-    expect(parseV2Envelope(envelope({ payload: { ...lead, contact: { ...lead.contact, phone: "12345678" } } }))).toMatchObject({ error: "invalid_phone" });
+    expect(parseV2Envelope(envelope({ event_type: "x" }))).toMatchObject({
+      ok: false,
+      status: 422,
+      error: "unsupported_event_type",
+    });
+    expect(
+      parseV2Envelope(envelope({ payload: { ...lead, contact: { name: "a" } } })),
+    ).toMatchObject({ error: "invalid_payload" });
+    expect(
+      parseV2Envelope(
+        envelope({ payload: { ...lead, contact: { ...lead.contact, phone: "12345678" } } }),
+      ),
+    ).toMatchObject({ error: "invalid_phone" });
     expect(canonicalBdPhone("+880 1712-345678")).toBe("8801712345678");
   });
   it("bearer check is exact", () => {
@@ -71,7 +88,14 @@ describe("receiver route", () => {
   it("401 on missing or wrong auth", async () => {
     expect((await post(envelope(), {})).status).toBe(401);
     expect((await post(envelope(), { authorization: "Bearer nope" })).status).toBe(401);
-    expect((await post(envelope(), { "x-winstone-signature": "deadbeef", "x-winstone-timestamp": String(Math.floor(Date.now() / 1000)) })).status).toBe(401);
+    expect(
+      (
+        await post(envelope(), {
+          "x-winstone-signature": "deadbeef",
+          "x-winstone-timestamp": String(Math.floor(Date.now() / 1000)),
+        })
+      ).status,
+    ).toBe(401);
   });
   it("201 on new lead, routed to canonical intake", async () => {
     bridge.claimOsEvent.mockResolvedValue({ kind: "fresh" });
@@ -86,7 +110,11 @@ describe("receiver route", () => {
     expect((await post(envelope())).status).toBe(200);
   });
   it("409 duplicate_ignored on replay", async () => {
-    bridge.claimOsEvent.mockResolvedValue({ kind: "duplicate", status: "processed", outcome: "lead_created" });
+    bridge.claimOsEvent.mockResolvedValue({
+      kind: "duplicate",
+      status: "processed",
+      outcome: "lead_created",
+    });
     const r = await post(envelope());
     expect(r).toMatchObject({ status: 409, body: { status: "duplicate_ignored" } });
     expect(bridge.applyLeadIngested).not.toHaveBeenCalled();
@@ -111,18 +139,33 @@ describe("receiver route", () => {
     const body = JSON.stringify(envelope());
     const ts = String(Math.floor(Date.now() / 1000));
     const sig = await hmacHex(SECRET, `${ts}.${body}`);
-    expect((await post(body, { "x-winstone-signature": sig, "x-winstone-timestamp": ts })).status).toBe(201);
+    expect(
+      (await post(body, { "x-winstone-signature": sig, "x-winstone-timestamp": ts })).status,
+    ).toBe(201);
   });
   it("legacy booking/payment envelope is unchanged (200 + duplicate:true)", async () => {
-    const legacy = { event_id: "e1", event_type: "payment.updated", occurred_at: "2026-10-03T10:00:00Z", data: { payment_status: "paid" } };
+    const legacy = {
+      event_id: "e1",
+      event_type: "payment.updated",
+      occurred_at: "2026-10-03T10:00:00Z",
+      data: { payment_status: "paid" },
+    };
     const body = JSON.stringify(legacy);
     const ts = String(Math.floor(Date.now() / 1000));
     const sig = await hmacHex(SECRET, `${ts}.${body}`);
-    const h = { "x-winstone-signature": sig, "x-winstone-timestamp": ts, "x-idempotency-key": "legacy-key-001" };
+    const h = {
+      "x-winstone-signature": sig,
+      "x-winstone-timestamp": ts,
+      "x-idempotency-key": "legacy-key-001",
+    };
     bridge.claimOsEvent.mockResolvedValue({ kind: "fresh" });
     bridge.applyOsEvent.mockResolvedValue("no_target");
     expect(await post(body, h)).toMatchObject({ status: 200, body: { outcome: "no_target" } });
-    bridge.claimOsEvent.mockResolvedValue({ kind: "duplicate", status: "processed", outcome: "no_target" });
+    bridge.claimOsEvent.mockResolvedValue({
+      kind: "duplicate",
+      status: "processed",
+      outcome: "no_target",
+    });
     expect(await post(body, h)).toMatchObject({ status: 200, body: { duplicate: true } });
     expect(bridge.applyLeadIngested).not.toHaveBeenCalled();
   });
