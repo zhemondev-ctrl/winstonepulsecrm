@@ -13,6 +13,7 @@
 | [LAUNCH.md](./LAUNCH.md) | **লাইভ করার তিন ধাপ** — কী কে করবে, কোথায় কী বসবে |
 | [GO_LIVE_BD.md](./GO_LIVE_BD.md) | একই কাজের বাংলা সংক্ষিপ্ত রূপ |
 | [CALLS_AND_LOGS.md](./CALLS_AND_LOGS.md) | কল পদ্ধতি (WebRTC/SIP/রেকর্ডিং) ও আসল লগ কোথায় পাবেন |
+| [FIRST_HOUR_BN.md](./FIRST_HOUR_BN.md) | নতুন এজেন্টের প্রথম এক ঘণ্টা — `/first-day` স্ক্রিনের লেখা সংস্করণ |
 
 ## দ্রুত শুরু
 
