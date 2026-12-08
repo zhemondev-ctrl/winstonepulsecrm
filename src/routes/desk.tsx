@@ -442,16 +442,20 @@ function DeskPage() {
             name={account?.profile?.name?.trim() || account?.profile?.email?.split("@")[0] || null}
           />
 
+          {/* Universal banners only. The per-tab hints live with the tab they describe:
+              "Today" no longer opens under two warnings about another tab's queue. */}
           <section aria-label={t({ bn: "সতর্কবার্তা", en: "Alerts" })} className="space-y-2">
             <AccountabilityBanner />
-            <LeadDeadlineBanner />
-            <MyNeglectNotice />
             <VisitRequestsPanel />
             <SiteVisitReminder />
           </section>
 
           {tab === "today" && (
             <>
+              <section aria-label={t({ bn: "আজকের সতর্কবার্তা", en: "Today's alerts" })} className="space-y-2">
+                <LeadDeadlineBanner />
+                <MyNeglectNotice />
+              </section>
               {scope === "agent" && <DailyAllocationSummary surface="self" />}
               <MyProgressCard />
               <OfficialNewsStrip />
