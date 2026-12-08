@@ -41,7 +41,7 @@ function AgentGuidePage() {
     <main lang="bn" className="mx-auto max-w-3xl px-5 py-10 print:py-0">
       <header className="border-b border-border pb-5">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-          Winstone Pulse
+          WinFlux
         </p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{GUIDE.title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">

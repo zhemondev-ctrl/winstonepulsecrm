@@ -274,7 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => {
                 const a = document.createElement("a");
                 a.href = APK_URL;
-                a.download = "winstone-pulse.apk";
+                a.download = "winflux-connect.apk";
                 document.body.appendChild(a);
                 a.click();
                 a.remove();

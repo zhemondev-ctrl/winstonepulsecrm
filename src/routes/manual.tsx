@@ -23,7 +23,7 @@ export const Route = createFileRoute("/manual")({
       {
         name: "description",
         content:
-          "Complete A–Z operating manual for Winstone Pulse: roles, workflows, history, exports and security.",
+          "Complete A–Z operating manual for WinFlux: roles, workflows, history, exports and security.",
       },
       { property: "og:title", content: "System Manual — WinFlux" },
       {
@@ -43,7 +43,7 @@ function ManualPage() {
     <main className="mx-auto max-w-3xl px-5 py-10 print:py-0">
       <header className="border-b border-border pb-5">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-          Winstone Pulse
+          WinFlux
         </p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">
           System Manual &amp; Client Handover

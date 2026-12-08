@@ -17,13 +17,13 @@ export const Route = createFileRoute("/docs_/$slug")({
   },
   head: ({ params, loaderData }) => {
     const title = loaderData?.title
-      ? `${loaderData.title} — Winstone Pulse ডকুমেন্টেশন`
-      : "নির্দেশিকা — Winstone Pulse ডকুমেন্টেশন";
+      ? `${loaderData.title} — WinFlux ডকুমেন্টেশন`
+      : "নির্দেশিকা — WinFlux ডকুমেন্টেশন";
     const description =
       loaderData?.summary ||
       (loaderData?.title
-        ? `${loaderData.title}: Winstone Pulse ব্যবহারের ধাপে ধাপে নির্দেশিকা।`
-        : "Winstone Pulse-এর একটি নির্দেশিকা পাতা: ধাপে ধাপে ব্যবহারের নিয়ম।");
+        ? `${loaderData.title}: WinFlux ব্যবহারের ধাপে ধাপে নির্দেশিকা।`
+        : "WinFlux-এর একটি নির্দেশিকা পাতা: ধাপে ধাপে ব্যবহারের নিয়ম।");
     const url = `https://crm.winstonebd.com/docs/${params.slug}`;
     return {
       meta: [

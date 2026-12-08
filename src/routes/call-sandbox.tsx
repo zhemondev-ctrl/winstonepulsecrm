@@ -46,7 +46,7 @@ function CallSandbox() {
       <Button asChild variant="ghost">
         <Link to="/">
           <ArrowLeft className="size-4" />
-          Winstone Pulse
+          WinFlux
         </Link>
       </Button>
       <header className="space-y-2">

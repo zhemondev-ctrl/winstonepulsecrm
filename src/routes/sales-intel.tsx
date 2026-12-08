@@ -36,7 +36,7 @@ export const Route = createFileRoute("/sales-intel")({
       {
         name: "description",
         content:
-          "AI Sales Brief, Smart Pitchbook, verified market facts, permanent pitch history and pitch effectiveness inside Winstone Pulse.",
+          "AI Sales Brief, Smart Pitchbook, verified market facts, permanent pitch history and pitch effectiveness inside WinFlux.",
       },
       { property: "og:title", content: "Sales Intelligence — WinFlux" },
       {

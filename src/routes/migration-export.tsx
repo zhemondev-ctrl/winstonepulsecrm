@@ -139,6 +139,8 @@ function ExportCenter() {
       files["manifest.json"] = strToU8(
         JSON.stringify(
           {
+            // A format identifier, not branding: a bundle written before the rename
+            // must stay readable, so this string does not change.
             kind: "winstone-pulse-migration-bundle",
             mode: "READ_ONLY_EXPORT",
             source_project_id: SOURCE_PROJECT_ID,
@@ -161,7 +163,7 @@ function ExportCenter() {
       const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = `winstone-pulse-migration-${exportedAt.slice(0, 19).replace(/[:T]/g, "-")}.zip`;
+      a.download = `winflux-migration-${exportedAt.slice(0, 19).replace(/[:T]/g, "-")}.zip`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success("Migration bundle downloaded");

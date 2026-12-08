@@ -79,7 +79,7 @@ export const Route = createFileRoute("/system")({
       {
         name: "description",
         content:
-          "Winstone Pulse IT Console: agent pending work, handout eligibility reviews, staff access and system operations.",
+          "WinFlux IT Console: agent pending work, handout eligibility reviews, staff access and system operations.",
       },
       { property: "og:title", content: "IT Console — WinFlux" },
       {

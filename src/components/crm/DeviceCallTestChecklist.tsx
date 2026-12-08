@@ -47,7 +47,7 @@ export function DeviceCallTestChecklist() {
           <Input aria-label="Android version" placeholder={t({ en: "Android version", bn: "অ্যান্ড্রয়েড সংস্করণ" })} value={f.androidVersion ?? ""} onChange={e => set("androidVersion", e.target.value)} />
           <Input aria-label="App version" placeholder={t({ en: "App version (optional)", bn: "অ্যাপ সংস্করণ (ঐচ্ছিক)" })} value={f.appVersion ?? ""} onChange={e => set("appVersion", e.target.value)} />
         </div></div>
-      <div className="space-y-3"><h3 className="font-medium">2. {t({ en: "Permissions (Settings → Apps → Winstone Pulse → Permissions)", bn: "অনুমতি (সেটিংস → অ্যাপস → Winstone Pulse → অনুমতি)" })}</h3>
+      <div className="space-y-3"><h3 className="font-medium">2. {t({ en: "Permissions (Settings → Apps → WinFlux → Permissions)", bn: "অনুমতি (সেটিংস → অ্যাপস → WinFlux → অনুমতি)" })}</h3>
         {choice("permPhone", { en: "Phone", bn: "ফোন" }, PERM)}
         {choice("permCallLog", { en: "Call logs", bn: "কল লগ" }, PERM)}
         {choice("permMicrophone", { en: "Microphone", bn: "মাইক্রোফোন" }, PERM)}

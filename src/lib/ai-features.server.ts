@@ -9,7 +9,7 @@ import { aiChatJson } from "@/lib/ai-model.server";
 
 export type RankedLead = { leadId: string; name: string; reason: string };
 
-const COMMON = `You are "Winstone AI", the assistant inside Winstone Pulse, a real-estate sales CRM in Bangladesh.
+const COMMON = `You are "Winstone AI", the assistant inside WinFlux, a real-estate sales CRM in Bangladesh.
 Rules:
 - Use only the data given to you. Never invent names, numbers, prices or facts.
 - Money is Bangladeshi Taka (৳).

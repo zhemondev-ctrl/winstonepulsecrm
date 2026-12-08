@@ -20,7 +20,7 @@ export const Route = createFileRoute("/meta-control-center")({
       {
         name: "description",
         content:
-          "Secure Meta Page and webhook preparation, permission evidence, diagnostics boundaries and isolated synthetic tests for Winstone Pulse.",
+          "Secure Meta Page and webhook preparation, permission evidence, diagnostics boundaries and isolated synthetic tests for WinFlux.",
       },
       { property: "og:title", content: "Meta Control Center — WinFlux" },
       {

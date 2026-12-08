@@ -89,7 +89,7 @@ export const Route = createFileRoute("/desk")({
       {
         name: "description",
         content:
-          "Today's handout, remaining company allowance, self-registrations and secure phone-number entry in the Winstone Pulse agent dashboard.",
+          "Today's handout, remaining company allowance, self-registrations and secure phone-number entry in the WinFlux agent dashboard.",
       },
       { property: "og:title", content: "Agent Dashboard — Daily Leads | WinFlux" },
       {

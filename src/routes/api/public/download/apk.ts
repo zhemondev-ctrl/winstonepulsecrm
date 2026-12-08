@@ -15,10 +15,13 @@ export const Route = createFileRoute("/api/public/download/apk")({
       GET: () =>
         jsonSafe(async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { data, error } = await supabaseAdmin.storage
-            .from("app-downloads")
-            .download("winstone-pulse.apk");
-          if (error || !data) {
+          // New uploads use the branded name; the legacy object is still tried so the
+          // APK already in storage keeps resolving from this same URL instead of 404ing.
+          const bucket = supabaseAdmin.storage.from("app-downloads");
+          const data =
+            (await bucket.download("winflux-connect.apk")).data ??
+            (await bucket.download("winstone-pulse.apk")).data;
+          if (!data) {
             return new Response("App file is not available right now", {
               status: 404,
               headers: { "Content-Type": "text/plain; charset=utf-8" },
@@ -27,7 +30,7 @@ export const Route = createFileRoute("/api/public/download/apk")({
           return new Response(data, {
             headers: {
               "Content-Type": "application/vnd.android.package-archive",
-              "Content-Disposition": 'attachment; filename="winstone-pulse.apk"',
+              "Content-Disposition": 'attachment; filename="winflux-connect.apk"',
               "Cache-Control": "public, max-age=300",
             },
           });

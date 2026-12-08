@@ -304,7 +304,7 @@ export function MobileNavDrawer({ items }: { items: readonly Item[] }) {
               />
               <span className="min-w-0 leading-tight">
                 <span className="block truncate text-sm font-bold tracking-tight">
-                  Winstone Pulse
+                  WinFlux
                 </span>
                 <span className="block truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
 Premium Real Estate CRM

@@ -140,7 +140,7 @@ function Consent() {
 
   return (
     <Shell>
-      <h1 className="text-lg font-semibold">Connect {clientName} to Winstone Pulse</h1>
+      <h1 className="text-lg font-semibold">Connect {clientName} to WinFlux</h1>
       <p className="text-sm text-muted-foreground">
         {clientName} will be able to call this app's enabled tools while you are signed in. This
         does not bypass the CRM's permissions or backend policies — only approved email addresses

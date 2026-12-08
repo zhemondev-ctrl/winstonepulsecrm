@@ -19,7 +19,7 @@ export const Route = createFileRoute("/facebook-ads")({
       {
         name: "description",
         content:
-          "Disconnected Windsor.ai read-only Facebook Ads reporting preparation for Winstone Pulse.",
+          "Disconnected Windsor.ai read-only Facebook Ads reporting preparation for WinFlux.",
       },
       { property: "og:title", content: "Facebook Ads Reporting Preparation — WinFlux" },
       {

@@ -45,7 +45,7 @@ export const Route = createFileRoute("/")({
           "Real estate CRM for Bangladesh sales teams: manage leads, agent calls, follow-ups and daily team performance in one workspace.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://crm.winstonebd.com/social/winstone-pulse.jpg" },
+      { property: "og:image", content: "https://crm.winstonebd.com/social/winflux-social.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       {
@@ -58,11 +58,11 @@ export const Route = createFileRoute("/")({
         name: "twitter:description",
         content: "Leads, calls, follow-ups and team performance — one connected sales workspace.",
       },
-      { name: "twitter:image", content: "https://crm.winstonebd.com/social/winstone-pulse.jpg" },
+      { name: "twitter:image", content: "https://crm.winstonebd.com/social/winflux-social.png" },
       {
         name: "twitter:image:alt",
         content:
-          "Winstone Pulse — The Premium Real Estate CRM; leads, calls, follow-ups and team performance.",
+          "WinFlux — The Premium Real Estate CRM; leads, calls, follow-ups and team performance.",
       },
       { property: "og:url", content: "https://crm.winstonebd.com/" },
       { property: "og:site_name", content: "WinFlux" },
@@ -85,20 +85,20 @@ export const Route = createFileRoute("/")({
             {
               "@type": "WebSite",
               "@id": "https://crm.winstonebd.com/#website",
-              name: "Winstone Pulse",
+              name: "WinFlux",
               url: "https://crm.winstonebd.com/",
               inLanguage: "en",
               publisher: { "@id": "https://crm.winstonebd.com/#org" },
             },
             {
               "@type": "SoftwareApplication",
-              name: "Winstone Pulse",
+              name: "WinFlux",
               description:
                 "The Premium Real Estate CRM — leads, calls, follow-ups and team performance in one workspace.",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web, Android",
               url: "https://crm.winstonebd.com/",
-              image: "https://crm.winstonebd.com/social/winstone-pulse.jpg",
+              image: "https://crm.winstonebd.com/social/winflux-social.png",
               publisher: { "@id": "https://crm.winstonebd.com/#org" },
             },
           ],
@@ -252,7 +252,7 @@ function EntryHall() {
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground text-pretty">
           <span lang="en" className="block">
-            Select the mode you are using — the Winstone Pulse Gateway opens the same CRM on every
+            Select the mode you are using — the WinFlux Gateway opens the same CRM on every
             device.
           </span>
         </p>

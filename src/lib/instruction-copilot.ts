@@ -16,5 +16,5 @@ export function draftInstruction(input: string): InstructionDraft {
   if (/account|অ্যাকাউন্ট/i.test(normalized)) return { kind: "workspace", section: "access" };
   if (/recording|রেকর্ডিং/i.test(normalized)) return { kind: "workspace", section: "calls" };
   if (/billing|বিল/i.test(normalized)) return { kind: "workspace", section: "billing" };
-  return { kind: "build", command: `Winstone Pulse CRM change request:\n${input.trim()}\n\nPreserve existing permissions, PIN boundaries and all customer data. Propose the smallest focused change, require confirmation for operational actions, and verify the affected workflow. Do not expose secrets, invent facts, or publish without explicit approval.` };
+  return { kind: "build", command: `WinFlux CRM change request:\n${input.trim()}\n\nPreserve existing permissions, PIN boundaries and all customer data. Propose the smallest focused change, require confirmation for operational actions, and verify the affected workflow. Do not expose secrets, invent facts, or publish without explicit approval.` };
 }

@@ -29,7 +29,7 @@ describe("design tokens that must not silently collapse", () => {
   });
 
   it("does not flatten letter-spacing on every element", () => {
-    // Display headings (Winstone Pulse, KPI numerals) rely on their designed
+    // Display headings (WinFlux, KPI numerals) rely on their designed
     // tracking; a `[class*="tracking-"]` reset cancelled all of it, including
     // Tailwind's own tracking-tight used on 90+ headings.
     expect(css).not.toMatch(/\[class\*="tracking-"\]\s*\{\s*letter-spacing:\s*0/);

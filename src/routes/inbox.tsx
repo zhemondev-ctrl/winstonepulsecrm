@@ -31,7 +31,7 @@ export const Route = createFileRoute("/inbox")({
       {
         name: "description",
         content:
-          "Separate Support Desk and Messenger queues in Winstone Pulse; Messenger remains a disconnected demo until verified setup.",
+          "Separate Support Desk and Messenger queues in WinFlux; Messenger remains a disconnected demo until verified setup.",
       },
       { property: "og:title", content: "Support & Messenger Inbox — WinFlux" },
       {

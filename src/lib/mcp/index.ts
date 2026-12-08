@@ -7,8 +7,8 @@ import listPublicPropertyFacts from "./tools/list-public-property-facts";
 const projectRef = import.meta.env["VITE_SUPABASE_PROJECT_ID"] ?? "project-ref-unset";
 
 export default defineMcp({
-  name: "winstone-pulse-the-premium-real-estate-crm",
-  title: "Winstone Pulse: The Premium Real Estate CRM",
+  name: "winflux-the-premium-real-estate-crm",
+  title: "WinFlux: The Premium Real Estate CRM",
   version: "0.1.0",
   instructions:
     "Read-only verified public project and property facts. This server never exposes leads, customer contacts, calls, recordings, reports, staff data, or payment data.",

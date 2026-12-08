@@ -46,7 +46,7 @@ export function CrmWalkthrough() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <Button asChild variant="ghost"><Link to="/"><Home />Winstone Pulse</Link></Button>
+          <Button asChild variant="ghost"><Link to="/"><Home />WinFlux</Link></Button>
           <div className="flex items-center gap-2">
             <div role="group" aria-label={t({ bn: "ভাষা", en: "Language" })} className="flex gap-1">
               <Button size="sm" variant={lang === "bn" ? "default" : "ghost"} aria-pressed={lang === "bn"} onClick={() => setLang("bn")}>বাংলা</Button>
@@ -59,7 +59,7 @@ export function CrmWalkthrough() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-gold-ink">Winstone Pulse</p>
+            <p className="text-sm font-medium text-gold-ink">WinFlux</p>
             <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">{t({ bn: "CRM walkthrough", en: "CRM walkthrough" })}</h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t({ bn: "চারটি কাজের জায়গা • লিড থেকে কল, review ও audit", en: "Four workspaces • from leads to calls, reviews and audit" })}</p>
           </div>

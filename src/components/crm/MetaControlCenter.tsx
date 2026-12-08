@@ -48,7 +48,7 @@ export function MetaControlCenter() {
   }
   return <div className="mx-auto max-w-6xl space-y-7">
     <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-      <div><p className="text-xs font-medium text-gold-ink">Winstone Pulse · TechOps</p><h1 className="mt-2 text-2xl font-semibold">Meta Integration &amp; Webhook Control Center</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{t({ bn: "Page, অনুমতি ও webhook-এর প্রস্তুতি; বাস্তব সংযোগ এখনও অযাচাইকৃত।", en: "Page, permission and webhook preparation; real connectivity remains unverified." })}</p></div>
+      <div><p className="text-xs font-medium text-gold-ink">WinFlux · TechOps</p><h1 className="mt-2 text-2xl font-semibold">Meta Integration &amp; Webhook Control Center</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{t({ bn: "Page, অনুমতি ও webhook-এর প্রস্তুতি; বাস্তব সংযোগ এখনও অযাচাইকৃত।", en: "Page, permission and webhook preparation; real connectivity remains unverified." })}</p></div>
       <Badge variant="outline"><Lock className="mr-1 size-3" />{t({ bn: "লাইভ মেসেজ বন্ধ", en: "Live ingestion disabled" })}</Badge>
     </header>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

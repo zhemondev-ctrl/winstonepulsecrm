@@ -33,7 +33,7 @@ export function buildHostingerServiceBillPayload(input: {
   return {
     to: [input.recipient],
     displayName: "Winstone IT Team",
-    subject: `Service-Bill Alert: ${input.stage} - Winstone Pulse`,
+    subject: `Service-Bill Alert: ${input.stage} - WinFlux`,
     text: `WINSTONE PULSE — SERVICE BILL ALERT\n\nStatus: ${input.stage}${bnLine}\nAmount: ${MAINTENANCE_FEE_LABEL}\n\nThis notice requires authorized human review. It does not execute or approve a payment.${reviewLine}`,
   };
 }

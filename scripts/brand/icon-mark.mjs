@@ -144,12 +144,19 @@ export function renderMark(size, background = "tile", inset = 1) {
   return out;
 }
 
-/** Minimal PNG encoder: 8-bit RGBA, no filtering. */
-export function encodePng(rgba, size) {
-  const raw = Buffer.alloc(size * (size * 4 + 1));
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0; // filter: none
-    rgba.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
+/**
+ * Minimal PNG encoder: 8-bit RGBA, no filtering.
+ *
+ * `height` defaults to `size`, so every square caller is unchanged; the 1200x630
+ * social card passes it explicitly. Assuming a square here is what crashed the first
+ * card render with an out-of-range buffer copy.
+ */
+export function encodePng(rgba, size, height = size) {
+  const stride = size * 4;
+  const raw = Buffer.alloc(height * (stride + 1));
+  for (let y = 0; y < height; y++) {
+    raw[y * (stride + 1)] = 0; // filter: none
+    rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
   }
   const chunk = (type, data) => {
     const len = Buffer.alloc(4);
@@ -161,7 +168,7 @@ export function encodePng(rgba, size) {
   };
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
+  ihdr.writeUInt32BE(height, 4);
   ihdr[8] = 8; // bit depth
   ihdr[9] = 6; // RGBA
   return Buffer.concat([

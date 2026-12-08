@@ -164,7 +164,7 @@ function AuthPage() {
               className="size-11 rounded-full object-cover ring-1 ring-border"
             />
             <span>
-              <span className="block text-sm font-bold tracking-tight">Winstone Pulse</span>
+              <span className="block text-sm font-bold tracking-tight">WinFlux</span>
               <span className="block text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                 {ROLE_LABEL[role]}
               </span>

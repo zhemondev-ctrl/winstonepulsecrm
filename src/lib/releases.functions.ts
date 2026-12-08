@@ -97,7 +97,9 @@ export const publishAppRelease = createServerFn({ method: "POST" })
     if (existing) throw new Error(`Version code ${versionCode} আগেই প্রকাশিত হয়েছে`);
 
     // Release-specific paths preserve all earlier APK bytes.
-    const storagePath = `releases/${versionCode}/winstone-pulse.apk`;
+    // Version-prefixed, so this object name is never a public URL: renaming it here
+    // cannot break an existing download.
+    const storagePath = `releases/${versionCode}/winflux-connect.apk`;
     const { error: uploadError } = await supabaseAdmin.storage
       .from("app-downloads")
       .upload(storagePath, bytes, {

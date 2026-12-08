@@ -2,7 +2,7 @@ import { useLang } from "@/lib/i18n";
 
 /**
  * Bilingual label: the active language leads, the other language sits under it as a
- * small support line. English is Winstone Pulse's primary language; Bengali stays a
+ * small support line. English is WinFlux's primary language; Bengali stays a
  * full alternative that staff can switch to (a saved choice always wins).
  *
  * Use for headings, section titles and card labels. For one-line places (options,
