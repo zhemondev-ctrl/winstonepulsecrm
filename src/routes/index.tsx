@@ -17,7 +17,6 @@ import { useEffect, useState } from "react";
 import androidAsset from "@/assets/device-android.webp.asset.json";
 import webAsset from "@/assets/device-web.webp.asset.json";
 import desktopAsset from "@/assets/device-desktop.webp.asset.json";
-import teamHeroAsset from "@/assets/home-team-hero-v8.webp.asset.json";
 import brandArchitectAsset from "@/assets/brand-architect.jpeg.asset.json";
 import { scrollToTopAdaptive } from "@/lib/motion";
 import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
@@ -26,6 +25,16 @@ import { Button } from "@/components/ui/button";
 import { useMyAccount } from "@/lib/session";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
 import { BRAND_NAME, BRAND_TAGLINE, BRAND_TITLE, COMPANY_NAME } from "@/lib/brand";
+
+/**
+ * The photograph on the gateway.
+ *
+ * Served from public/ rather than the CDN asset manifest: this is the page every agent
+ * lands on first, and one image that ships with the build cannot 404 behind a proxy
+ * that rewrites the asset prefix. It is also the only picture on the page, so it keeps
+ * its natural priority.
+ */
+const DAY_PHOTO = "/images/agent-day.jpg";
 
 export const Route = createFileRoute("/")({
   errorComponent: ({ error }) => (
@@ -194,14 +203,16 @@ function EntryHall() {
                 </Link>
               </Button>
             </div>
-            <figure className="mt-8 overflow-hidden rounded-xl border border-border/70 bg-card shadow-soft sm:mt-10">
+            <figure className="mt-8 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-lift sm:mt-10">
               <img
-                src={teamHeroAsset.url}
-                alt="Winstone Properties sales team meeting in the office"
-                width={1600}
-                height={1073}
+                src={DAY_PHOTO}
+                alt="A Winstone sales agent taking a customer call at her desk, with today's work on her phone"
+                width={1376}
+                height={768}
                 fetchPriority="high"
-                className="block h-auto w-full"
+                loading="eager"
+                decoding="async"
+                className="block aspect-[16/9] h-auto w-full object-cover"
               />
             </figure>
             <div className="mt-8 grid overflow-hidden rounded-xl border border-border bg-card sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
