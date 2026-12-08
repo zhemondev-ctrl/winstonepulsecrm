@@ -49,7 +49,9 @@ describe("deploy workflow", () => {
   it("documents the prerequisites", () => {
     expect(existsSync("docs/DEPLOY_CLOUDFLARE_2026-12-07.md")).toBe(true);
     const doc = readFileSync("docs/DEPLOY_CLOUDFLARE_2026-12-07.md", "utf8");
-    expect(doc).toMatch(/INACTIVE/); // the database is paused; say so, do not hide it
+    // Verified 2026-12-07: the project is running but empty. Claiming it is paused
+    // would send the owner to a restore that cannot help.
+    expect(doc).toMatch(/ACTIVE_HEALTHY/);
     expect(doc).toMatch(/rollback/i);
   });
 });
@@ -74,7 +76,7 @@ describe("deploy prerequisites found by dry run", () => {
   it("shows the runbook's verification steps are all in it", () => {
     const doc = readFileSync("docs/RUNBOOK_LIVE_2026-12-07.md", "utf8");
     for (const needle of [
-      "INACTIVE", // the real blocker is stated
+      "ACTIVE_HEALTHY", // the real state of the database is stated, not assumed
       "Redirect URLs", // auth redirect, or sign-in bounces
       "CNAME", // DNS record type
       "DNS only", // SSL first
@@ -128,6 +130,19 @@ describe("corrections the owner required", () => {
   it("keeps the existing production Site URL untouched", () => {
     expect(runbook).toContain("https://crm.winstonebd.com");
     expect(runbook).toMatch(/অপরিবর্তিত/);
+  });
+
+  it("states the verified Supabase situation instead of a stale INACTIVE claim", () => {
+    // Verified 2026-12-07 through the connected Supabase account: both projects are
+    // ACTIVE_HEALTHY but have zero public tables and zero auth users, and the real
+    // production ref is not reachable from that account. The runbook must not send
+    // the owner to "restore" a project that is already running and already empty.
+    expect(runbook).toMatch(/ACTIVE_HEALTHY/);
+    expect(runbook).toContain("rdqtnggktqtoulrgcmkp");
+    expect(runbook).toContain("siepfegeubbqwhodyxcg");
+    expect(runbook).toMatch(/৪০৩|403/); // access denial is stated, not glossed over
+    expect(runbook).toMatch(/খালি/); // and so is the emptiness
+    expect(runbook).not.toMatch(/Restore project\b.*প্ল্যান/); // the old wrong step
   });
 
   it("records the measured platform limits and names the real CPU risk", () => {

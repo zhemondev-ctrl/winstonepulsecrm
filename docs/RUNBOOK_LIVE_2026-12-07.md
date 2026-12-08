@@ -7,33 +7,56 @@
 
 ## ০. আজকের বাস্তবতা (যাচাই করা)
 
-| বিষয়                      | অবস্থা                                          | প্রমাণ                                                          |
-| -------------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
-| `trendflux.space` DNS      | `185.158.133.1` → `lovable-app-cd-1-4.p.l5e.io` | `getent hosts` — **Lovable-এর হোস্ট, Hostinger-এর সার্ভার নয়** |
-| `winflux.trendflux.space`  | **কোনো রেকর্ড নেই**                             | `getent hosts winflux.trendflux.space` → খালি                   |
-| Supabase (Winstone OS)     | **INACTIVE** — ডেটাবেস ও REST বন্ধ              | `list_projects`                                                 |
-| GitHub → Lovable           | **একই রিপো** (`origin/main` = PR #5 merge)      | `git log origin/main`                                           |
-| Cloudflare বিল্ড           | `EXIT 0`, ১৫ পেজ প্রিরেন্ডার                    | `npm run build`                                                 |
-| Cloudflare আর্টিফ্যাক্ট    | ৩৯৪ অ্যাসেট, ১৭.৩ MB (gzip ৩.৭ MB), dry-run পাস | `npm run build:cf` + `wrangler --dry-run`                       |
-| Node বিল্ড (Hostinger/VPS) | `EXIT 0`, `GET /` → ২০০                         | `npm run build:node`                                            |
-| Lovable বিল্ড (ঝুঁকি #১)   | `EXIT 0`, আউটপুট `dist/{client,server}`         | `LOVABLE_SANDBOX=1 npm run build`                               |
-| Type check                 | CI সবুজ                                         | run `47841223421`                                               |
+| বিষয়                      | অবস্থা                                                | প্রমাণ                                                          |
+| -------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| `trendflux.space` DNS      | `185.158.133.1` → `lovable-app-cd-1-4.p.l5e.io`       | `getent hosts` — **Lovable-এর হোস্ট, Hostinger-এর সার্ভার নয়** |
+| `winflux.trendflux.space`  | **কোনো রেকর্ড নেই**                                   | `getent hosts winflux.trendflux.space` → খালি                   |
+| Supabase (Winstone OS)     | **ACTIVE**, কিন্তু `public` স্কিমা **খালি** (০ টেবিল) | `list_projects`, `execute_query`                                |
+| GitHub → Lovable           | **একই রিপো** (`origin/main` = PR #5 merge)            | `git log origin/main`                                           |
+| Cloudflare বিল্ড           | `EXIT 0`, ১৫ পেজ প্রিরেন্ডার                          | `npm run build`                                                 |
+| Cloudflare আর্টিফ্যাক্ট    | ৩৯৪ অ্যাসেট, ১৭.৩ MB (gzip ৩.৭ MB), dry-run পাস       | `npm run build:cf` + `wrangler --dry-run`                       |
+| Node বিল্ড (Hostinger/VPS) | `EXIT 0`, `GET /` → ২০০                               | `npm run build:node`                                            |
+| Lovable বিল্ড (ঝুঁকি #১)   | `EXIT 0`, আউটপুট `dist/{client,server}`               | `LOVABLE_SANDBOX=1 npm run build`                               |
+| Type check                 | CI সবুজ                                               | run `47841223421`                                               |
 
 **Hostinger শুধু ডোমেইন রেজিস্ট্রার।** `trendflux.space` এখন Lovable-এর সার্ভারে
 পয়েন্ট করা, তাই এখানে "Hostinger-এ ডিপ্লয়" মানে: DNS রেকর্ড বদলে দেওয়া।
 
 ---
 
-## ধাপ ১ — Supabase restore (ব্লকার, সবার আগে)
+## ধাপ ১ — Supabase: যাচাই হয়েছে, কিন্তু **ডেটা নেই** (ব্লকার)
 
-Restore ছাড়া কোনো হোস্টিংই কাজ করবে না: প্রতিটি `/api/*` কল ৫০৩ ফেরাবে।
+২০২৬-১২-০৭-এ কানেক্টেড Supabase অ্যাকাউন্ট দিয়ে সরাসরি যাচাই করা হয়েছে:
 
-1. Supabase Dashboard → প্রজেক্ট **Winstone OS** (`rdqtnggktqtoulrgcmkp`, ap-northeast-1)
-2. **Restore project** → প্ল্যান/বিলিং সীমা থাকলে Supabase নিজেই জানাবে
-3. Restore-এর পর আমাকে বলুন, আমি যাচাই করব:
-   - টেবিল আছে কি (`arena_models`, `arena_ratings`, `arena_votes`, `leads`, `profiles`, `calls`)
-   - মাইগ্রেশন `0168` প্রয়োগ হয়েছে কি না
-   - রেকর্ড সংখ্যা (লিড/অ্যাকাউন্ট) — শুধু সংখ্যা, কোনো ব্যক্তিগত ডেটা নয়
+| প্রজেক্ট         | ref                    | রিজিয়ন        | স্ট্যাটাস        | পাবলিক টেবিল | auth.users |
+| ---------------- | ---------------------- | -------------- | ---------------- | ------------ | ---------- |
+| Winstone OS      | `rdqtnggktqtoulrgcmkp` | ap-northeast-1 | `ACTIVE_HEALTHY` | **০**        | **০**      |
+| winstonepulsecrm | `rxgebnpepmpziynqbbgz` | ap-northeast-2 | `ACTIVE_HEALTHY` | **০**        | **০**      |
+
+- db / rest / auth / pooler / storage — **সবই healthy**; শুধু `realtime` UNHEALTHY।
+- `auth` স্কিমায় ২৭টি টেবিল আছে (Supabase-এর নিজের), `public`-এ **একটিও নেই**।
+- `list_migrations` → `[]`। অর্থাৎ কোনো মাইগ্রেশন কখনো প্রয়োগ হয়নি।
+
+### আসল প্রোডাকশন প্রজেক্ট অন্য একটি
+
+কোডে (`supabase/config.toml`, `.lovable/mcp/manifest.json`) প্রোডাকশন ref
+**`siepfegeubbqwhodyxcg`**। এই অ্যাকাউন্ট থেকে সেটিতে **অ্যাক্সেস নেই** —
+`get_project` → `403`, `list_projects`-এও নেই। এই দুটো নতুন প্রজেক্ট ওটার
+restore নয়; দুটোই খালি।
+
+### তাই পরের পদক্ষেপ (আপনার সিদ্ধান্ত)
+
+1. **প্রথমে প্রমাণ করুন** `siepfegeubbqwhodyxcg`-এ ডেটা জীবিত আছে কি না —
+   ওই org-এ অ্যাক্সেস আছে এমন অ্যাকাউন্ট Supabase-এ কানেক্ট করুন, অথবা
+   Dashboard-এ নিজে দেখে বলুন `leads`/`profiles`-এ রেকর্ড আছে কি না।
+2. **যদি ডেটা থাকে** → ওই প্রজেক্টই আগে restore করুন; নতুন কিছু বানাবেন না।
+   তারপর স্কিমা diff করে দেখব।
+3. **যদি ডেটা না থাকে** → এই দুটো খালি প্রজেক্টের একটিতে `drizzle/migrations`
+   (১৬৯টি ফাইল, ০০০০→০১৬৮ ক্রমে) প্রয়োগ করতে হবে। এটা একটা **নতুন ডেটাবেস
+   তৈরি**, restore নয় — এবং এতে **কোনো লিড ডেটা ফিরবে না**। আলাদা অনুমোদন লাগবে।
+
+> ⚠️ আমি কোনো মাইগ্রেশন প্রয়োগ করিনি — আপনি আগেই বলেছিলেন migration প্রয়োগের
+> আগে থামতে। স্কিমা এখনো খালি।
 
 ### ⚠️ মাইগ্রেশন এখনই চালাবেন না
 

@@ -7,19 +7,19 @@ rebuilds for a different target: a Node/Vercel build is not supported by the cur
 fetch bundle.
 
 **Status: not deployed yet.** No Cloudflare credentials exist for this repository, and
-publishing is deliberately gated on the owner (see *Gate* below).
+publishing is deliberately gated on the owner (see _Gate_ below).
 
 ---
 
 ## 1. What must be true before the first deploy
 
-| Check | Why it blocks |
-| --- | --- |
-| `npm ci && npm run build` exits 0 | CI does this on every push; a red run must not reach production |
-| `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set as Worker secrets | Without them every `/api/*` route answers 500. It answers *correctly* (JSON, not HTML) but it answers 500 |
-| The Supabase project is **active** | It is currently `INACTIVE`; the database and REST API are down, so the app has nothing to read |
-| `crm.winstonebd.com` DNS is reachable | The Worker needs a custom domain or route to be useful |
-| Migration state reviewed | See §5 — the schema in the repo is not the schema in the database |
+| Check                                                                    | Why it blocks                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci && npm run build` exits 0                                        | CI does this on every push; a red run must not reach production                                                                                                                                                                                                                                                     |
+| `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set as Worker secrets | Without them every `/api/*` route answers 500. It answers _correctly_ (JSON, not HTML) but it answers 500                                                                                                                                                                                                           |
+| The Supabase project has a schema **and data**                           | Verified 2026-12-07: `Winstone OS` (`rdqtnggktqtoulrgcmkp`) and `winstonepulsecrm` (`rxgebnpepmpziynqbbgz`) are both `ACTIVE_HEALTHY` but have **zero public tables**. The production ref in `supabase/config.toml` (`siepfegeubbqwhodyxcg`) returns **403** from this account. Active is not the same as populated |
+| `crm.winstonebd.com` DNS is reachable                                    | The Worker needs a custom domain or route to be useful                                                                                                                                                                                                                                                              |
+| Migration state reviewed                                                 | See §5 — the schema in the repo is not the schema in the database                                                                                                                                                                                                                                                   |
 
 ---
 
@@ -48,7 +48,7 @@ npx wrangler deploy \
   "main": "server/index.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "public" }
+  "assets": { "directory": "public" },
 }
 ```
 
@@ -91,14 +91,27 @@ half-deploying.
 
 ## 5. Database state — read before the first deploy
 
-* The production Supabase project is currently **INACTIVE** (paused). It must be
-  restored in the Supabase dashboard before anything can work. Restoring is a
-  billing/compute decision and is left to the owner.
-* The repository carries migrations up to `0168`, and **none of them have been applied
+- Verified 2026-12-07 through the connected Supabase account, not inferred:
+
+  | Project          | ref                    | Region         | Status           | Public tables | auth.users |
+  | ---------------- | ---------------------- | -------------- | ---------------- | ------------- | ---------- |
+  | Winstone OS      | `rdqtnggktqtoulrgcmkp` | ap-northeast-1 | `ACTIVE_HEALTHY` | **0**         | **0**      |
+  | winstonepulsecrm | `rxgebnpepmpziynqbbgz` | ap-northeast-2 | `ACTIVE_HEALTHY` | **0**         | **0**      |
+
+  db / rest / auth / pooler / storage are healthy; only `realtime` is UNHEALTHY.
+  `list_migrations` is empty, so no migration was ever applied here.
+
+- **Neither of these is a restore of production.** The ref the code points at
+  (`siepfegeubbqwhodyxcg`) is not in this account's project list and `get_project`
+  returns 403. Whether that project still holds the lead data is unknown from here
+  and must be confirmed in the Supabase dashboard first. If it is empty too, filling
+  a project from `drizzle/migrations` creates a new empty database — it does not
+  bring any historical lead back.
+- The repository carries migrations up to `0168`, and **none of them have been applied
   by this work**. The code runs against schema-as-code; the live database may differ.
   Do not apply migrations until someone has diffed them against the live schema and
   taken a backup.
-* No verification of lead, account or call data has been possible, because the
+- No verification of lead, account or call data has been possible, because the
   database is down. Claims about those tables would be guesses.
 
 ---
