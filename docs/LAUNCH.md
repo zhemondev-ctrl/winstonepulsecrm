@@ -1,12 +1,11 @@
-# Going live — the shortest path that works
+# LAUNCH — the shortest path to a live CRM
 
-You asked "how do I live". There are exactly **three** things to do, and only two of
-them need your account. Everything that can be prepared in code has been prepared; I
-have not deployed anything.
+Three things to do, and only two of them need your account. Everything that can be
+prepared in code has been prepared; nothing has been deployed.
 
 ---
 
-## Step 1 — put the admin key in `.env` (2 minutes, your account)
+## Step 1 — admin key in `.env` (2 minutes, your account)
 
 Open `.env` in the repository root. It already contains the working database URL and
 the browser-safe key. Add **one line**:
@@ -34,7 +33,7 @@ npm run build:node && bash scripts/serve-local.sh
 
 ---
 
-## Step 2 — put the app on a host (your account, ~10 minutes)
+## Step 2 — host it (your account, ~10 minutes)
 
 The build is a plain **Node server**: `.output/server/index.mjs` (96 KB entry, 25 MB with
 assets), which starts with one command. Any Node host works. Two that need no DNS change:
@@ -95,7 +94,7 @@ secrets (`npx wrangler secret put <NAME> --name winflux-crm`). Attach the hostna
 
 ---
 
-## Step 3 — hand it to the team (already done, just log in)
+## Step 3 — the team logs in (accounts already exist)
 
 Twelve accounts exist and each was verified with a real password grant (`200` + access
 token). Sign in at `/auth` with an **email, a phone number or an Employee ID**.
@@ -120,7 +119,7 @@ Agent password `Winflux2026!` · HQ password `WinfluxHQ2026!`
 
 ### The Android app
 
-It is built against whichever URL you go live on, through `local.properties`:
+It is built against whichever URL you launch on, through `local.properties`:
 
 ```properties
 CRM_BASE_URL=https://<your-live-url>
