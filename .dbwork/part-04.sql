@@ -1,4 +1,3 @@
-DO $guard$ BEGIN ALTER TABLE public.agent_accountability_reviews ALTER COLUMN "assigned_count" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_accountability_reviews ALTER COLUMN "completed_count" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_accountability_reviews ALTER COLUMN "eligible_count" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_accountability_reviews ALTER COLUMN "evidence" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
@@ -86,3 +85,4 @@ DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ADD COLUMN IF NOT EXIS
 DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ADD COLUMN IF NOT EXISTS "status" text DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ADD COLUMN IF NOT EXISTS "template" text NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ADD COLUMN IF NOT EXISTS "updated_at" timestamptz DEFAULT now(); EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ADD COLUMN IF NOT EXISTS "work_date" date NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;

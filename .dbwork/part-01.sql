@@ -242,7 +242,7 @@ CREATE TABLE IF NOT EXISTS public.crm_backup_runs (
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;
 DO $guard$ BEGIN
 CREATE TABLE IF NOT EXISTS public.crm_backup_secret (
-  "id" numeric NOT NULL DEFAULT gen_random_uuid(),
+  "id" numeric NOT NULL,
   "token" text DEFAULT ''
 );
 EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL; END $guard$;

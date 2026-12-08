@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS public.record_audit_log (
   "actor_id" uuid,
   "at" text DEFAULT '',
   "changes" jsonb DEFAULT '{}'::jsonb,
-  "id" text NOT NULL DEFAULT gen_random_uuid(),
+  "id" text NOT NULL,
   "record_id" uuid NOT NULL,
   "table_name" text NOT NULL
 );
@@ -114,7 +114,7 @@ DO $guard$ BEGIN
 CREATE TABLE IF NOT EXISTS public.runtime_error_occurrences (
   "browser" text DEFAULT '',
   "detail" text DEFAULT '',
-  "id" text NOT NULL DEFAULT gen_random_uuid(),
+  "id" text NOT NULL,
   "issue_id" uuid NOT NULL,
   "occurred_at" timestamptz DEFAULT now(),
   "recovery_outcome" text DEFAULT '',
@@ -351,3 +351,4 @@ DO $guard$ BEGIN CREATE TYPE public.maintenance_unlock_status AS ENUM ('none','r
 DO $guard$ BEGIN CREATE TYPE public.message_type AS ENUM ('text','voice_note','image','document'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
 DO $guard$ BEGIN CREATE TYPE public.sender_type AS ENUM ('agent','customer'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
 DO $guard$ BEGIN CREATE TYPE public.sync_status AS ENUM ('uploaded','verified','failed'); EXCEPTION WHEN duplicate_object THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.agent_accountability_reviews ALTER COLUMN "assigned_count" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;

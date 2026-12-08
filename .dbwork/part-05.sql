@@ -1,4 +1,3 @@
-DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ADD COLUMN IF NOT EXISTS "work_date" date NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ALTER COLUMN "counts" SET DEFAULT '{}'::jsonb; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ALTER COLUMN "dedupe_key" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.agent_whatsapp_alerts ALTER COLUMN "kind" SET DEFAULT ''; EXCEPTION WHEN others THEN NULL; END $guard$;
@@ -93,3 +92,4 @@ DO $guard$ BEGIN ALTER TABLE public.arena_ratings ALTER COLUMN "ci_upper" SET DE
 DO $guard$ BEGIN ALTER TABLE public.arena_ratings ALTER COLUMN "elo" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.arena_ratings ALTER COLUMN "losses" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.arena_ratings ALTER COLUMN "style_share" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
+DO $guard$ BEGIN ALTER TABLE public.arena_ratings ALTER COLUMN "ties" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;

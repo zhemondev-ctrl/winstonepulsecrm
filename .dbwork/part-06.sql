@@ -1,4 +1,3 @@
-DO $guard$ BEGIN ALTER TABLE public.arena_ratings ALTER COLUMN "ties" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.arena_ratings ALTER COLUMN "wins" SET DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.arena_votes ADD COLUMN IF NOT EXISTS "battle_id" uuid NOT NULL; EXCEPTION WHEN others THEN NULL; END $guard$;
 DO $guard$ BEGIN ALTER TABLE public.arena_votes ADD COLUMN IF NOT EXISTS "read_seconds" integer DEFAULT 0; EXCEPTION WHEN others THEN NULL; END $guard$;
