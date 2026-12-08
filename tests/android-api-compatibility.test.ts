@@ -35,8 +35,15 @@ describe("android API compatibility", () => {
     }
   });
 
-  it("the app always calls the live CRM origin", () => {
-    expect(kotlinApi).toContain('const val BASE_URL = "https://crm.winstonebd.com"');
+  it("the app cannot drift to a second, hardcoded origin", () => {
+    // It used to be `const val BASE_URL = "https://crm.winstonebd.com"`, which meant the
+    // CRM_BASE_URL in local.properties — already wired into BuildConfig — was ignored
+    // and every request went to the old host no matter what was configured. There must
+    // be exactly one source of truth, and it must be BuildConfig.
+    expect(kotlinApi).toMatch(/val BASE_URL: String = BuildConfig\.CRM_BASE_URL/);
+    expect(kotlinApi).not.toMatch(/const val BASE_URL = "https?:\/\//);
+    const gradle = readFileSync("android/app/build.gradle.kts", "utf8");
+    expect(gradle).toMatch(/buildConfigField\("String", "CRM_BASE_URL"/);
   });
 
   it("authenticated calls carry the device token header the server resolves", () => {

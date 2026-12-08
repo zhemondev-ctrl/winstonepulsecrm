@@ -16,6 +16,7 @@ import { OfflineSyncBar } from "@/components/crm/OfflineSyncBar";
 
 import { Button } from "@/components/ui/button";
 import { useCrmRealtime } from "@/hooks/use-crm-realtime";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { setAdminToken, useAdminToken, useLeadHubToken } from "@/lib/local-session";
 import { useMyAccount, useSignOut } from "@/lib/session";
 import { NAV_LABELS, setLang, useLang, useT } from "@/lib/i18n";
@@ -113,6 +114,7 @@ export const READ_ONLY_HIDDEN: readonly string[] = ["/system", "/docs-admin"];
 
 export function AppShell({ children }: { children: ReactNode }) {
   useCrmRealtime();
+  const online = useOnlineStatus();
   const shellRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -291,13 +293,37 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline xl:hidden">Agent App</span>
             </Button>
 
-            <div className="hidden h-8 items-center gap-2 rounded-full border border-live/30 bg-live/10 px-3 md:flex">
+            {/* Honest connection badge. It used to be permanently green, so an agent
+                with no data saw "Live" and assumed the desk was working. Offline, the
+                dot stops pulsing and the label says so in both languages. */}
+            <div
+              className={
+                online
+                  ? "hidden h-8 items-center gap-2 rounded-full border border-live/30 bg-live/10 px-3 md:flex"
+                  : "hidden h-8 items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 md:flex"
+              }
+              title={
+                online
+                  ? t({ bn: "ইন্টারনেট সংযুক্ত", en: "Connected to the internet" })
+                  : t({ bn: "ইন্টারনেট নেই — কাজ ফোনে জমা থাকবে", en: "No internet — work is saved on this device" })
+              }
+            >
               <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-live" />
+                {online && (
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-75" />
+                )}
+                <span
+                  className={
+                    online ? "relative inline-flex size-2 rounded-full bg-live" : "relative inline-flex size-2 rounded-full bg-destructive"
+                  }
+                />
               </span>
-              <span className="text-[11px] font-semibold text-live">
-                {t({ bn: "লাইভ", en: "Live" })}
+              <span
+                className={
+                  online ? "text-[11px] font-semibold text-live" : "text-[11px] font-semibold text-destructive"
+                }
+              >
+                {online ? t({ bn: "লাইভ", en: "Live" }) : t({ bn: "অফলাইন", en: "Offline" })}
               </span>
             </div>
           </div>
