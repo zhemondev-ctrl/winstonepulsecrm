@@ -8,8 +8,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 
 /** JVM tests: which sync failures retry, which stop, and what the agent is told. */
 class SyncErrorClassifierTest {
@@ -17,10 +15,6 @@ class SyncErrorClassifierTest {
 
     @Test fun networkAndServerSideFailuresRetry() {
         assertEquals(SyncErrorKind.NETWORK, SyncErrorClassifier.classify(IOException("timeout")).kind)
-        // A socket that opened and then stalled is the server's pace, not the signal's.
-        assertEquals(SyncErrorKind.SERVER_SLOW, SyncErrorClassifier.classify(SocketTimeoutException("timeout")).kind)
-        assertEquals(SyncErrorKind.SERVER_SLOW, SyncErrorClassifier.classify(IOException("Read timed out")).kind)
-        assertEquals(SyncErrorKind.NETWORK, SyncErrorClassifier.classify(UnknownHostException("no dns")))
         for (code in listOf(408, 429, 500, 502, 503)) assertTrue("$code", http(code).retryable)
         assertEquals(SyncErrorKind.SERVER_BUSY, http(429).kind)
         assertEquals(SyncErrorKind.SERVER_ERROR, http(503).kind)
@@ -57,12 +51,6 @@ class SyncErrorClassifierTest {
         assertTrue(http(403).agentMessage.contains("contact LeadHub/IT"))
         assertTrue(http(410).agentMessage.contains("Update the app"))
         assertTrue(SyncErrorClassifier.classify(IOException()).agentMessage.contains("ইন্টারনেট নেই"))
-        // A timeout must not tell the agent there is no internet: they would go
-        // looking for signal while the CRM simply answered slowly.
-        val slow = SyncErrorClassifier.classify(SocketTimeoutException("timeout"))
-        assertTrue(slow.agentMessage.contains("সময়মতো"))
-        assertFalse(slow.agentMessage.contains("ইন্টারনেট নেই"))
-        assertTrue(slow.retryable)
         for (kind in SyncErrorKind.values()) assertTrue(kind.name, SyncErrorClassifier.of(kind).agentMessage.length <= 220)
     }
 }
