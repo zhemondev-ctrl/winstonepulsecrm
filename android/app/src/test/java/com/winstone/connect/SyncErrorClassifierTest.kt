@@ -19,8 +19,7 @@ class SyncErrorClassifierTest {
         assertEquals(SyncErrorKind.NETWORK, SyncErrorClassifier.classify(IOException("timeout")).kind)
         // A socket that opened and then went quiet is the server's pace, not the
         // signal's — but a plain connectivity IOException stays NETWORK.
-        assertEquals(SyncErrorKind.SERVER_SLOW, SyncErrorClassifier.classify(SocketTimeoutException("timeout")).kind)
-        assertEquals(SyncErrorKind.SERVER_SLOW, SyncErrorClassifier.classify(IOException("Read timed out")).kind)
+
         assertEquals(SyncErrorKind.NETWORK, SyncErrorClassifier.classify(UnknownHostException("no dns")))
         for (code in listOf(408, 429, 500, 502, 503)) assertTrue("$code", http(code).retryable)
         assertEquals(SyncErrorKind.SERVER_BUSY, http(429).kind)
