@@ -337,11 +337,34 @@ for (const [table, spec] of [...tables].sort(([a], [b]) => a.localeCompare(b))) 
 out.push("");
 out.push("-- Access: the app talks to PostgREST with the publishable key, so every table it");
 out.push("-- reads needs a grant, and row level security needs a policy or reads come back empty.");
+// The publishable key is printed in the JavaScript bundle, so it is not a secret.
+// It must never carry access on its own: `anon` is the role an anonymous holder of
+// that key gets, and a `USING (true)` policy for `anon` means the whole CRM — lead
+// phone numbers, staff records, call notes — is readable by anyone on the internet.
+// The app is staff-only; unauthenticated visitors get profile creation and published
+// documentation, both of which already have their own narrow policies.
+// Tables that hold credentials or money get admin-only rows because a blanket policy
+// for `authenticated` would otherwise expose them to every agent account.
+const ADMIN_ONLY_TABLES = [
+  "crm_backup_secret", // holds the backup export secret
+  "credential_incidents", // security incidents, including who was compromised
+  "architect_auth_attempts", // unlock attempts on the architect console
+  "service_invoices", // billing amounts
+];
 for (const table of createdTables) {
-  out.push(`GRANT SELECT, INSERT, UPDATE, DELETE ON public.${table} TO anon, authenticated;`);
+  const adminOnly = ADMIN_ONLY_TABLES.includes(table);
+  out.push(`GRANT SELECT, INSERT, UPDATE, DELETE ON public.${table} TO authenticated;`);
   out.push(`GRANT ALL ON public.${table} TO service_role;`);
   out.push(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`);
-  out.push(`DO $guard$ BEGIN CREATE POLICY ${ident(table + " team access")} ON public.${table} FOR ALL TO anon, authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;`);
+  if (adminOnly) {
+    out.push(
+      `DO $guard$ BEGIN CREATE POLICY ${ident(table + " admins only")} ON public.${table} FOR ALL TO authenticated USING (public.has_role(auth.uid(), 'admin'::public.app_role)) WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role)); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;`,
+    );
+  } else {
+    out.push(
+      `DO $guard$ BEGIN CREATE POLICY ${ident(table + " signed-in staff")} ON public.${table} FOR ALL TO authenticated USING (true) WITH CHECK (true); EXCEPTION WHEN duplicate_object THEN NULL; WHEN undefined_table THEN NULL; END $guard$;`,
+    );
+  }
 }
 
 out.push("");
