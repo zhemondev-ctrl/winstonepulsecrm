@@ -156,7 +156,8 @@ alongside the real app.
 - `npm run build:node` → exit 0 · `npm run build:cf` → exit 0, `wrangler --dry-run` OK.
 - Node server on `:4100` → `/` 200, `/desk` 200, `/signin` 200, `/hq` 200,
   `/api/public/health` 200 JSON.
-- Vitest: **344 files, 342 passed, 3 skipped, 0 failed** (the extra file is the new one).
+- Vitest: **346 files, 343 passed, 3 skipped, 0 failed — 2,409 tests passed**
+  (three new files: anon lockdown, Supabase env resolution, section search).
 - Live database: 162 tables + 2 views, 1,806 columns, 136 functions, 10 realtime tables,
   0 tables without a policy, **3 anon-readable tables** (was 162).
 - Not verifiable from this sandbox: anything that requires reaching
