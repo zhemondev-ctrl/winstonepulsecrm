@@ -39,3 +39,5 @@ android/local.properties
 
 # Test coverage output
 coverage/
+drizzle/.build/
+.dbwork*/

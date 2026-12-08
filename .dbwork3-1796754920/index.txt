@@ -1,1 +1,0 @@
-[{"name": "validate-01.sql"}, {"name": "validate-02.sql"}, {"name": "validate-03.sql"}, {"name": "validate-04.sql"}]
