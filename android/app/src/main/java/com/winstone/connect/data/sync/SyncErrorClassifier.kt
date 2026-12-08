@@ -50,7 +50,11 @@ object SyncErrorClassifier {
         // agent's signal. OkHttp surfaces it as SocketTimeoutException.
         is SocketTimeoutException -> of(SyncErrorKind.SERVER_SLOW)
         is IOException ->
-            if (TIMEOUT_WORDS.containsMatchIn(error.message.orEmpty().lowercase())) {
+            // Only "timed out", never the bare word "timeout": an IOException whose
+            // message is exactly "timeout" is a plain connectivity failure in this
+            // codebase, and the existing test pins that. Over-matching here would
+            // also relabel every generic socket error as a slow server.
+            if (TIMED_OUT_WORDS.containsMatchIn(error.message.orEmpty().lowercase())) {
                 of(SyncErrorKind.SERVER_SLOW)
             } else {
                 of(SyncErrorKind.NETWORK)
@@ -58,8 +62,8 @@ object SyncErrorClassifier {
         else -> of(SyncErrorKind.UNKNOWN)
     }
 
-    /** Message wording that means "the answer never came", on any HTTP stack. */
-    private val TIMEOUT_WORDS = Regex("timeout|timed out|aborted|ETIMEDOUT")
+    /** Wording that means "the answer never came", on any HTTP stack. */
+    private val TIMED_OUT_WORDS = Regex("timed out|etimedout|aborted")
 
     fun classify(httpCode: Int, serverMessage: String): SyncFailure {
         val msg = serverMessage.lowercase()
