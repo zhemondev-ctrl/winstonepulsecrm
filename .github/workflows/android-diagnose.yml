@@ -1,0 +1,67 @@
+# Temporary diagnosis workflow — deleted once it has done its job.
+#
+# The Android unit-test job has failed on this branch several times and neither the
+# job log nor the uploaded failure artifact can be fetched from the authoring
+# sandbox (both end in EOF). This job parses the JUnit XML that gradle already
+# writes and republishes each failure as a GitHub annotation, because annotations
+# are the one piece of run output that the REST API can read back.
+name: Android test diagnosis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests (output captured, never fails the step)
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --continue :app:testDebugUnitTest > build/unit.log 2>&1 || true
+          echo "gradle exit: $?"
+          tail -60 build/unit.log || true
+
+      - name: Publish every failure as an annotation
+        working-directory: android
+        run: |
+          node -e '
+          const fs = require("fs"), path = require("path");
+          const dir = "app/build/test-results/testDebugUnitTest";
+          const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(".xml")) : [];
+          let shown = 0;
+          const emit = (level, title, file, line, msg) => {
+            if (shown++ >= 40) return;
+            const body = String(msg).replace(/[\r\n]+/g, " ").slice(0, 900);
+            console.log(`::${level} title=${title} file=${file},line=${line}::${body}`);
+          };
+          emit("notice", "xml-files", ".github", 1, files.join(", ") || "none");
+          for (const f of files) {
+            const xml = fs.readFileSync(path.join(dir, f), "utf8");
+            const cases = xml.split("<testcase").slice(1);
+            for (const c of cases) {
+              if (!/<failure|<error/.test(c)) continue;
+              const name = (c.match(/name="([^"]*)"/) || [, "?"])[1];
+              const cls = (c.match(/classname="([^"]*)"/) || [, "?"])[1];
+              const msg = (c.match(/<failure[^>]*message="([\s\S]*?)"/) || (c.match(/<error[^>]*message="([\s\S]*?)"/)) || [, "no message"])[1];
+              const txt = (c.match(/<(failure|error)[^>]*>([\s\S]*?)<\/\1>/) || [, , c])[2];
+              emit("error", `FAIL ${cls}.${name}`, "android", 1, msg + " || " + txt.slice(0, 600));
+            }
+          }
+          if (!files.length) emit("error", "no-xml", ".github", 1, "gradle wrote no test-results; see the log tail above");
+          '
