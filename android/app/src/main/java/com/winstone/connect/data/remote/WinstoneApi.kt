@@ -31,10 +31,24 @@ object WinstoneApi {
      */
     private fun authToken(): String = AgentSession.deviceToken.orEmpty()
 
+    /**
+     * One client for every call, with the waits a phone on mobile data can tolerate.
+     *
+     * These were connect/write/read 20/180/180 s. A three-minute read timeout means a
+     * stalled call looks like a frozen screen: the agent taps, nothing happens, and
+     * there is no error to read for the next three minutes. The write timeout stays
+     * long because audio is streamed, not buffered; `callTimeout` is the outer bound
+     * so no single request can outlast a person's patience.
+     *
+     * OkHttp's default retryOnConnectionFailure is kept: it retries only *connection*
+     * failures, and every write here carries its own idempotency key
+     * (client_upload_id / call_uid), so a retry cannot duplicate a row.
+     */
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(180, TimeUnit.SECONDS)
-        .readTimeout(180, TimeUnit.SECONDS)
+        .writeTimeout(120, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(150, TimeUnit.SECONDS)
         .build()
     private val JSON = "application/json; charset=utf-8".toMediaType()
 

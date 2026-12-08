@@ -16,9 +16,15 @@ import java.util.concurrent.TimeUnit
  * briefing the web CRM shows on /coach.
  */
 object WinstoneAgentApi {
+    /**
+     * Two calls the desk makes on tap. A 120 s read timeout left the screen unchanged
+     * with no error for two minutes when the socket stalled. 30 s covers a slow 3G
+     * round trip; the Copilot briefing answers from cache when the server is slow.
+     */
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(60, TimeUnit.SECONDS)
         .build()
     private val JSON = "application/json; charset=utf-8".toMediaType()
 

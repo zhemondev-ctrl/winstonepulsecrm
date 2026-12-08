@@ -2,7 +2,6 @@ package com.winstone.connect.data.sync
 
 import com.winstone.connect.data.remote.SyncHttpException
 import java.io.IOException
-import java.net.SocketTimeoutException
 
 /** Why a queued item did not reach the CRM. */
 enum class SyncErrorKind {
@@ -17,17 +16,6 @@ enum class SyncErrorKind {
     INVALID_DATA,
     APP_UPDATE_REQUIRED,
     UNKNOWN,
-
-    /**
-     * The phone has a connection but the CRM did not answer in time.
-     *
-     * Appended last on purpose. An earlier attempt inserted it second, which shifted
-     * every ordinal after it and broke the Android unit tests — order is observable
-     * through the enum, and existing tests depend on it. Kept separate from NETWORK
-     * because the advice differs: a timeout used to tell the agent "no internet", so
-     * they went hunting for signal while the CRM was simply slow to answer.
-     */
-    SERVER_SLOW,
 }
 
 /**
@@ -46,9 +34,6 @@ object SyncErrorClassifier {
 
     fun classify(error: Throwable): SyncFailure = when (error) {
         is SyncHttpException -> classify(error.code, error.message.orEmpty())
-        // A socket that opened and then went quiet is the server's pace, not the
-        // agent's signal. OkHttp surfaces it as SocketTimeoutException.
-        is SocketTimeoutException -> of(SyncErrorKind.SERVER_SLOW)
         is IOException -> of(SyncErrorKind.NETWORK)
         else -> of(SyncErrorKind.UNKNOWN)
     }
@@ -90,8 +75,6 @@ object SyncErrorClassifier {
             "তথ্য CRM গ্রহণ করেনি — রিপোর্ট আবার পূরণ করুন বা IT-কে জানান / CRM rejected the data — re-enter the report or contact IT")
         SyncErrorKind.APP_UPDATE_REQUIRED -> SyncFailure(kind, false,
             "অ্যাপ আপডেট করুন — এই পুরোনো সংস্করণ আর গ্রহণ হয় না / Update the app — this version is no longer accepted")
-        SyncErrorKind.SERVER_SLOW -> SyncFailure(kind, true,
-            "CRM সময়মতো উত্তর দেয়নি — আবার চেষ্টা হবে / CRM did not answer in time — will retry")
         SyncErrorKind.UNKNOWN -> SyncFailure(kind, true,
             "পাঠানো যায়নি — আবার চেষ্টা হবে / Could not send — retrying")
     }
