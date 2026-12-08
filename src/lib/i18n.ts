@@ -33,10 +33,18 @@ export function useLang(): Lang {
   );
 }
 
-/** Pick the right string: t({ bn, en }). */
-export function useT() {
+/**
+ * Pick the right string: t({ bn, en }).
+ *
+ * `fallback` is for pages whose reader has not chosen a language yet — a brand-new
+ * agent on a handset, before they have found the switch. It only applies when nothing
+ * was ever saved, so a reader who chose English is never overruled.
+ */
+export function useT(fallback: Lang = "en") {
   const lang = useLang();
-  return (s: { bn: string; en: string }) => s[lang];
+  const stored = typeof window === "undefined" ? null : window.localStorage.getItem(KEY);
+  const effective: Lang = stored === "bn" || stored === "en" ? lang : fallback;
+  return (s: { bn: string; en: string }) => s[effective];
 }
 
 export const NAV_LABELS: Record<string, { bn: string; en: string }> = {

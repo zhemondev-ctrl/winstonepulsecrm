@@ -29,7 +29,8 @@ import { useT } from "@/lib/i18n";
  * screen — decides scores and assignments.
  */
 export function FirstHourGuide() {
-  const t = useT();
+  // Bengali unless this reader has explicitly chosen English.
+  const t = useT("bn");
 
   const steps = [
     {
