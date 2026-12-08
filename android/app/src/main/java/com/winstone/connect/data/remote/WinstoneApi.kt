@@ -1,5 +1,6 @@
 package com.winstone.connect.data.remote
 
+import com.winstone.connect.BuildConfig
 import com.winstone.connect.data.AgentSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,7 +25,15 @@ import java.util.concurrent.TimeUnit
  * number that is not in the CRM.
  */
 object WinstoneApi {
-    const val BASE_URL = "https://crm.winstonebd.com"
+    /**
+     * Server address, from `BuildConfig.CRM_BASE_URL`.
+     *
+     * This used to be a hardcoded `https://crm.winstonebd.com`, which silently ignored
+     * the `CRM_BASE_URL` in `local.properties` that the Gradle file already wired into
+     * `BuildConfig` — so swapping hosts looked configured but every request still went
+     * to the old one. Reading BuildConfig makes the documented override the real one.
+     */
+    val BASE_URL: String = BuildConfig.CRM_BASE_URL.trimEnd('/')
     /**
      * The phone authenticates with its own device token (issued at sign-in and
      * bound to this agent profile). No shared privileged secret ships in the APK.
