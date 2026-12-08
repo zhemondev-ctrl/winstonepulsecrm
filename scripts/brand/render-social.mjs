@@ -44,7 +44,8 @@ function renderCard() {
   const MARK = 300;
   const LEFT = 110;
   const TOP = Math.round((HEIGHT - MARK) / 2);
-  const mark = renderMark(MARK, "tile", 0.78);
+  // A white badge: a navy tile would disappear into the navy field behind it.
+  const mark = renderMark(MARK, "tileLight", 0.78);
   for (let y = 0; y < MARK; y++) {
     for (let x = 0; x < MARK; x++) {
       const src = (y * MARK + x) * 4;

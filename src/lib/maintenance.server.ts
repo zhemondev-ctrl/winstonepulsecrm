@@ -165,7 +165,7 @@ export async function maintenanceAccess(now: Date = new Date()): Promise<Mainten
     const { isAmberWindow, isRedWindow } = await import("@/lib/maintenance-rules");
     const day = new Date(now.getTime() + 6 * 3600_000).getUTCDate();
     if (day >= 9 && day < 15) {
-      await notifyOnce(`billing_invoice_available_${period}`, "info", "New invoice available", `WINSTONE PULSE : Monthly architecture charge invoice for ${period}: ${(await import("@/lib/maintenance-rules")).MAINTENANCE_FEE_LABEL}. Payment must be verified before the 15th 00:00 (Dhaka).`);
+      await notifyOnce(`billing_invoice_available_${period}`, "info", "New invoice available", `WinFlux : Monthly architecture charge invoice for ${period}: ${(await import("@/lib/maintenance-rules")).MAINTENANCE_FEE_LABEL}. Payment must be verified before the 15th 00:00 (Dhaka).`);
     }
     if (isRedWindow(now) || (!isAmberWindow(now) && day === 11)) {
       await notifyOnce(`billing_due_approaching_${period}`, "warning", "Payment deadline approaching", `Invoice ${period} ($35.29 USD incl. 15% VAT) must be verified before the 15th 00:00 (Dhaka). Payment status: ${row.payment_status}.`);

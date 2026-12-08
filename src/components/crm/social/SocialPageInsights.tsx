@@ -181,7 +181,7 @@ export function SocialPageTrendChart() {
 <style>body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;color:#111;margin:24px;font-size:12px}h1{font-size:18px;margin:0}h2{font-size:14px;margin:18px 0 6px}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px 6px;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#f3f4f6}
 .muted{color:#555}.kpi{display:flex;gap:12px;margin-top:10px}.kpi div{border:1px solid #ccc;border-radius:6px;padding:8px;flex:1}@media print{button{display:none}}</style></head><body>
-<h1>WINSTONE PULSE — সোশ্যাল পেজ/গ্রুপ রিপোর্ট</h1>
+<h1>WinFlux — সোশ্যাল পেজ/গ্রুপ রিপোর্ট</h1>
 <p class="muted">সময়সীমা: ${esc(from)} – ${esc(to)} (${span} দিন) · তুলনা: ${esc(prevFrom)} – ${esc(prevTo)} · পেজ/গ্রুপ: ${esc(pageName)} · তৈরি: ${esc(dhakaTime(new Date().toISOString()))} (ঢাকা)</p>
 <div class="kpi"><div>লিড<br><b>${tc.leads}</b> <span class="muted">(আগে ${tp.leads}, ${esc(delta(tc.leads, tp.leads))})</span></div>
 <div>বুকিং<br><b>${tc.bookings}</b> <span class="muted">(আগে ${tp.bookings})</span></div>

@@ -5,36 +5,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @font-face {
-  font-family: "Caveat";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/caveat-500-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Caveat";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/caveat-500-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Caveat";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/caveat-500-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
   font-family: "Hind Siliguri";
   font-style: normal;
   font-weight: 400;
@@ -243,6 +213,8 @@
   --color-exec-amber: var(--exec-amber);
   --color-exec-red: var(--exec-red);
   --color-exec-gold: var(--exec-gold);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blue: var(--brand-blue);
   --color-gold: var(--gold);
   --color-gold-strong: var(--gold-strong);
   --color-charcoal: var(--charcoal);
@@ -260,6 +232,7 @@
   --shadow-card-hover: var(--shadow-card-hover);
   --shadow-glass: var(--shadow-glass);
   --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-glow-ring: glow-ring 1.6s ease-in-out infinite;
   --animate-rise: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -310,7 +283,20 @@
   --google-brand-green: #34a853;
   --google-brand-yellow: #fbbc05;
   --google-brand-red: #ea4335;
-  --radius: 0.5rem;
+  /* Rounder than the previous 0.5rem: this is a phone-first tool for sales agents, and
+     the squarer corners read as "spreadsheet" rather than "my work". 0.75rem keeps the
+     pill and card family consistent without turning tables into blobs. */
+  --radius: 0.75rem;
+  /* The mark's own colours. Named separately from --gold/--info because those are
+     semantic (accent, information) and this pair is identity: the bolt on the icon and
+     the badge behind it must not shift when the theme is tuned. */
+  --brand-navy: oklch(from #002161 l c h);
+  --brand-blue: oklch(from #0063fe l c h);
+  /* Tint used for the steps on the navy badge; white would be flat. */
+  --brand-on-navy: oklch(from #ffffff l c h);
+  /* One step of elevation for "this is a card you can act on" and a softer, larger
+     radius scale for the hero + tiles. */
+  --shadow-lift: 0 1px 2px oklch(0.2 0.02 260 / 5%), 0 10px 24px -18px oklch(0.2 0.02 260 / 22%);
   /* WinFlux: clean white surfaces on a barely-tinted page, navy ink, electric blue
      accent. Sampled from the logo (#002161 wordmark, #0063FE mark) rather than
      estimated. The warm ivory/gold palette this replaces was the previous brand. */
@@ -805,10 +791,6 @@ html[lang="bn"] h3 {
 }
 :lang(bn) {
   font-family: "Hind Siliguri", var(--font-sans);
-}
-
-.font-hand {
-  font-family: "Caveat", var(--font-display);
 }
 
 /* Shared navigation: the logo's midnight navy (#002161), so the sidebar and the

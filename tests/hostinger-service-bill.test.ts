@@ -18,7 +18,7 @@ describe("Hostinger service-bill payload", () => {
       to: ["hq@example.com"],
       displayName: "Winstone IT Team",
       subject: "Service-Bill Alert: Due Today - WinFlux",
-      text: "WINSTONE PULSE — SERVICE BILL ALERT\n\nStatus: Due Today\nবাংলা: মেয়াদ শেষ\nAmount: $35.29 USD/month (incl. 15% VAT $4.60)\n\nThis notice requires authorized human review. It does not execute or approve a payment.",
+      text: "WINFLUX — SERVICE BILL ALERT\n\nStatus: Due Today\nবাংলা: মেয়াদ শেষ\nAmount: $35.29 USD/month (incl. 15% VAT $4.60)\n\nThis notice requires authorized human review. It does not execute or approve a payment.",
     });
   });
 

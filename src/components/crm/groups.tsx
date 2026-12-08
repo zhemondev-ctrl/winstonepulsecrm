@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
 import { AlertTriangle, ChevronDown, Inbox, Loader2, Lock, WifiOff } from "lucide-react";
 
 /**
@@ -15,13 +17,21 @@ type SectionGroupProps = {
   collapsible?: boolean;
   defaultOpen?: boolean;
   tone?: "plain" | "tinted";
+  /**
+   * Progressive disclosure for phones: keep the first few actions visible and fold the
+   * rest away behind one button ("Show all 12"), instead of a 40-row wall an agent has
+   * to scroll past to reach today's work. Off on desktop, where the space exists.
+   */
+  onMore?: (() => void) | undefined;
+  moreLabel?: string | undefined;
   children: ReactNode;
 };
 
 export function SectionGroup({
-  title, subtitle, eyebrow, count, actions, collapsible, defaultOpen = true, tone = "plain", children,
+  title, subtitle, eyebrow, count, actions, collapsible, defaultOpen = true, tone = "plain", onMore, moreLabel, children,
 }: SectionGroupProps) {
   const [open, setOpen] = useState(defaultOpen);
+  const [collapsed, setCollapsed] = useState(false);
   const bg = tone === "tinted" ? "bg-surface-2/60" : "bg-card";
   const heading = (
     <div className="flex min-w-0 items-center gap-2">
@@ -59,7 +69,21 @@ export function SectionGroup({
         )}
         {actions && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
       </header>
-      {(!collapsible || open) && <div className="space-y-4 p-4">{children}</div>}
+      {(!collapsible || open) && (
+        <div className="space-y-4 p-4">
+          {children}
+          {onMore && !collapsed ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 w-full text-xs font-semibold text-muted-foreground"
+              onClick={() => setCollapsed(true)}
+            >
+              {moreLabel}
+            </Button>
+          ) : null}
+        </div>
+      )}
     </section>
   );
 }

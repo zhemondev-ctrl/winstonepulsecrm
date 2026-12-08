@@ -1,6 +1,6 @@
-# Winstone Pulse Agent App — Internal Release Handover and Operational Sign-off
+# WinFlux Agent App — Internal Release Handover and Operational Sign-off
 
-**Scope: internal company distribution only.** Winstone Pulse Android is a private internal tool for
+**Scope: internal company distribution only.** WinFlux Android is a private internal tool for
 Winstone's own agents. It is **not** published to Google Play or any public store, and no store listing,
 store review or store signing service is required. The goal is an internally signed, installable APK that
 uses the same production CRM backend, data and business rules as the web CRM.

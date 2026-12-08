@@ -1,4 +1,4 @@
-# Winstone Pulse Agent App — real-device acceptance checklist
+# WinFlux Agent App — real-device acceptance checklist
 
 **Overall status: NOT DONE.** No actual agent phone run has been documented yet.
 A row counts as passed only with tester name, Dhaka time and evidence (screenshot/screen recording).

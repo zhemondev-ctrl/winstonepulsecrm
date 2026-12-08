@@ -1,11 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Lock, LockOpen, LogOut, Smartphone, Sparkles } from "lucide-react";
+import { Lock, LockOpen, LogOut, MoreHorizontal, Smartphone, Sparkles } from "lucide-react";
 import { MobileNavDrawer, NavSidebar, NAV_ICONS } from "@/components/crm/NavSidebar";
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import logoAsset from "@/assets/winstone-properties-logo.png.asset.json";
 import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
+import { BrandMark } from "@/components/crm/BrandMark";
 
 import { ReminderBell } from "@/components/crm/ReminderBell";
 import { NoticeBoardBell } from "@/components/crm/NoticeBoardBell";
@@ -21,7 +21,7 @@ import { setAdminToken, useAdminToken, useLeadHubToken } from "@/lib/local-sessi
 import { useMyAccount, useSignOut } from "@/lib/session";
 import { NAV_LABELS, setLang, useLang, useT } from "@/lib/i18n";
 import { filterNavForSurface } from "@/lib/nav-surface";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 // Overlays, dialogs and gates load on demand so the shared page frame stays small on phones.
 const CommandPalette = lazy(() =>
@@ -104,8 +104,8 @@ export const NAV = [
   { to: "/tickets", label: "Tickets", scopes: ["authority", "agent"] },
   { to: "/customers", label: "Customers", scopes: ["authority", "agent"] },
   { to: "/support-admin", label: "Support Admin", scopes: ["authority"] },
-  { to: "/arena", label: "Model Arena", scopes: ["authority"] },
   { to: "/help", label: "Help Centre", scopes: ["authority", "agent", "none"] },
+  { to: "/first-day", label: "Your first hour", scopes: ["authority", "agent", "none"] },
   { to: "/walkthrough", label: "CRM Walkthrough", scopes: ["authority", "agent", "none"] },
 ] as const satisfies ReadonlyArray<{ to: string; label: string; scopes: readonly Scope[] }>;
 
@@ -136,6 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const signOut = useSignOut();
   const leadHubToken = useLeadHubToken();
   const [pinOpen, setPinOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lang = useLang();
   const t = useT();
   useEffect(() => {
@@ -162,17 +163,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <MobileNavDrawer items={nav} />
           </div>
           <Link to="/" className="flex min-w-0 shrink items-center gap-2.5">
-            <img
-              src={logoAsset.url}
-              alt="Winstone Properties Ltd. logo"
-              className="size-8 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-border"
-            />
-            <span className="hidden min-w-0 leading-tight min-[480px]:block">
-              <span className="block truncate text-[13px] font-bold tracking-tight">
+            <BrandMark className="size-8 shadow-sm" />
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-sm font-bold tracking-tight">
                 {BRAND_NAME}
               </span>
               <span className="hidden truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:block">
-                Beyond CRM. Built for Execution.
+                {BRAND_TAGLINE}
               </span>
             </span>
           </Link>
@@ -291,6 +288,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Smartphone className="size-3.5" />
               <span className="hidden xl:inline">Download Agent Android App</span>
               <span className="hidden sm:inline xl:hidden">Agent App</span>
+            </Button>
+
+            {/* Phones: everything above is icon-only and still wraps on a 360px screen.
+                The drawer's header already holds the brand, language and log-out, so a
+                single labelled control points there instead of a row of unlabelled dots. */}
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 rounded-full px-2.5 text-xs font-semibold xl:hidden"
+              aria-label={t({ bn: "আরও — মেনু, ভাষা, লগআউট", en: "More — menu, language, log out" })}
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <MoreHorizontal className="size-4" aria-hidden />
+              <span className="hidden sm:inline">{t({ bn: "আরও", en: "More" })}</span>
             </Button>
 
             {/* Honest connection badge. It used to be permanently green, so an agent
@@ -415,6 +426,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <RuntimeAlertWatcher />
         </Suspense>
       )}
+      <MobileNavDrawer
+        items={nav}
+        open={mobileMenuOpen}
+        onOpenChange={setMobileMenuOpen}
+      />
       <AdminPinDialog open={pinOpen} onOpenChange={setPinOpen} />
     </div>
   );

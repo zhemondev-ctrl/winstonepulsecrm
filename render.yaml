@@ -1,0 +1,30 @@
+# One-click deploy on Render: the app is a plain Node server, which is the build this
+# repository has actually verified (`npm run build:node` → `.output/server/index.mjs`,
+# booted locally with every page answering 200).
+#
+# Nothing secret belongs in this file. Set the three values in the Render dashboard
+# after the first deploy — the health endpoint names whichever one is missing:
+#   /api/public/health → {"ok":false,"env":{"SUPABASE_SERVICE_ROLE_KEY":"missing"}}
+services:
+  - type: web
+    name: winflux-crm
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build:node
+    startCommand: node .output/server/index.mjs
+    healthCheckPath: /api/public/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # The public half. Safe to have here: the publishable key ships in the bundle.
+      - key: SUPABASE_URL
+        value: https://rdqtnggktqtoulrgcmkp.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_B1pqg3gOFKPJRnVnJrMVqw_p8sOZ7kP
+      # Deliberately no value: enter it in the Render dashboard, it is the one secret.
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUpRight,
-  BookOpen,
   BarChart3,
   ChevronRight,
   Globe,
@@ -11,21 +10,31 @@ import {
   Monitor,
   Smartphone,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import emblemAsset from "@/assets/winstone-properties-logo.png.asset.json";
 import androidAsset from "@/assets/device-android.webp.asset.json";
 import webAsset from "@/assets/device-web.webp.asset.json";
 import desktopAsset from "@/assets/device-desktop.webp.asset.json";
-import teamHeroAsset from "@/assets/home-team-hero-v8.webp.asset.json";
 import brandArchitectAsset from "@/assets/brand-architect.jpeg.asset.json";
 import { scrollToTopAdaptive } from "@/lib/motion";
 import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
+import { BrandMark } from "@/components/crm/BrandMark";
 import { Button } from "@/components/ui/button";
 import { useMyAccount } from "@/lib/session";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
-import { BRAND_TITLE } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE, BRAND_TITLE, COMPANY_NAME } from "@/lib/brand";
+
+/**
+ * The photograph on the gateway.
+ *
+ * Served from public/ rather than the CDN asset manifest: this is the page every agent
+ * lands on first, and one image that ships with the build cannot 404 behind a proxy
+ * that rewrites the asset prefix. It is also the only picture on the page, so it keeps
+ * its natural priority.
+ */
+const DAY_PHOTO = "/images/agent-day.jpg";
 
 export const Route = createFileRoute("/")({
   errorComponent: ({ error }) => (
@@ -62,10 +71,10 @@ export const Route = createFileRoute("/")({
       {
         name: "twitter:image:alt",
         content:
-          "WinFlux — The Premium Real Estate CRM; leads, calls, follow-ups and team performance.",
+          "WinFlux — Beyond CRM. Built for Execution.; leads, calls, follow-ups and team performance.",
       },
       { property: "og:url", content: "https://crm.winstonebd.com/" },
-      { property: "og:site_name", content: "WinFlux" },
+      { property: "og:site_name", content: BRAND_NAME },
     ],
     links: [{ rel: "canonical", href: "https://crm.winstonebd.com/" }],
     scripts: [
@@ -77,7 +86,7 @@ export const Route = createFileRoute("/")({
             {
               "@type": "Organization",
               "@id": "https://crm.winstonebd.com/#org",
-              name: "Winstone Properties Ltd.",
+              name: COMPANY_NAME,
               url: "https://winstonebd.com",
               email: "info@winstonebd.com",
               telephone: "+8801805049666",
@@ -85,16 +94,16 @@ export const Route = createFileRoute("/")({
             {
               "@type": "WebSite",
               "@id": "https://crm.winstonebd.com/#website",
-              name: "WinFlux",
+              name: BRAND_NAME,
               url: "https://crm.winstonebd.com/",
               inLanguage: "en",
               publisher: { "@id": "https://crm.winstonebd.com/#org" },
             },
             {
               "@type": "SoftwareApplication",
-              name: "WinFlux",
+              name: BRAND_NAME,
               description:
-                "The Premium Real Estate CRM — leads, calls, follow-ups and team performance in one workspace.",
+                "Beyond CRM. Built for Execution. — leads, calls, follow-ups and team performance in one workspace.",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web, Android",
               url: "https://crm.winstonebd.com/",
@@ -136,22 +145,16 @@ function EntryHall() {
 
   return (
     <div className="theme-exec min-h-screen bg-background">
-      <div className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 py-4 backdrop-blur sm:px-6 sm:py-6">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:justify-between sm:gap-6">
-          <span className="inline-flex min-w-0 items-center gap-2 sm:gap-4">
-            <img
-              src={emblemAsset.url}
-              alt="Winstone Properties Ltd. logo"
-              width={64}
-              height={64}
-              className="size-9 shrink-0 rounded-full object-cover sm:size-16"
-            />
-            <span className="min-w-0">
-              <span className="block whitespace-nowrap text-base font-bold leading-tight text-foreground sm:text-3xl">
-                WINSTONE <span className="text-gold">PULSE</span>
+      <div className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:px-6 sm:py-4">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
+          <span className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <BrandMark className="size-9 shadow-sm sm:size-12" />
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-base font-bold tracking-tight text-foreground sm:text-2xl">
+                {BRAND_NAME}
               </span>
-              <span className="mt-1 block text-[8px] leading-tight text-muted-foreground min-[400px]:text-[9px] sm:text-base">
-                THE PREMIUM REAL ESTATE CRM
+              <span className="mt-0.5 block truncate text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground min-[400px]:text-[10px] sm:text-xs">
+                {BRAND_TAGLINE}
               </span>
             </span>
           </span>
@@ -165,45 +168,51 @@ function EntryHall() {
       >
         <header className="border-b border-border pb-8 sm:pb-10">
           <div className="text-left">
-            <p className="text-xs font-semibold uppercase text-gold-ink sm:text-base">
-              Winstone Properties Ltd. · Find. Build. Invest.
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink sm:text-sm">
+              {COMPANY_NAME}
             </p>
-            <h1 className="font-hand mt-6 text-6xl font-semibold leading-[1.15] text-foreground sm:mt-8 sm:text-8xl">
-              Winstone <span className="text-gold">Pulse</span>
+            <h1 className="mt-3 text-4xl font-bold leading-[1.08] tracking-tight text-foreground text-balance sm:mt-5 sm:text-6xl">
+              <span lang="en" className="block">
+                Beyond CRM.
+              </span>
+              <span lang="en" className="block text-gold">
+                Built for Execution.
+              </span>
             </h1>
-            <p className="mt-4 text-[1.65rem] font-medium leading-tight text-balance text-foreground sm:mt-6 sm:text-4xl">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground text-pretty sm:mt-5 sm:text-xl">
               <span lang="en" className="block">
-                The Premium Real Estate CRM.
+                Leads, calls, follow-ups and team performance — one workspace, on the phone you
+                already carry.
               </span>
             </p>
-            <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-muted-foreground text-pretty sm:mt-6 sm:text-xl">
-              <span lang="en" className="block">
-                Leads, calls, follow-ups and team performance. One connected workspace for your
-                sales floor.
-              </span>
-            </p>
-            <Button
-              asChild
-              variant="outline"
-              className="mt-5 h-auto max-w-full gap-3 whitespace-normal border-gold/50 bg-background px-4 py-3 text-left text-base font-medium active:border-gold-hover active:bg-accent focus-visible:ring-charcoal sm:mt-8 sm:px-6 sm:py-4 sm:text-lg md:h-auto"
-            >
-              <Link to="/walkthrough">
-                <BookOpen aria-hidden className="size-5 sm:size-6" />
-                <span>
-                  <span lang="en" className="block">
-                    Explore the CRM walkthrough
-                  </span>
-                </span>
-              </Link>
-            </Button>
-            <figure className="mt-8 overflow-hidden rounded-xl border border-border/70 bg-card shadow-soft sm:mt-10">
+            <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
+              <Button asChild size="lg" className="h-auto w-full py-3 text-base font-bold sm:w-auto sm:px-7">
+                <Link to="/signin">
+                  <span lang="en">Sign in</span>
+                  <ChevronRight aria-hidden className="size-5" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto w-full gap-2 border-gold/50 bg-background px-4 py-3 text-base font-medium active:border-gold-hover active:bg-accent focus-visible:ring-charcoal sm:w-auto sm:px-5"
+              >
+                <Link to="/first-day">
+                  <Sparkles aria-hidden className="size-5" />
+                  <span lang="en">See how a day works</span>
+                </Link>
+              </Button>
+            </div>
+            <figure className="mt-8 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-lift sm:mt-10">
               <img
-                src={teamHeroAsset.url}
-                alt="Winstone Properties sales team meeting in the office"
-                width={1600}
-                height={1073}
+                src={DAY_PHOTO}
+                alt="A Winstone sales agent taking a customer call at her desk, with today's work on her phone"
+                width={1376}
+                height={768}
                 fetchPriority="high"
-                className="block h-auto w-full"
+                loading="eager"
+                decoding="async"
+                className="block aspect-[16/9] h-auto w-full object-cover"
               />
             </figure>
             <div className="mt-8 grid overflow-hidden rounded-xl border border-border bg-card sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -244,16 +253,16 @@ function EntryHall() {
           </div>
         </header>
 
-        <h2 className="mt-10 text-center text-xl font-bold tracking-tight sm:text-3xl">
+        <h2 className="mt-10 text-center text-xl font-bold tracking-tight sm:mt-14 sm:text-3xl">
           <span lang="en" className="block">
-            Choose Your Workspace
+            Where are you working today?
           </span>
           <span aria-hidden className="mx-auto mt-2 block h-0.5 w-12 bg-gold" />
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground text-pretty">
           <span lang="en" className="block">
-            Select the mode you are using — the WinFlux Gateway opens the same CRM on every
-            device.
+            Tap your device once. WinFlux opens the same CRM, with the same leads, on every
+            screen.
           </span>
         </p>
 
@@ -297,29 +306,6 @@ function EntryHall() {
             One CRM. One data layer. Every device.
           </span>
         </p>
-
-        <div className="mx-auto mt-8 w-full max-w-md rounded-xl border border-border bg-card p-4 sm:p-6">
-          <Button
-            asChild
-            variant="plate"
-            size="lg"
-            className="h-auto w-full rounded-md py-2.5 text-base font-bold md:h-auto"
-          >
-            <Link to="/signin">
-              <span className="leading-tight">
-                <span lang="en" className="block">
-                  Get started
-                </span>
-              </span>{" "}
-              <ChevronRight className="size-5" />
-            </Link>
-          </Button>
-          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-            <span lang="en" className="block">
-              Optional — pick a device above so we remember your preferred view.
-            </span>
-          </p>
-        </div>
 
         <section className="mt-10 rounded-xl border border-border bg-card p-5 sm:p-6">
           <Button asChild variant="ghost" className="mb-4">

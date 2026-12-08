@@ -44,7 +44,7 @@ class BrandLookScreenshotTest {
     @Test
     fun signIn() {
         compose.setContent { WinstoneTheme { SignInScreen(error = null, onSignIn = { _, _ -> }) } }
-        compose.onNodeWithContentDescription("Winstone Pulse logo").assertIsDisplayed()
+        compose.onNodeWithContentDescription("WinFlux logo").assertIsDisplayed()
         capture("01-sign-in")
     }
 

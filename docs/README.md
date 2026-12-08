@@ -1,4 +1,4 @@
-# Winstone Pulse — নথিপত্র / Documentation index
+# WinFlux — নথিপত্র / Documentation index
 
 বাংলা UI-র CRM, SIM-first কলিং (এজেন্টের নিজের সিম + অ্যান্ড্রয়েড অ্যাপ)।
 
@@ -10,6 +10,10 @@
 | [integrations.md](./integrations.md) | বাইরের সংযোগের সত্যিকারের অবস্থা (চালু / বাকি) |
 | [conventions.md](./conventions.md) | নামকরণ, ফোল্ডার ভাগ, নতুন কোড লেখার নিয়ম |
 | [testing.md](./testing.md) | টেস্ট কী ঢাকা আছে, কী বাকি, কীভাবে চালাবেন |
+| [LAUNCH.md](./LAUNCH.md) | **লাইভ করার তিন ধাপ** — কী কে করবে, কোথায় কী বসবে |
+| [GO_LIVE_BD.md](./GO_LIVE_BD.md) | একই কাজের বাংলা সংক্ষিপ্ত রূপ |
+| [CALLS_AND_LOGS.md](./CALLS_AND_LOGS.md) | কল পদ্ধতি (WebRTC/SIP/রেকর্ডিং) ও আসল লগ কোথায় পাবেন |
+| [FIRST_HOUR_BN.md](./FIRST_HOUR_BN.md) | নতুন এজেন্টের প্রথম এক ঘণ্টা — `/first-day` স্ক্রিনের লেখা সংস্করণ |
 
 ## দ্রুত শুরু
 

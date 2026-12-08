@@ -166,7 +166,7 @@ function buildEvidence(leads: Lead[], calls: CallRecording[], messages: Whatsapp
   return { recentCalls, recentChats, openLeads };
 }
 
-const SYSTEM = `You are the AI Sales Coach inside "WinFlux — The Premium Real Estate CRM" for Winstone Properties Ltd (real estate, Bangladesh).
+const SYSTEM = `You are the AI Sales Coach inside "WinFlux — Beyond CRM. Built for Execution." for Winstone Properties Ltd (real estate, Bangladesh).
 You read one agent's real call transcripts, AI call summaries and WhatsApp logs, then coach them.
 Rules:
 - Use ONLY the supplied evidence. Never invent a lead, number or quote.

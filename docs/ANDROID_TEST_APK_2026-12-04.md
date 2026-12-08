@@ -27,7 +27,7 @@ refuses to publish if the APK it just built carries the release package id.
 ## How to build one
 
 1. GitHub → **Actions** → **Android test APK** → **Run workflow**.
-2. Choose `debug` (normal agent app, "Winstone Pulse TEST") or `sandbox` (no network, no
+2. Choose `debug` (normal agent app, "WinFlux TEST") or `sandbox` (no network, no
    permissions, synthetic data only).
 3. Download the `winstone-pulse-<variant>-apk-<run>` artifact (7 days) — it contains the
    APK, its `.sha256` and `build-info.md` with package, version and the **public** signer

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ opening-screen icon: 288dp canvas, logo kept inside the 192dp visible circle. -->
+<!-- Android 12+ opening-screen icon: 288dp canvas, logo kept inside the 192dp visible circle.
+     The launcher tiles are rounded cards, so the splash uses the same card rather than
+     a bare crop of the artwork. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:width="288dp"
@@ -12,5 +14,5 @@
         android:width="184dp"
         android:height="184dp"
         android:gravity="center"
-        android:drawable="@drawable/winflux_logo" />
+        android:drawable="@mipmap/ic_launcher_foreground" />
 </layer-list>

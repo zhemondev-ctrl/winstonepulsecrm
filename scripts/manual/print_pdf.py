@@ -13,7 +13,7 @@ async def main():
         await page.pdf(path=str(ROOT / "public/winstone-system-manual.pdf"), format="A4",
                        margin={"top": "18mm", "bottom": "18mm", "left": "16mm", "right": "16mm"},
                        display_header_footer=True, header_template="<span></span>",
-                       footer_template='<div style="font-size:8px;width:100%;text-align:center;color:#888">Winstone Pulse — CRM Operations Manual · <span class="pageNumber"></span>/<span class="totalPages"></span></div>')
+                       footer_template='<div style="font-size:8px;width:100%;text-align:center;color:#888">WinFlux — CRM Operations Manual · <span class="pageNumber"></span>/<span class="totalPages"></span></div>')
         await b.close()
 
 asyncio.run(main())

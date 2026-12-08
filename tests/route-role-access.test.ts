@@ -42,7 +42,9 @@ describe("route-by-role UI gates", () => {
   });
   it("every page route file is in the reviewed inventory", () => {
     const files = readdirSync("src/routes").filter((f) => f.endsWith(".tsx") && f !== "__root.tsx");
-    expect(files.length).toBe(71); // +arena.tsx: model arena, authority-only. +agent-guide.tsx: public Bengali guide. +call-records, +release-status, +score-versions.
+    // 71 after /first-day was added: a four-screen guide for a new agent, the only
+    // page written for someone who has never used a CRM.
+    expect(files.length).toBe(71);
   });
 });
 

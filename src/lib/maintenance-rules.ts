@@ -139,7 +139,7 @@ export function dhakaTime(iso: string | null | undefined): string {
 }
 
 /** HISTORICAL ONLY: the 2026-09/10 CRM invoice snapshot (1579 + 237 = 1816 cents). Not charged for new periods. */
-export const CRM_PLAN_NAME = "WINSTONE PULSE : CRM";
+export const CRM_PLAN_NAME = "WinFlux : CRM";
 export const CRM_BASE_CENTS = 1579;
 export const VAT_RATE_BPS = 1500;
 export const CRM_VAT_CENTS = Math.round((CRM_BASE_CENTS * VAT_RATE_BPS) / 10000);
@@ -191,7 +191,7 @@ export function accessState(input: RuleInput): AccessState {
 }
 
 /** Customer-facing name of the monthly architecture/infrastructure/maintenance charge. */
-export const ARCH_PLAN_NAME = "WINSTONE PULSE — Monthly architecture charge";
+export const ARCH_PLAN_NAME = "WinFlux — Monthly architecture charge";
 
 /** "YYYY-MM" → the following month. */
 export function nextPeriod(period: string): string {

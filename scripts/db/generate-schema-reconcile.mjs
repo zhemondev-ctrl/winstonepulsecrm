@@ -3,7 +3,7 @@
 // idempotent SQL that fills in whatever the database is still missing.
 //
 // Why this exists: the two migration chains in this repo are partial. Running them
-// against an empty database gets ~77 of the 163 tables the app talks to, and leaves
+// against an empty database gets ~77 of the 157 tables the app talks to, and leaves
 // a handful of columns off tables that did get created. The typed client is the
 // authoritative list of what the screens actually read and write, so we generate the
 // gap from it instead of hand-copying 90 tables.
