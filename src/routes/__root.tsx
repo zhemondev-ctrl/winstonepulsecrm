@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isModuleLoadError, MODULE_LOAD_ERROR_PATTERN } from "../lib/module-load-error";
+import { describeFailure, isRetryable } from "../lib/network-error";
 import { buildDeployRecoveryScript } from "../lib/deploy-recovery-script";
 import { BRAND_NAME, BRAND_TITLE } from "@/lib/brand";
 
@@ -52,6 +53,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const appError = error instanceof Error ? error : new Error(String(error));
   const moduleFailure = isModuleLoadError(appError);
   const router = useRouter();
+  // A network failure and a crash used to look identical: both said "This page
+  // didn't load" and both offered "Try again", even when there was no connection to
+  // try with. Naming the cause is the difference between waiting and panicking.
+  const failure = describeFailure(
+    appError,
+    typeof navigator !== "undefined" && navigator.onLine === false,
+  );
   useEffect(() => {
     // Router-caught lazy-import errors do not necessarily reach window.onerror
     // or Vite's preload event. Feed them into the same bounded recovery path.
@@ -69,26 +77,28 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {moduleFailure ? "Loading the latest version" : "This page didn't load"}
+          {moduleFailure ? "Loading the latest version" : failure.title}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {moduleFailure
             ? "Your saved work is unchanged. Please wait, or refresh this page."
-            : "Something went wrong on our end. You can try refreshing or head back home."}
+            : failure.body}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Button
-            onClick={() => {
-              if (moduleFailure) {
-                window.location.reload();
-                return;
-              }
-              router.invalidate();
-              reset();
-            }}
-          >
-            Try again
-          </Button>
+          {(moduleFailure || isRetryable(failure.kind)) && (
+            <Button
+              onClick={() => {
+                if (moduleFailure) {
+                  window.location.reload();
+                  return;
+                }
+                router.invalidate();
+                reset();
+              }}
+            >
+              Try again
+            </Button>
+          )}
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"

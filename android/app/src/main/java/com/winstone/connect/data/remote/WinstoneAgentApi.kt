@@ -16,9 +16,16 @@ import java.util.concurrent.TimeUnit
  * briefing the web CRM shows on /coach.
  */
 object WinstoneAgentApi {
+    /**
+     * Two 120 s reads used to be enough to look like a frozen app: the desk's first
+     * calls happen on tap, and a stalled socket left the screen unchanged with no
+     * error for two minutes. 30 s covers a slow 3G round trip; the Copilot briefing
+     * answers from cache when the server is slow, so it does not need a long wait.
+     */
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(60, TimeUnit.SECONDS)
         .build()
     private val JSON = "application/json; charset=utf-8".toMediaType()
 

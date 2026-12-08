@@ -2,10 +2,22 @@ package com.winstone.connect.data.sync
 
 import com.winstone.connect.data.remote.SyncHttpException
 import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 /** Why a queued item did not reach the CRM. */
 enum class SyncErrorKind {
     NETWORK,
+
+    /**
+     * The phone has a connection but the CRM did not answer in time.
+     *
+     * Kept separate from NETWORK because the advice is different and the old shared
+     * message was actively misleading: a timeout told the agent "no internet", so
+     * they went off to hunt for signal while the problem was a slow server. Here the
+     * honest line is "it is taking too long, it will retry".
+     */
+    SERVER_SLOW,
     SERVER_BUSY,
     SERVER_ERROR,
     SIGN_IN_REQUIRED,
@@ -34,9 +46,22 @@ object SyncErrorClassifier {
 
     fun classify(error: Throwable): SyncFailure = when (error) {
         is SyncHttpException -> classify(error.code, error.message.orEmpty())
-        is IOException -> of(SyncErrorKind.NETWORK)
+        // A name that does not resolve is a real connectivity problem.
+        is UnknownHostException -> of(SyncErrorKind.NETWORK)
+        // A socket that opened and then went quiet is the server's pace, not the
+        // agent's signal. OkHttp surfaces it as SocketTimeoutException.
+        is SocketTimeoutException -> of(SyncErrorKind.SERVER_SLOW)
+        is IOException ->
+            if (TIMEOUT_WORDS.containsMatchIn(error.message.orEmpty().lowercase())) {
+                of(SyncErrorKind.SERVER_SLOW)
+            } else {
+                of(SyncErrorKind.NETWORK)
+            }
         else -> of(SyncErrorKind.UNKNOWN)
     }
+
+    /** Message wording that means "the answer never came", on any HTTP stack. */
+    private val TIMEOUT_WORDS = Regex("timeout|timed out|aborted|ETIMEDOUT")
 
     fun classify(httpCode: Int, serverMessage: String): SyncFailure {
         val msg = serverMessage.lowercase()
@@ -57,6 +82,8 @@ object SyncErrorClassifier {
     fun of(kind: SyncErrorKind): SyncFailure = when (kind) {
         SyncErrorKind.NETWORK -> SyncFailure(kind, true,
             "ইন্টারনেট নেই — সংযোগ পেলে নিজে থেকেই পাঠানো হবে / No internet — will send automatically when online")
+        SyncErrorKind.SERVER_SLOW -> SyncFailure(kind, true,
+            "CRM সময়মতো উত্তর দেয়নি — আবার চেষ্টা হবে / CRM did not answer in time — will retry")
         SyncErrorKind.SERVER_BUSY -> SyncFailure(kind, true,
             "CRM ব্যস্ত — কিছুক্ষণ পর আবার চেষ্টা হবে / CRM busy — retrying shortly")
         SyncErrorKind.SERVER_ERROR -> SyncFailure(kind, true,

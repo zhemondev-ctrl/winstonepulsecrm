@@ -20,7 +20,10 @@ import java.util.concurrent.TimeUnit
 object WinstoneReports {
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+        // A minute of silence was long enough for the agent to lock the phone and
+        // lose the thread of what they were doing. Reports answer in seconds.
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(60, TimeUnit.SECONDS)
         .build()
 
     sealed class Result {
