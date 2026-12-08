@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentActivityRouteImport } from './routes/agent-activity'
 import { Route as AgentGuideRouteImport } from './routes/agent-guide'
-import { Route as ArenaRouteImport } from './routes/arena'
 import { Route as AuditLogRouteImport } from './routes/audit-log'
 import { Route as AuditReportRouteImport } from './routes/audit-report'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -106,10 +105,6 @@ import { Route as ApiPublicAgentVersionRouteImport } from './routes/api/public/a
 import { Route as ApiPublicAgentVersionHandoffRouteImport } from './routes/api/public/agent/version-handoff'
 import { Route as ApiPublicAgentWhatsappRouteImport } from './routes/api/public/agent/whatsapp'
 import { Route as ApiPublicAgentWorkspaceRouteImport } from './routes/api/public/agent/workspace'
-import { Route as ApiPublicArenaBattleRouteImport } from './routes/api/public/arena/battle'
-import { Route as ApiPublicArenaLeaderboardRouteImport } from './routes/api/public/arena/leaderboard'
-import { Route as ApiPublicArenaRecomputeRouteImport } from './routes/api/public/arena/recompute'
-import { Route as ApiPublicArenaVoteRouteImport } from './routes/api/public/arena/vote'
 import { Route as ApiPublicBackupsRunRouteImport } from './routes/api/public/backups/run'
 import { Route as ApiPublicConfigMaintenanceRouteImport } from './routes/api/public/config/maintenance'
 import { Route as ApiPublicConfigRulesRouteImport } from './routes/api/public/config/rules'
@@ -163,11 +158,6 @@ const AgentActivityRoute = AgentActivityRouteImport.update({
 const AgentGuideRoute = AgentGuideRouteImport.update({
   id: '/agent-guide',
   path: '/agent-guide',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArenaRoute = ArenaRouteImport.update({
-  id: '/arena',
-  path: '/arena',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuditLogRoute = AuditLogRouteImport.update({
@@ -641,27 +631,6 @@ const ApiPublicAgentWorkspaceRoute = ApiPublicAgentWorkspaceRouteImport.update({
   path: '/api/public/agent/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicArenaBattleRoute = ApiPublicArenaBattleRouteImport.update({
-  id: '/api/public/arena/battle',
-  path: '/api/public/arena/battle',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicArenaLeaderboardRoute =
-  ApiPublicArenaLeaderboardRouteImport.update({
-    id: '/api/public/arena/leaderboard',
-    path: '/api/public/arena/leaderboard',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicArenaRecomputeRoute = ApiPublicArenaRecomputeRouteImport.update({
-  id: '/api/public/arena/recompute',
-  path: '/api/public/arena/recompute',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicArenaVoteRoute = ApiPublicArenaVoteRouteImport.update({
-  id: '/api/public/arena/vote',
-  path: '/api/public/arena/vote',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicBackupsRunRoute = ApiPublicBackupsRunRouteImport.update({
   id: '/api/public/backups/run',
   path: '/api/public/backups/run',
@@ -885,7 +854,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/agent-guide': typeof AgentGuideRoute
-  '/arena': typeof ArenaRoute
   '/audit-log': typeof AuditLogRoute
   '/audit-report': typeof AuditReportRoute
   '/auth': typeof AuthRoute
@@ -979,10 +947,6 @@ export interface FileRoutesByFullPath {
   '/api/public/agent/version-handoff': typeof ApiPublicAgentVersionHandoffRoute
   '/api/public/agent/whatsapp': typeof ApiPublicAgentWhatsappRoute
   '/api/public/agent/workspace': typeof ApiPublicAgentWorkspaceRoute
-  '/api/public/arena/battle': typeof ApiPublicArenaBattleRoute
-  '/api/public/arena/leaderboard': typeof ApiPublicArenaLeaderboardRoute
-  '/api/public/arena/recompute': typeof ApiPublicArenaRecomputeRoute
-  '/api/public/arena/vote': typeof ApiPublicArenaVoteRoute
   '/api/public/backups/run': typeof ApiPublicBackupsRunRoute
   '/api/public/config/maintenance': typeof ApiPublicConfigMaintenanceRoute
   '/api/public/config/rules': typeof ApiPublicConfigRulesRoute
@@ -1027,7 +991,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/agent-guide': typeof AgentGuideRoute
-  '/arena': typeof ArenaRoute
   '/audit-log': typeof AuditLogRoute
   '/audit-report': typeof AuditReportRoute
   '/auth': typeof AuthRoute
@@ -1121,10 +1084,6 @@ export interface FileRoutesByTo {
   '/api/public/agent/version-handoff': typeof ApiPublicAgentVersionHandoffRoute
   '/api/public/agent/whatsapp': typeof ApiPublicAgentWhatsappRoute
   '/api/public/agent/workspace': typeof ApiPublicAgentWorkspaceRoute
-  '/api/public/arena/battle': typeof ApiPublicArenaBattleRoute
-  '/api/public/arena/leaderboard': typeof ApiPublicArenaLeaderboardRoute
-  '/api/public/arena/recompute': typeof ApiPublicArenaRecomputeRoute
-  '/api/public/arena/vote': typeof ApiPublicArenaVoteRoute
   '/api/public/backups/run': typeof ApiPublicBackupsRunRoute
   '/api/public/config/maintenance': typeof ApiPublicConfigMaintenanceRoute
   '/api/public/config/rules': typeof ApiPublicConfigRulesRoute
@@ -1170,7 +1129,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/agent-guide': typeof AgentGuideRoute
-  '/arena': typeof ArenaRoute
   '/audit-log': typeof AuditLogRoute
   '/audit-report': typeof AuditReportRoute
   '/auth': typeof AuthRoute
@@ -1264,10 +1222,6 @@ export interface FileRoutesById {
   '/api/public/agent/version-handoff': typeof ApiPublicAgentVersionHandoffRoute
   '/api/public/agent/whatsapp': typeof ApiPublicAgentWhatsappRoute
   '/api/public/agent/workspace': typeof ApiPublicAgentWorkspaceRoute
-  '/api/public/arena/battle': typeof ApiPublicArenaBattleRoute
-  '/api/public/arena/leaderboard': typeof ApiPublicArenaLeaderboardRoute
-  '/api/public/arena/recompute': typeof ApiPublicArenaRecomputeRoute
-  '/api/public/arena/vote': typeof ApiPublicArenaVoteRoute
   '/api/public/backups/run': typeof ApiPublicBackupsRunRoute
   '/api/public/config/maintenance': typeof ApiPublicConfigMaintenanceRoute
   '/api/public/config/rules': typeof ApiPublicConfigRulesRoute
@@ -1314,7 +1268,6 @@ export interface FileRouteTypes {
     | '/'
     | '/agent-activity'
     | '/agent-guide'
-    | '/arena'
     | '/audit-log'
     | '/audit-report'
     | '/auth'
@@ -1408,10 +1361,6 @@ export interface FileRouteTypes {
     | '/api/public/agent/version-handoff'
     | '/api/public/agent/whatsapp'
     | '/api/public/agent/workspace'
-    | '/api/public/arena/battle'
-    | '/api/public/arena/leaderboard'
-    | '/api/public/arena/recompute'
-    | '/api/public/arena/vote'
     | '/api/public/backups/run'
     | '/api/public/config/maintenance'
     | '/api/public/config/rules'
@@ -1456,7 +1405,6 @@ export interface FileRouteTypes {
     | '/'
     | '/agent-activity'
     | '/agent-guide'
-    | '/arena'
     | '/audit-log'
     | '/audit-report'
     | '/auth'
@@ -1550,10 +1498,6 @@ export interface FileRouteTypes {
     | '/api/public/agent/version-handoff'
     | '/api/public/agent/whatsapp'
     | '/api/public/agent/workspace'
-    | '/api/public/arena/battle'
-    | '/api/public/arena/leaderboard'
-    | '/api/public/arena/recompute'
-    | '/api/public/arena/vote'
     | '/api/public/backups/run'
     | '/api/public/config/maintenance'
     | '/api/public/config/rules'
@@ -1598,7 +1542,6 @@ export interface FileRouteTypes {
     | '/'
     | '/agent-activity'
     | '/agent-guide'
-    | '/arena'
     | '/audit-log'
     | '/audit-report'
     | '/auth'
@@ -1692,10 +1635,6 @@ export interface FileRouteTypes {
     | '/api/public/agent/version-handoff'
     | '/api/public/agent/whatsapp'
     | '/api/public/agent/workspace'
-    | '/api/public/arena/battle'
-    | '/api/public/arena/leaderboard'
-    | '/api/public/arena/recompute'
-    | '/api/public/arena/vote'
     | '/api/public/backups/run'
     | '/api/public/config/maintenance'
     | '/api/public/config/rules'
@@ -1741,7 +1680,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgentActivityRoute: typeof AgentActivityRoute
   AgentGuideRoute: typeof AgentGuideRoute
-  ArenaRoute: typeof ArenaRoute
   AuditLogRoute: typeof AuditLogRoute
   AuditReportRoute: typeof AuditReportRoute
   AuthRoute: typeof AuthRoute
@@ -1835,10 +1773,6 @@ export interface RootRouteChildren {
   ApiPublicAgentVersionHandoffRoute: typeof ApiPublicAgentVersionHandoffRoute
   ApiPublicAgentWhatsappRoute: typeof ApiPublicAgentWhatsappRoute
   ApiPublicAgentWorkspaceRoute: typeof ApiPublicAgentWorkspaceRoute
-  ApiPublicArenaBattleRoute: typeof ApiPublicArenaBattleRoute
-  ApiPublicArenaLeaderboardRoute: typeof ApiPublicArenaLeaderboardRoute
-  ApiPublicArenaRecomputeRoute: typeof ApiPublicArenaRecomputeRoute
-  ApiPublicArenaVoteRoute: typeof ApiPublicArenaVoteRoute
   ApiPublicBackupsRunRoute: typeof ApiPublicBackupsRunRoute
   ApiPublicConfigMaintenanceRoute: typeof ApiPublicConfigMaintenanceRoute
   ApiPublicConfigRulesRoute: typeof ApiPublicConfigRulesRoute
@@ -1901,13 +1835,6 @@ declare module '@tanstack/react-router' {
       path: '/agent-guide'
       fullPath: '/agent-guide'
       preLoaderRoute: typeof AgentGuideRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/arena': {
-      id: '/arena'
-      path: '/arena'
-      fullPath: '/arena'
-      preLoaderRoute: typeof ArenaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/audit-log': {
@@ -2561,34 +2488,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAgentWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/arena/battle': {
-      id: '/api/public/arena/battle'
-      path: '/api/public/arena/battle'
-      fullPath: '/api/public/arena/battle'
-      preLoaderRoute: typeof ApiPublicArenaBattleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/arena/leaderboard': {
-      id: '/api/public/arena/leaderboard'
-      path: '/api/public/arena/leaderboard'
-      fullPath: '/api/public/arena/leaderboard'
-      preLoaderRoute: typeof ApiPublicArenaLeaderboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/arena/recompute': {
-      id: '/api/public/arena/recompute'
-      path: '/api/public/arena/recompute'
-      fullPath: '/api/public/arena/recompute'
-      preLoaderRoute: typeof ApiPublicArenaRecomputeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/arena/vote': {
-      id: '/api/public/arena/vote'
-      path: '/api/public/arena/vote'
-      fullPath: '/api/public/arena/vote'
-      preLoaderRoute: typeof ApiPublicArenaVoteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/backups/run': {
       id: '/api/public/backups/run'
       path: '/api/public/backups/run'
@@ -2869,7 +2768,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgentActivityRoute: AgentActivityRoute,
   AgentGuideRoute: AgentGuideRoute,
-  ArenaRoute: ArenaRoute,
   AuditLogRoute: AuditLogRoute,
   AuditReportRoute: AuditReportRoute,
   AuthRoute: AuthRoute,
@@ -2964,10 +2862,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAgentVersionHandoffRoute: ApiPublicAgentVersionHandoffRoute,
   ApiPublicAgentWhatsappRoute: ApiPublicAgentWhatsappRoute,
   ApiPublicAgentWorkspaceRoute: ApiPublicAgentWorkspaceRoute,
-  ApiPublicArenaBattleRoute: ApiPublicArenaBattleRoute,
-  ApiPublicArenaLeaderboardRoute: ApiPublicArenaLeaderboardRoute,
-  ApiPublicArenaRecomputeRoute: ApiPublicArenaRecomputeRoute,
-  ApiPublicArenaVoteRoute: ApiPublicArenaVoteRoute,
   ApiPublicBackupsRunRoute: ApiPublicBackupsRunRoute,
   ApiPublicConfigMaintenanceRoute: ApiPublicConfigMaintenanceRoute,
   ApiPublicConfigRulesRoute: ApiPublicConfigRulesRoute,

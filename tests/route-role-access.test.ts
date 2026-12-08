@@ -42,7 +42,9 @@ describe("route-by-role UI gates", () => {
   });
   it("every page route file is in the reviewed inventory", () => {
     const files = readdirSync("src/routes").filter((f) => f.endsWith(".tsx") && f !== "__root.tsx");
-    expect(files.length).toBe(71); // +arena.tsx: model arena, authority-only. +agent-guide.tsx: public Bengali guide. +call-records, +release-status, +score-versions.
+    // 70 after the model-arena page was removed: it was a blind LLM voting game with
+    // no navigation, unrelated to the CRM.
+    expect(files.length).toBe(70);
   });
 });
 

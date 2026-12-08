@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-// The Android client and the arena page both do `await res.json()` without checking
+// The Android client and every /api caller do `await res.json()` without checking
 // content-type first. Before this guard, any crash inside an /api route returned the
 // HTML error page, so the app crashed on JSON.parse instead of showing a retry — a
 // handled server error became an unhandled client one. Pin the contract: /api must
@@ -24,7 +24,10 @@ async function call(path: string, accept = "text/html") {
 
 describe("server error shape", () => {
   it("answers JSON for a crashing /api route", async () => {
-    const res = await call("/api/public/arena/leaderboard");
+    // Any /api route that throws proves the shape; the health probe cannot throw, so
+    // it is the wrong witness — this one hits the database through a client that has
+    // no credentials in the test environment.
+    const res = await call("/api/public/agent/sync");
     expect(res.status).toBe(500);
     expect(res.type).toContain("application/json");
     expect(() => JSON.parse(res.body)).not.toThrow();

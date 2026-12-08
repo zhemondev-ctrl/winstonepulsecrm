@@ -120,9 +120,14 @@ jobs:
           echo "Checking $url"
           code=$(curl -s -o /dev/null -w '%{http_code}' "$url/")
           echo "GET / -> $code"
-          api=$(curl -s -o /dev/null -w '%{http_code}' "$url/api/public/arena/leaderboard")
-          type=$(curl -s -o /dev/null -w '%{content_type}' "$url/api/public/arena/leaderboard")
-          echo "GET /api/public/arena/leaderboard -> $api ($type)"
+          # /api/public/health answers from the Worker without touching the database,
+          # so this check separates "not deployed" from "deployed but missing secrets".
+          # It reports only whether each variable is set — the JSON body names the
+          # missing one, which the deploy summary shows verbatim.
+          api=$(curl -s -o /tmp/health.json -w '%{http_code}' "$url/api/public/health")
+          type=$(curl -s -o /dev/null -w '%{content_type}' "$url/api/public/health")
+          echo "GET /api/public/health -> $api ($type)"
+          cat /tmp/health.json || true
           [ "$code" = "200" ] || { echo "::error::Home page returned $code"; exit 1; }
           case "$type" in
             application/json*) ;;
@@ -133,5 +138,9 @@ jobs:
             echo "| Path | Status | Content-Type |"
             echo "| --- | --- | --- |"
             echo "| \`/\` | $code | — |"
-            echo "| \`/api/public/arena/leaderboard\` | $api | $type |"
+            echo "| \`/api/public/health\` | $api | $type |"
+            echo
+            echo '```json'
+            cat /tmp/health.json 2>/dev/null || true
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

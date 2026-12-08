@@ -32,7 +32,7 @@ export function renderErrorPage(): string {
 /**
  * The 500 response for a caller, in the shape that caller can parse.
  *
- * Machine clients (the Android app, the arena page, every /api route) read the body
+ * Machine clients (the Android app and every /api route) read the body
  * with .json(). Handing them the HTML page turns a handled server failure into an
  * unhandled parse crash on the device, which is what happened in production before
  * this existed. Browser navigations still get the page, because a person needs words.
