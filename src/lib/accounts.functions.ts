@@ -53,8 +53,9 @@ export const signInWithIdentifier = createServerFn({ method: "POST" })
     }
     if (!email) throw new Error(SIGN_IN_FAILED);
 
-    const url = process.env["SUPABASE_URL"];
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    const { supabasePublicKey, supabaseUrl } = await import("@/lib/supabase-env.server");
+    const url = supabaseUrl();
+    const key = supabasePublicKey();
     if (!url || !key) throw new Error(SIGN_IN_FAILED);
     const { createClient } = await import("@supabase/supabase-js");
     const client = createClient(url, key, {

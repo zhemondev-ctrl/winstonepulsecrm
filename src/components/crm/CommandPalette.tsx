@@ -11,7 +11,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { PAGE_SECTIONS } from "@/lib/page-sections";
+import { PAGE_SECTIONS, sectionMatches } from "@/lib/page-sections";
 import { useSnapshot } from "@/lib/crm-data";
 import { leadOwner } from "@/lib/lead-owner";
 import { useMyAccount } from "@/lib/session";
@@ -112,7 +112,7 @@ export function CommandPalette({
               );
             })}
             {hasDesk &&
-              DESK_SECTIONS.map((sec) => (
+              DESK_SECTIONS.filter((sec) => sectionMatches(sec, query)).map((sec) => (
                 <CommandItem
                   key={`desk-${sec.key}`}
                   value={`desk-section-${sec.key}-${sec.en}`}

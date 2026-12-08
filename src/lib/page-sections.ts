@@ -58,6 +58,26 @@ export const PAGE_SECTIONS = {
 export type SectionRoute = keyof typeof PAGE_SECTIONS;
 export type SectionKey<R extends SectionRoute> = (typeof PAGE_SECTIONS)[R][number]["key"];
 
+/**
+ * A section must be reachable in the language the agent is reading.
+ *
+ * The label shown in the sidebar is `label` (Bengali); the English name is `en`. A
+ * Bengali-reading agent who types "লিড" in ⌘K and a manager who types "leads" are
+ * looking for the same screen, so search matches either name plus the raw key. Before
+ * this, matching ran against the rendered label only, which meant an English reader
+ * could not find "My leads" by typing what the menu shows them.
+ */
+export function sectionMatches(
+  section: { key: string; label: string; en: string },
+  query: string,
+): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [section.key, section.label, section.en].some((value) =>
+    value.toLowerCase().includes(q),
+  );
+}
+
 export const sectionSearch = (
   s: Record<string, unknown>,
 ): {

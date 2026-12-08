@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { supabasePublicKey, supabaseUrl } from "@/lib/supabase-env.server";
 import { getRequest } from "@tanstack/react-start/server";
 
 import type { Database } from "@/integrations/supabase/types";
@@ -55,8 +56,8 @@ async function userIdFromRequest(): Promise<{ userId: string; executiveHq: boole
   const token = header.slice("Bearer ".length).trim();
   if (token.split(".").length !== 3) return null;
 
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const url = supabaseUrl();
+  const key = supabasePublicKey();
   if (!url || !key) return null;
 
   const client = createClient<Database>(url, key, {

@@ -24,7 +24,11 @@ android {
         versionCode = 33
         versionName = "2.22"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        val crmUrl = (localProps.getProperty("CRM_BASE_URL") ?: "https://crm.winstonebd.com").trimEnd('/')
+        // Where the app finds the CRM API. `local.properties` (git-ignored) overrides it,
+        // so pointing a handset at a new host is one line and no source change. The
+        // fallback is the WinFlux deployment; crm.winstonebd.com is kept in local.properties
+        // for the machines that still need it.
+        val crmUrl = (localProps.getProperty("CRM_BASE_URL") ?: "https://winflux.trendflux.space").trimEnd('/')
         buildConfigField("String", "CRM_BASE_URL", "\"$crmUrl\"")
         // Appwrite connectivity test (public project config only; never an API key).
         val appwriteEndpoint = (localProps.getProperty("APPWRITE_ENDPOINT") ?: "https://sgp.cloud.appwrite.io/v1").trimEnd('/')

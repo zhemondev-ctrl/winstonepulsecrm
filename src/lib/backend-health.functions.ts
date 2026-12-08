@@ -50,7 +50,8 @@ export const backendHealth = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const url = process.env["SUPABASE_URL"] ?? "";
+    const { supabasePublicKey, supabaseUrl } = await import("@/lib/supabase-env.server");
+    const url = supabaseUrl() ?? "";
 
     const checks: HealthCheck[] = [];
 
@@ -68,7 +69,7 @@ export const backendHealth = createServerFn({ method: "POST" })
       await timed("auth", async () => {
         if (!url) throw new Error("ব্যাকএন্ড ঠিকানা পাওয়া যায়নি");
         const response = await fetch(`${url}/auth/v1/health`, {
-          headers: { apikey: process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "" },
+          headers: { apikey: supabasePublicKey() ?? "" },
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return "সাইন-ইন সেবা সাড়া দিচ্ছে";
