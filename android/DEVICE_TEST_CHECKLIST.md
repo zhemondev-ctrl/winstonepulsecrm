@@ -1,4 +1,4 @@
-# Winstone Pulse Android — device test checklist
+# WinFlux Android — device test checklist
 
 Run this on **one test phone** before agents install a new build. Use a test lead and a
 second phone you control. Never call a real customer during testing.
@@ -6,7 +6,7 @@ second phone you control. Never call a real customer during testing.
 Tester: ________  Phone model / Android version: ________  App version: ________  Date: ________
 
 ## 0. Install and setup
-- [ ] Install **Winstone Pulse TEST** (test build) — it sits beside the agent app, nothing is removed.
+- [ ] Install **WinFlux TEST** (test build) — it sits beside the agent app, nothing is removed.
 - [ ] Sign in with a staff test account; the 9:05 briefing acknowledgement appears and must be accepted before any work.
 - [ ] Grant phone, call log, microphone and notification permissions when asked. Denying one shows a clear message, not a crash.
 - [ ] Phone's own call recorder is switched ON (Settings → Phone → Call recording).
@@ -46,7 +46,7 @@ Tester: ________  Phone model / Android version: ________  App version: ________
 
 ## 7. Release sign-off
 - [ ] Every box above ticked, no crash, no wrong lead owner.
-- [ ] Install **Winstone Pulse** (release build) on one agent phone and repeat sections 1 and 4.
+- [ ] Install **WinFlux** (release build) on one agent phone and repeat sections 1 and 4.
 - [ ] Only then share the release build with all agents.
 
 Problems found: ______________________________________________

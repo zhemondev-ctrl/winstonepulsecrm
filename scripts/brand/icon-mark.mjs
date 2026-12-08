@@ -1,15 +1,19 @@
 /**
- * Renders the WinFlux launcher and splash icon from primitives.
+ * Draws the WinFlux mark: every icon, launcher image and share card comes from here.
  *
- * Why draw it in code instead of shipping an SVG: the PNGs have to be reproducible
+ * Why draw it in code instead of shipping a bitmap: the PNGs have to be reproducible
  * from the brand colours, and the container's ImageMagick has no SVG delegate, so an
- * SVG in the repo would be a file nothing can regenerate or verify. Here the geometry
- * and the palette are the source, and `node scripts/brand/render-icons.mjs` can be
- * re-run for any size.
+ * SVG would be a file nothing here can regenerate or verify. The geometry below is the
+ * source; `node scripts/brand/render-icons.mjs` (and render-social.mjs) re-emit every
+ * size from it.
  *
- * The mark is the W from the supplied wordmark: two interlocking strokes, navy behind
- * and blue in front. It is a supersampled rasteriser (4x) with a signed-distance
- * antialias, which is enough for a logo mark and avoids a native dependency.
+ * The shape: an electric-blue bolt rising out of two ascending navy steps. Bolt =
+ * flux, steps = execution — the deal moving up the pipeline. It replaced a two-stroke
+ * "W" that turned to mush below 32px: two long diagonals plus a crossing leave fewer
+ * than half the pixels solid, so the detail has to be bold and simple to survive a
+ * favicon. Each piece is a filled polygon and coverage is measured by clipping the
+ * polygon to the pixel square, so edges antialias exactly at any size with no
+ * supersampling grid to blow up on a 432px launcher asset.
  */
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
@@ -18,130 +22,150 @@ const NAVY = [0x00, 0x21, 0x61];
 const BLUE = [0x00, 0x63, 0xfe];
 const WHITE = [0xff, 0xff, 0xff];
 
-/** Point-in-polygon by the even-odd rule. */
-function inside(px, py, pts) {
-  let hit = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, yi] = pts[i];
-    const [xj, yj] = pts[j];
-    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
+/**
+ * The mark, in a 512x512 design space, back to front.
+ *
+ * `role` picks the paint: on the navy tile the steps are white tints (navy on navy
+ * would disappear) and the bolt is electric blue; on a transparent foreground — the
+ * Android adaptive icon, which composites over its own light background layer — the
+ * steps are navy so they still separate from the white behind them.
+ */
+function shapes() {
+  return [
+    // Two steps descending to the lower left, like a staircase the bolt just cleared.
+    // The far step is dimmer, which reads as depth without a second colour.
+    {
+      role: "step",
+      alpha: 0.42,
+      pts: [
+        [89, 412],
+        [223, 412],
+        [223, 450],
+        [89, 450],
+      ],
+    },
+    {
+      role: "step",
+      alpha: 0.92,
+      pts: [
+        [169, 352],
+        [323, 352],
+        [323, 390],
+        [169, 390],
+      ],
+    },
+    // The bolt: shaft leaning up-right with the notch on its trailing edge. Its foot
+    // sits on the upper step, so the two shapes read as one action.
+    {
+      role: "bolt",
+      alpha: 1,
+      pts: [
+        [355, 40],
+        [223, 250],
+        [289, 250],
+        [243, 344],
+        [423, 182],
+        [321, 182],
+        [355, 40],
+      ],
+    },
+  ];
 }
 
-/** Cubic bezier flattened to points, for the rounded stroke ends. */
-function bezier(p0, p1, p2, p3, steps = 24) {
-  const out = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const u = 1 - t;
-    out.push([
-      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
-    ]);
+/**
+ * Area of a polygon inside an axis-aligned box, as a 0..1 fraction of the box.
+ *
+ * Sutherland–Hodgman clips the polygon against the four box edges, then the shoelace
+ * formula gives the area. Exact for straight edges, which is why the 32px favicon is
+ * crisp instead of grey — and cheap enough to run per pixel at 512px.
+ */
+function coverageIn(x, y, half, pts) {
+  let poly = pts;
+  const edges = [
+    (p) => p[0] - (x - half),
+    (p) => x + half - p[0],
+    (p) => p[1] - (y - half),
+    (p) => y + half - p[1],
+  ];
+  for (const inside of edges) {
+    const next = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i];
+      const q = poly[(i + 1) % poly.length];
+      const fp = inside(p);
+      const fq = inside(q);
+      if (fp >= 0) next.push(p);
+      if (fp >= 0 !== fq >= 0) {
+        const t = fp / (fp - fq);
+        next.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    }
+    poly = next;
+    if (poly.length === 0) return 0;
   }
-  return out;
-}
-
-/** The two strokes, in a 512x512 design space, matching public/icons/winflux-mark.svg. */
-function strokes() {
-  const back = [
-    [92, 150],
-    [168, 150],
-    [232, 306],
-    [268, 214],
-    [322, 214],
-    [246, 402],
-    ...bezier([246, 402], [240, 414], [226, 420], [214, 420]),
-    ...bezier([214, 420], [202, 420], [188, 410], [182, 400]),
-  ];
-  const front = [
-    [232, 150],
-    [296, 150],
-    [330, 244],
-    [372, 150],
-    [448, 150],
-    [350, 402],
-    ...bezier([350, 402], [344, 414], [330, 420], [318, 420]),
-    ...bezier([318, 420], [306, 420], [292, 410], [286, 400]),
-  ];
-  return { back, front };
+  let area = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i];
+    const q = poly[(i + 1) % poly.length];
+    area += p[0] * q[1] - q[0] * p[1];
+  }
+  return Math.min(1, Math.abs(area) / 2 / (2 * half * 2 * half));
 }
 
 /**
  * @param {number} size output edge in px
- * @param {"tile"|"transparent"} background `tile` is the white icon background;
- *   `transparent` is used as the Android adaptive-icon foreground layer.
- * @param {number} inset fraction of the canvas the mark may occupy. Adaptive icons
- *   are cropped to the launcher's own shape and only the middle 66% is guaranteed
- *   visible, so their foreground passes 0.62; a full-bleed tile passes 1.
+ * @param {"tile"|"tileLight"|"transparent"} background `tile` fills the brand navy, so
+ *   the mark reads as a badge on any surface; `tileLight` is the same badge in white,
+ *   for placement on navy (the share card); `transparent` is the adaptive-icon
+ *   foreground, which the launcher composites over its own light layer.
+ * @param {number} inset fraction of the canvas the art may occupy. Adaptive icons are
+ *   cropped to the launcher's shape and only the middle 66% is guaranteed visible, so
+ *   their foreground passes 0.62; a full-bleed tile passes 1.
  */
 export function renderMark(size, background = "tile", inset = 1) {
-  const SS = 3; // supersample factor
-  const S = size * SS;
-  const scale = S / 512;
-  const { back, front } = strokes();
-  const px = Buffer.alloc(S * S * 4);
+  const px = Buffer.alloc(size * size * 4);
+  const list = shapes();
+  // One output pixel covers this much of the design space; using it as the clip box
+  // is a box-filter downsample, so nothing needs a supersampling grid.
+  const unit = 512 / inset / size;
+  const paint = (role) => {
+    if (role === "bolt") return BLUE;
+    // On the navy tile the steps must be lighter than the background or they vanish;
+    // on white they stay navy. Transparent is composited over a light layer, so navy.
+    return background === "tile" ? WHITE : NAVY;
+  };
+  const base = background === "tile" ? NAVY : background === "tileLight" ? WHITE : null;
 
-  for (let y = 0; y < S; y++) {
-    for (let x = 0; x < S; x++) {
-      const dx = x / scale;
-      const dy = y / scale;
-      // Inset the mark so the strokes never touch the tile edge, by more for icons
-      // the platform crops.
-      const mx = (dx - 256) / inset + 256;
-      const my = (dy - 256) / inset + 256;
-
-      let color = background === "tile" ? WHITE : [0, 0, 0, 0];
-      let alpha = background === "tile" ? 255 : 0;
-
-      if (inside(mx, my, back)) {
-        color = NAVY;
-        alpha = 255;
-      }
-      if (inside(mx, my, front)) {
-        color = BLUE;
-        alpha = 255;
-      }
-
-      const i = (y * S + x) * 4;
-      px[i] = color[0];
-      px[i + 1] = color[1];
-      px[i + 2] = color[2];
-      px[i + 3] = alpha;
-    }
-  }
-
-  // Downsample SS x SS blocks: this is the antialias.
-  const out = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      let r = 0,
-        g = 0,
-        b = 0,
-        a = 0;
-      for (let sy = 0; sy < SS; sy++) {
-        for (let sx = 0; sx < SS; sx++) {
-          const i = ((y * SS + sy) * S + (x * SS + sx)) * 4;
-          const aa = px[i + 3];
-          r += px[i] * aa;
-          g += px[i + 1] * aa;
-          b += px[i + 2] * aa;
-          a += aa;
-        }
+      const cx = ((x + 0.5) / size - 0.5) * (512 / inset) + 256;
+      const cy = ((y + 0.5) / size - 0.5) * (512 / inset) + 256;
+
+      let r = base ? base[0] : 0;
+      let g = base ? base[1] : 0;
+      let b = base ? base[2] : 0;
+      let a = base ? 1 : 0;
+
+      for (const shape of list) {
+        const c = coverageIn(cx, cy, unit / 2, shape.pts);
+        if (c === 0) continue;
+        const ink = paint(shape.role);
+        const amount = c * shape.alpha;
+        // Alpha-composite over what is already there.
+        r = r * (1 - amount) + ink[0] * amount;
+        g = g * (1 - amount) + ink[1] * amount;
+        b = b * (1 - amount) + ink[2] * amount;
+        a = a + (1 - a) * amount;
       }
+
       const o = (y * size + x) * 4;
-      if (a === 0) {
-        out[o] = out[o + 1] = out[o + 2] = out[o + 3] = 0;
-      } else {
-        out[o] = Math.round(r / a);
-        out[o + 1] = Math.round(g / a);
-        out[o + 2] = Math.round(b / a);
-        out[o + 3] = Math.round(a / (SS * SS));
-      }
+      px[o] = Math.round(r);
+      px[o + 1] = Math.round(g);
+      px[o + 2] = Math.round(b);
+      px[o + 3] = Math.round(a * 255);
     }
   }
-  return out;
+  return px;
 }
 
 /**

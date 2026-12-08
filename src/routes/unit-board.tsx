@@ -21,6 +21,7 @@ import {
   toBnDigits,
 } from "@/lib/bd-format";
 import { useLang, useT } from "@/lib/i18n";
+import { BRAND_NAME } from "@/lib/brand";
 import { useAdminToken } from "@/lib/local-session";
 import {
   buildSchedule,
@@ -520,7 +521,7 @@ function PaymentAndSlip({ unit }: { unit: Unit | null }) {
         <article className="rounded-lg border bg-card p-4 text-sm print:border-0">
           <header className="mb-3 flex items-start justify-between border-b pb-2">
             <div>
-              <div className="text-lg font-semibold">WINSTONE PULSE</div>
+              <div className="text-lg font-semibold">{BRAND_NAME}</div>
               <div className="text-xs text-muted-foreground">
                 {t({ bn: "বুকিং সারাংশ স্লিপ", en: "Booking summary slip" })} · {today}
               </div>

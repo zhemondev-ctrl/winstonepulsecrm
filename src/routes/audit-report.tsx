@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { AuditWorkspace } from "@/components/crm/audit/AuditWorkspace";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+import { BRAND_NAME } from "@/lib/brand";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -22,16 +23,16 @@ export const Route = createFileRoute("/audit-report")({
   }),
   head: () => ({
     meta: [
-      { title: "Production Readiness / Audit Report — WINSTONE PULSE" },
+      { title: `Production Readiness / Audit Report — ${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "Implementation audit of WINSTONE PULSE: checks, evidence, test results and operational items not covered.",
+          "Implementation audit of WinFlux: checks, evidence, test results and operational items not covered.",
       },
-      { property: "og:title", content: "WINSTONE PULSE — Production Readiness / Audit Report" },
+      { property: "og:title", content: `WinFlux — Production Readiness / Audit Report` },
       {
         property: "og:description",
-        content: "Implementation audit results and evidence for WINSTONE PULSE.",
+        content: "Implementation audit results and evidence for WinFlux.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },

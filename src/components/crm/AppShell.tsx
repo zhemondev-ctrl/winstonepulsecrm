@@ -4,8 +4,8 @@ import { MobileNavDrawer, NavSidebar, NAV_ICONS } from "@/components/crm/NavSide
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import logoAsset from "@/assets/winstone-properties-logo.png.asset.json";
 import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
+import { BrandMark } from "@/components/crm/BrandMark";
 
 import { ReminderBell } from "@/components/crm/ReminderBell";
 import { NoticeBoardBell } from "@/components/crm/NoticeBoardBell";
@@ -21,7 +21,7 @@ import { setAdminToken, useAdminToken, useLeadHubToken } from "@/lib/local-sessi
 import { useMyAccount, useSignOut } from "@/lib/session";
 import { NAV_LABELS, setLang, useLang, useT } from "@/lib/i18n";
 import { filterNavForSurface } from "@/lib/nav-surface";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 // Overlays, dialogs and gates load on demand so the shared page frame stays small on phones.
 const CommandPalette = lazy(() =>
@@ -161,17 +161,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <MobileNavDrawer items={nav} />
           </div>
           <Link to="/" className="flex min-w-0 shrink items-center gap-2.5">
-            <img
-              src={logoAsset.url}
-              alt="Winstone Properties Ltd. logo"
-              className="size-8 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-border"
-            />
+            <BrandMark className="size-8 shadow-sm" />
             <span className="hidden min-w-0 leading-tight min-[480px]:block">
               <span className="block truncate text-[13px] font-bold tracking-tight">
                 {BRAND_NAME}
               </span>
               <span className="hidden truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:block">
-                Beyond CRM. Built for Execution.
+                {BRAND_TAGLINE}
               </span>
             </span>
           </Link>

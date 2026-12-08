@@ -11,7 +11,7 @@ Code readiness or a green CI run is never device proof.
 | Earlier reported commits | a6938e4 (uploaded ZIP), 948177d (older debug APK) | owner report | superseded |
 | Latest CI run (only artifacts kept) | 40579865289 — unit tests ✓, debug APK ✓ (16.9 MB zip), signed release APK ✓ (11.5 MB zip); older artifacts deleted | GitHub Actions log | CI 2026-10-27 |
 | Release application ID | com.winstone.connect | build.gradle.kts | unverified on built APK |
-| Test application ID | com.winstone.connect.test ("Winstone Pulse TEST") | build.gradle.kts | unverified on built APK |
+| Test application ID | com.winstone.connect.test ("WinFlux TEST") | build.gradle.kts | unverified on built APK |
 | Version | 2.17 (28) | build.gradle.kts | unverified on built APK |
 | Release signing fingerprint (SHA-256) | _fill from `apksigner verify --print-certs`_ | | ☐ |
 
@@ -31,7 +31,7 @@ its password, the GitHub secret values or `local.properties` while doing this.
    `aapt2 dump badging app-release.apk | head -1`
    - Release must show `package: name='com.winstone.connect'` and the expected `versionCode` / `versionName`.
    - Repeat for the debug APK: must show `com.winstone.connect.test` and `versionName` ending in `-test`.
-5. **On the phone (optional cross-check)** — Settings → Apps → Winstone Pulse → App details shows the version; both "Winstone Pulse" and "Winstone Pulse TEST" must be installed side by side.
+5. **On the phone (optional cross-check)** — Settings → Apps → WinFlux → App details shows the version; both "WinFlux" and "WinFlux TEST" must be installed side by side.
 6. **Every later release** must show the **same** release SHA-256 digest as recorded here; a different digest means agents cannot update in place — do not distribute.
 7. Record in the ledger: digest, package name, versionCode/versionName, who checked, date. Screenshots of terminal output are fine; crop out file paths that reveal key locations.
 
@@ -66,7 +66,7 @@ What never goes in this file, chat or screenshots: keystore files, store/key pas
 | Data on phone during switch | Kept (sign-in, queued recordings, pending reports) | Uninstall wipes app data: **queued unsynced recordings/reports on that phone are lost** unless synced first |
 | Key exposure history | File has been committed in this project's source; anyone with project/code access may have a copy. Its passwords' storage history is unknown | Generated fresh, never committed; exists only encrypted in GitHub secrets (plus any backup the owner makes) |
 | Work required | Move key + passwords into GitHub secrets, delete the file from the project, update `SIGN-AND-DISTRIBUTE.md`. Old copies in history remain | None in code; plan a coordinated uninstall/reinstall day and confirm every phone shows 0 pending before uninstall |
-| Risk if key leaked | Someone could sign a fake "Winstone Pulse" update that agents' phones accept | Same risk, but much lower likelihood today |
+| Risk if key leaked | Someone could sign a fake "WinFlux" update that agents' phones accept | Same risk, but much lower likelihood today |
 | Backup/loss risk | Owner must confirm passwords are still known; lost password = cannot sign updates | No backup exists yet; if GitHub secrets are lost, updates break — owner backup needed |
 | Reversibility | Can still switch to B later (same one-time uninstall) | Final for this package; cannot return to A without another uninstall |
 

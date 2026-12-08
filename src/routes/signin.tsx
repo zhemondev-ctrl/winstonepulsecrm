@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { BarChart3, Database, Headphones, Lock, Server } from "lucide-react";
-import logoAsset from "@/assets/winstone-properties-logo.png.asset.json";
 import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
 import { Button } from "@/components/ui/button";
 import { useMyAccount } from "@/lib/session";
@@ -10,6 +9,7 @@ import { useT } from "@/lib/i18n";
 import { scrollToTopAdaptive } from "@/lib/motion";
 import { DailyPerformance } from "@/components/crm/DailyPerformance";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
+import { BrandMark } from "@/components/crm/BrandMark";
 import { BRAND_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/signin")({
@@ -69,13 +69,7 @@ function WorkspaceSigninPage() {
       <div className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:h-16 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex shrink-0 items-center overflow-hidden rounded-full ring-1 ring-border">
-              <img
-                src={logoAsset.url}
-                alt="Winstone Properties Ltd. logo"
-                className="block size-10 object-contain sm:size-12"
-              />
-            </span>
+            <BrandMark className="size-10 shadow-sm sm:size-12" title="WinFlux" />
           </Link>
           <Link
             to="/"
@@ -90,7 +84,7 @@ function WorkspaceSigninPage() {
         <h1
           id="workspace-signin"
           tabIndex={-1}
-          className="font-hand text-center text-3xl font-semibold tracking-normal outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:text-4xl"
+          className="text-center text-2xl font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:text-4xl"
         >
           {t({ bn: "আপনার কর্মঘরে প্রবেশ করুন", en: "Sign in to your workspace" })}
           <span aria-hidden className="mx-auto mt-2 block h-0.5 w-12 bg-gold" />

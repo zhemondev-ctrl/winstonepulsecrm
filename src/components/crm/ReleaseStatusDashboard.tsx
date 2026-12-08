@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CheckCircle2, ShieldAlert, Layers, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
+import { BRAND_NAME } from "@/lib/brand";
 
 const pages = [
   { name: "HQ", path: "/hq", implementation: "মিটিং অনুমোদন সরানো; তারিখভিত্তিক স্কোর তৈরি", business: "HQ সিদ্ধান্ত ও বুকিং অনুমোদন বহাল", enImplementation: "Meeting approvals removed; dated scores implemented", enBusiness: "HQ decisions and booking approvals retained" },
@@ -20,7 +21,7 @@ export function ReleaseStatusDashboard() {
   return <main className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
     <header className="space-y-2 border-b border-border pb-5">
       <div className="flex items-center gap-3"><Layers className="size-6 text-gold" /><h1 className="text-2xl font-semibold">{t({ bn: "বাস্তবায়ন ও প্রকাশের অবস্থা", en: "Implementation & release status" })}</h1></div>
-      <p className="text-sm text-muted-foreground">WINSTONE PULSE · {t({ bn: "সংরক্ষিত যাচাই: ১৪ নভেম্বর ২০২৬, ২০:৫৭ ঢাকা · সরাসরি পর্যবেক্ষণ নয়", en: "Recorded verification: 14 Nov 2026, 20:57 Dhaka · Not live monitoring" })}</p>
+      <p className="text-sm text-muted-foreground">{BRAND_NAME} · {t({ bn: "সংরক্ষিত যাচাই: ১৪ নভেম্বর ২০২৬, ২০:৫৭ ঢাকা · সরাসরি পর্যবেক্ষণ নয়", en: "Recorded verification: 14 Nov 2026, 20:57 Dhaka · Not live monitoring" })}</p>
     </header>
     <section className="grid gap-4 border-b border-border pb-5 sm:grid-cols-3">
       <div><p className="text-sm text-muted-foreground">{t({ bn: "ডেভেলপমেন্ট", en: "Development" })}</p><p className="mt-1 font-semibold">{t({ bn: "মালিকের অনুমোদন লাগে না", en: "No owner approval required" })}</p></div>

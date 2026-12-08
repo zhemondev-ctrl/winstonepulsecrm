@@ -7,6 +7,7 @@
  * alerts; sign-in codes and password resets stay on the managed email system.
  * There is deliberately no managed-email fallback for these alerts.
  */
+import { BRAND_NAME } from "@/lib/brand";
 import { MAINTENANCE_FEE_LABEL } from "@/lib/maintenance-rules";
 
 export const HOSTINGER_MAIL_API = "https://api.mail.hostinger.com";
@@ -34,7 +35,7 @@ export function buildHostingerServiceBillPayload(input: {
     to: [input.recipient],
     displayName: "Winstone IT Team",
     subject: `Service-Bill Alert: ${input.stage} - WinFlux`,
-    text: `WINSTONE PULSE — SERVICE BILL ALERT\n\nStatus: ${input.stage}${bnLine}\nAmount: ${MAINTENANCE_FEE_LABEL}\n\nThis notice requires authorized human review. It does not execute or approve a payment.${reviewLine}`,
+    text: `${BRAND_NAME.toUpperCase()} — SERVICE BILL ALERT\n\nStatus: ${input.stage}${bnLine}\nAmount: ${MAINTENANCE_FEE_LABEL}\n\nThis notice requires authorized human review. It does not execute or approve a payment.${reviewLine}`,
   };
 }
 

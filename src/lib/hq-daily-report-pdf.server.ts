@@ -6,6 +6,7 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import regularFont from "@/assets/fonts/HindSiliguri-Regular.ttf?inline";
 import boldFont from "@/assets/fonts/HindSiliguri-SemiBold.ttf?inline";
+import { BRAND_NAME } from "@/lib/brand";
 import { bnDate, bnNum, hqTotals, scriptRuns, sortAgentRows, type AgentDayRow } from "@/lib/hq-daily-report";
 
 const INK = rgb(0.13, 0.12, 0.1);
@@ -61,7 +62,7 @@ export async function buildHqDailyReportPdf(input: { day: string; rows: AgentDay
   let y = H - M;
   const pages: PDFPage[] = [page];
 
-  draw(page, "WINSTONE PULSE CRM", M, y - 10, bold, 10, GOLD);
+  draw(page, `${BRAND_NAME.toUpperCase()} CRM`, M, y - 10, bold, 10, GOLD);
   draw(page, `দৈনিক কাজের রিপোর্ট ও সারাংশ${input.sample ? " (নমুনা)" : ""}`, M, y - 34, bold, 20);
   draw(page, `${bnDate(input.day)} · তৈরি: ${bnNum(time)} (ঢাকা সময়)`, M, y - 54, reg, 11, MUTED);
   page.drawRectangle({ x: M, y: y - 66, width: W - 2 * M, height: 1.5, color: GOLD });

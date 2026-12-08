@@ -3,9 +3,9 @@
  *
  * Run: node scripts/brand/render-icons.mjs
  *
- * The palette lives in the geometry file, and the same W renders into the PWA
- * manifest, the browser favicon and the launcher, so the product cannot drift into
- * two different logos.
+ * The palette and the geometry live in icon-mark.mjs, and the same bolt renders into
+ * the PWA manifest, the browser favicon, the share card and the Android launcher, so
+ * the product cannot drift into two different logos.
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";

@@ -35,9 +35,10 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useT } from "@/lib/i18n";
 import { useMyAccount, useSignOut } from "@/lib/session";
 import { LogOut } from "lucide-react";
-import logoAsset from "@/assets/winstone-properties-logo.png.asset.json";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BuildBadge } from "@/components/crm/BuildBadge";
+import { BrandMark } from "@/components/crm/BrandMark";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 type Item = { to: string; label: string };
 
@@ -297,17 +298,13 @@ export function MobileNavDrawer({ items }: { items: readonly Item[] }) {
         <SheetHeader className="m-0 border-b border-border px-4 py-4 text-left">
           <SheetTitle asChild>
             <span className="flex items-center gap-2.5">
-              <img
-                src={logoAsset.url}
-                alt="Winstone Properties Ltd. logo"
-                className="size-8 shrink-0 rounded-full object-cover ring-1 ring-border"
-              />
+              <BrandMark className="size-8" />
               <span className="min-w-0 leading-tight">
                 <span className="block truncate text-sm font-bold tracking-tight">
-                  WinFlux
+                  {BRAND_NAME}
                 </span>
                 <span className="block truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-Premium Real Estate CRM
+                  {BRAND_TAGLINE}
                 </span>
               </span>
             </span>

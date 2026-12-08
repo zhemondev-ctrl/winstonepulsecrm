@@ -6,7 +6,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import logoAsset from "@/assets/winstone-properties-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { signInWithIdentifier } from "@/lib/accounts.functions";
 import { ensureRegistered, saveSignupDraft } from "@/lib/session";
 import { PageLoadFailure } from "@/components/crm/PageLoadFailure";
-import { BRAND_NAME } from "@/lib/brand";
+import { BrandMark } from "@/components/crm/BrandMark";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 const SearchSchema = z.object({
   role: z.literal("agent").catch("agent"),
@@ -118,7 +118,7 @@ function AuthPage() {
     <div className="theme-light grid min-h-dvh bg-background lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-secondary p-12 lg:flex">
         <div className="absolute inset-x-12 top-24 h-px bg-border" aria-hidden />
-        <span className="text-sm font-semibold tracking-[0.2em]">WINSTONE PULSE</span>
+        <span className="text-sm font-semibold tracking-[0.2em]">{BRAND_NAME.toUpperCase()}</span>
         <div>
           <h2 className="text-5xl font-semibold leading-tight tracking-tight">
             Call smarter,
@@ -126,7 +126,7 @@ function AuthPage() {
             close more homes.
           </h2>
           <p className="mt-4 max-w-md text-lg text-muted-foreground">
-            The Premium Real Estate CRM. PULSE — Find. Build. Invest.
+            {BRAND_TAGLINE} Winstone Properties Ltd. — Find. Build. Invest.
           </p>
           <div className="mt-10 max-w-sm rounded-2xl border border-border bg-card p-5 shadow-sm">
             <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
@@ -158,13 +158,9 @@ function AuthPage() {
       <div className="flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md">
           <Link to="/" className="flex items-center gap-3">
-            <img
-              src={logoAsset.url}
-              alt="Winstone Properties Ltd. logo"
-              className="size-11 rounded-full object-cover ring-1 ring-border"
-            />
+            <BrandMark className="size-11" title="WinFlux" />
             <span>
-              <span className="block text-sm font-bold tracking-tight">WinFlux</span>
+              <span className="block text-sm font-bold tracking-tight">{BRAND_NAME}</span>
               <span className="block text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                 {ROLE_LABEL[role]}
               </span>

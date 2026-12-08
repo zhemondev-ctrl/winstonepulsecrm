@@ -8,7 +8,7 @@ const projectRef = import.meta.env["VITE_SUPABASE_PROJECT_ID"] ?? "project-ref-u
 
 export default defineMcp({
   name: "winflux-the-premium-real-estate-crm",
-  title: "WinFlux: The Premium Real Estate CRM",
+  title: "WinFlux: Beyond CRM. Built for Execution.",
   version: "0.1.0",
   instructions:
     "Read-only verified public project and property facts. This server never exposes leads, customer contacts, calls, recordings, reports, staff data, or payment data.",
