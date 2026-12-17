@@ -1,6 +1,6 @@
 # WinFlux Sales Audit Window — release candidate
 
-Scope: add a read-only 30-day sales audit panel to the existing authenticated HQ Audit tab. No new routes, write APIs, secrets, migrations, customer contact details or duplicated CRM records.
+Scope: add a read-only 30-day sales audit panel to the existing authenticated HQ Audit tab. No new routes, secrets, customer contact details or duplicated CRM records. Management action sync is prepared, not activated.
 
 ## Source and semantics
 
@@ -23,5 +23,5 @@ Scope: add a read-only 30-day sales audit panel to the existing authenticated HQ
 - Compare all source counts and date bounds on a known 30-day dataset.
 - Confirm current database project before queries; do not apply migrations or change RLS.
 - Check real Android viewport, native authenticated access and export; no APK or deployment claimed.
-- Persisted action ownership, audit notes and remediation require a reviewed, immutable server-side design, not the unrelated production-readiness finding tables. Standalone Site remains browser-local.
-- No production rollout until all gates are verified. Rollback: revert this bounded commit; no schema/data changes.
+- Persistent action tracker uses an independent append-only management action event table and service-role-only invoker RPCs. Server resolves authority; HQ read-only can view, only writable authority can append. Request ID retries and revision conflicts preserve audit history. Owner labels are managerial responsibilities, not lead assignments. Apply the prepared SQL in docs/sales-audit-action-sync.sql only after authorized canonical database verification, isolated SQL/role tests and backup. Until then the panel explicitly reports unavailable storage; no local fallback or false saved status. Standalone Site remains browser-local.
+- No production rollout until all gates are verified. Rollback: revert the feature commits. Prepared SQL is not applied; if later activated, disable the application UI and retain the append-only action history.

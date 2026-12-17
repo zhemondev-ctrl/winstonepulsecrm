@@ -9,6 +9,7 @@ import { downloadBlob } from "@/lib/download";
 import { useAdminToken } from "@/lib/local-session";
 import { getSalesAuditWindow } from "@/lib/sales-audit-window.functions";
 import { rate } from "@/lib/sales-audit-window";
+import { SalesAuditActions } from "./SalesAuditActions";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 export function SalesAuditWindow() {
@@ -46,7 +47,7 @@ export function SalesAuditWindow() {
   return <section className="space-y-4 rounded-lg border border-border bg-card p-4" aria-label="Sales audit window">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0"><h2 className="text-xl font-semibold">Sales Audit &amp; Action Review</h2>
-        <p className="text-sm text-muted-foreground">Read-only CRM evidence across up to 30 Dhaka days. Review signals, not employee verdicts.</p></div>
+        <p className="text-sm text-muted-foreground">CRM evidence across up to 30 Dhaka days. Review signals, not employee verdicts.</p></div>
       <Button variant="outline" disabled={!d || q.isFetching || q.isError} onClick={summary}>Management CSV</Button>
     </div>
     <form className="flex flex-wrap items-end gap-3" onSubmit={e => { e.preventDefault(); setLeadPage(0); setFlagPage(0); if (request.from === from && request.to === to) void q.refetch(); else setRequest({ from, to }); }}>
@@ -85,10 +86,11 @@ export function SalesAuditWindow() {
           {matchedLeads.slice(currentLeadPage*pageSize,(currentLeadPage+1)*pageSize).map(l=><tr className="border-t border-border" key={JSON.stringify([l.agentId,l.leadId])}><td className="p-2 break-all">{l.leadId}</td><td className="p-2">{d.rows.find(a=>a.agentId===l.agentId)?.name??"Unknown"}</td><td className="p-2">{l.grade??"—"}</td><td className="p-2">{l.latestAssignmentDay}</td><td className="p-2">{l.touch}</td></tr>)}</tbody></table></div>
         <div className="mt-2 flex flex-wrap items-center gap-2"><Button size="sm" variant="outline" disabled={currentLeadPage === 0} onClick={()=>setLeadPage(currentLeadPage-1)}>Previous</Button><span className="text-sm">Page {currentLeadPage+1} / {Math.max(1,Math.ceil(matchedLeads.length/pageSize))}</span><Button size="sm" variant="outline" disabled={(currentLeadPage+1)*pageSize >= matchedLeads.length} onClick={()=>setLeadPage(currentLeadPage+1)}>Next</Button></div>
       </details>
-      <details><summary className="cursor-pointer font-medium">Red flag review ({d.flags.length})</summary><p className="text-xs text-muted-foreground">Review in existing CRM; no automatic punitive decisions or production writes.</p>
+      <details><summary className="cursor-pointer font-medium">Red flag review ({d.flags.length})</summary><p className="text-xs text-muted-foreground">Review in existing CRM; no automatic punitive decisions or lead changes.</p>
         <ul className="max-h-72 overflow-auto text-sm">{d.flags.slice(currentFlagPage*pageSize,(currentFlagPage+1)*pageSize).map((f,i)=><li className="border-t border-border p-2 break-all" key={JSON.stringify([f.kind,f.evidenceId,i])}>{f.kind.replaceAll("_"," ")} · {d.rows.find(a=>a.agentId===f.agentId)?.name??"Unattributed"} · Lead {f.leadId} · Evidence {f.evidenceId}</li>)}</ul>
         <div className="mt-2 flex flex-wrap items-center gap-2"><Button size="sm" variant="outline" disabled={currentFlagPage===0} onClick={()=>setFlagPage(currentFlagPage-1)}>Previous</Button><span className="text-sm">Page {currentFlagPage+1} / {Math.max(1,Math.ceil(d.flags.length/pageSize))}</span><Button size="sm" variant="outline" disabled={(currentFlagPage+1)*pageSize>=d.flags.length} onClick={()=>setFlagPage(currentFlagPage+1)}>Next</Button></div>
       </details>
+      <SalesAuditActions key={JSON.stringify([adminToken,d.from,d.to])} from={d.from} to={d.to} adminToken={adminToken}/>
     </div>}
     <p className="text-xs text-muted-foreground">Company-First · Execution over Activity · Zero Lead Waste · Data over Assumptions · System over Dependency · Simplicity</p>
   </section>;
