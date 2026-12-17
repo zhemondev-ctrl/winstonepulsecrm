@@ -1,10 +1,10 @@
 /** Pure, source-defined audit metrics. No phone numbers or customer content in the result. */
 export type ReportEvidence = {
   id: string; agent_id: string | null; lead_id: string; category: string | null;
-  summary: string | null; note: string | null; duration_seconds: number;
+  summary: string | null; note: string | null; duration_seconds: number; submitted_at: string | null;
   device_reported_duration_seconds: number | null;
 };
-export type AssignmentEvidence = { agent_id: string; lead_id: string };
+export type AssignmentEvidence = { agent_id: string; lead_id: string; work_date: string };
 export type FollowEvidence = {
   id: string; agent_id: string | null; lead_id: string; status: string;
   scheduled_at: string; completed_at: string | null;
@@ -12,10 +12,10 @@ export type FollowEvidence = {
 export type VisitEvidence = { id: string; agent_id: string | null; lead_id: string; status: string };
 export type AgentEvidence = { id: string; name: string };
 export type ReviewFlag = {
-  kind: "missing_summary" | "duration_mismatch" | "overdue_followup" | "late_followup";
+  kind: "missing_summary" | "duration_mismatch" | "overdue_followup" | "late_followup" | "followup_timing_unknown";
   agentId: string | null; leadId: string; evidenceId: string;
 };
-export type LeadAudit = { leadId: string; agentId: string; touch: "active" | "untouched" };
+export type LeadAudit = { leadId: string; agentId: string; touch: "active" | "untouched"; latestAssignmentDay: string };
 export type AgentAudit = {
   agentId: string | null; name: string; reports: number; uniqueLeads: number;
   categorizedReports: number; notInterested: number; missingSummary: number;
@@ -35,6 +35,7 @@ export function auditWindow(input: AuditWindowInput) {
   const reports = uniqueRows(input.reports), followups = uniqueRows(input.followups), visits = uniqueRows(input.visits);
   const names = new Map(input.activeAgents.map(a => [a.id, a.name]));
   const agents = new Map<string | null, AgentAudit>(), touched = new Set<string>();
+  const latestReportDay = new Map<string, string>();
   const leadSets = new Map<string | null, Set<string>>();
   const visitSets = new Map<string | null, Set<string>>();
   const allLeads = new Set<string>(), allVisitLeads = new Set<string>();
@@ -54,7 +55,13 @@ export function auditWindow(input: AuditWindowInput) {
   for (const r of reports) {
     const a = row(r.agent_id); a.reports++; allLeads.add(r.lead_id);
     const set = leadSets.get(r.agent_id) ?? new Set<string>(); set.add(r.lead_id); leadSets.set(r.agent_id, set);
-    touched.add(key(r.agent_id, r.lead_id));
+    const pair = key(r.agent_id, r.lead_id);
+    touched.add(pair);
+    const submitted = r.submitted_at ? Date.parse(r.submitted_at) : NaN;
+    if (Number.isFinite(submitted)) {
+      const dhakaDay = new Date(submitted + 6 * 3600000).toISOString().slice(0, 10);
+      if (dhakaDay > (latestReportDay.get(pair) ?? "")) latestReportDay.set(pair, dhakaDay);
+    }
     if (r.category?.trim()) a.categorizedReports++;
     if (r.category === "not_interested") a.notInterested++;
     if (r.note?.trim()) a.optionalNotePresent++;
@@ -69,14 +76,17 @@ export function auditWindow(input: AuditWindowInput) {
       }
     }
   }
-  const assignmentKeys = new Set<string>(), leads: LeadAudit[] = [];
+  const assignmentPairs = new Map<string, AssignmentEvidence>(), leads: LeadAudit[] = [];
   for (const r of input.assignments) {
     const k = key(r.agent_id, r.lead_id);
-    if (assignmentKeys.has(k)) continue;
-    assignmentKeys.add(k); const a = row(r.agent_id); a.assignedLeads++;
-    const touch = touched.has(k) ? "active" : "untouched";
+    const previous = assignmentPairs.get(k);
+    if (!previous || r.work_date > previous.work_date) assignmentPairs.set(k, r);
+  }
+  for (const [k, r] of assignmentPairs) {
+    const a = row(r.agent_id); a.assignedLeads++;
+    const touch = (latestReportDay.get(k) ?? "") >= r.work_date ? "active" : "untouched";
     if (touch === "active") a.touchedAssignments++; else a.untouchedAssignments++;
-    leads.push({ leadId: r.lead_id, agentId: r.agent_id, touch });
+    leads.push({ leadId: r.lead_id, agentId: r.agent_id, touch, latestAssignmentDay: r.work_date });
   }
   for (const r of followups) {
     if (excluded.has(r.status)) continue;
@@ -85,7 +95,9 @@ export function auditWindow(input: AuditWindowInput) {
     const a = row(r.agent_id); a.followups++;
     const done = r.completed_at ? Date.parse(r.completed_at) : NaN;
     if (completed.has(r.status)) {
-      if (Number.isFinite(done) && done > due) {
+      if (!Number.isFinite(done)) {
+        flags.push({ kind: "followup_timing_unknown", agentId: r.agent_id, leadId: r.lead_id, evidenceId: r.id });
+      } else if (done > due) {
         a.late++; flags.push({ kind: "late_followup", agentId: r.agent_id, leadId: r.lead_id, evidenceId: r.id });
       }
     } else if (r.status === "missed" || (due < input.now && !Number.isFinite(done))) {
@@ -94,7 +106,7 @@ export function auditWindow(input: AuditWindowInput) {
   }
   for (const v of visits) {
     // Completed visits are a proxy, not independent proof of conversion or a sale.
-    if (v.status !== "completed" || !touched.has(key(v.agent_id, v.lead_id))) continue;
+    if (v.status !== "completed" || v.agent_id === null || !touched.has(key(v.agent_id, v.lead_id))) continue;
     const set = visitSets.get(v.agent_id) ?? new Set<string>(); set.add(v.lead_id); visitSets.set(v.agent_id, set);
     allVisitLeads.add(v.lead_id);
   }
@@ -106,7 +118,7 @@ export function auditWindow(input: AuditWindowInput) {
     categorizedReports: sum("categorizedReports"), notInterested: sum("notInterested"),
     missingSummary: sum("missingSummary"), optionalNotePresent: sum("optionalNotePresent"),
     durationPairs: sum("durationPairs"), durationMismatch: sum("durationMismatch"),
-    assignedLeadPairs: assignmentKeys.size, touchedAssignments: sum("touchedAssignments"),
+    assignedLeadPairs: assignmentPairs.size, touchedAssignments: sum("touchedAssignments"),
     untouchedAssignments: sum("untouchedAssignments"), followups: sum("followups"),
     overdue: sum("overdue"), late: sum("late"), completedVisitLeads: allVisitLeads.size
   }};

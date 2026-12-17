@@ -23,17 +23,18 @@ export const getSalesAuditWindow = createServerFn({ method: "POST" })
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const fromMs = dateMs(data.from), toMs = dateMs(data.to);
     if (fromMs > toMs || toMs - fromMs >= 30 * 86400000 || data.to > dhakaDate(0)) throw new Error("Select a valid window of up to 30 Dhaka calendar days");
-    const { start } = dhakaDayBounds(data.from), { end } = dhakaDayBounds(data.to);
+    const { start } = dhakaDayBounds(data.from);
+    const endExclusive = new Date(dateMs(data.to) + 86400000 - 6 * 3600000).toISOString();
     const snapshot = Date.now();
     const [reports, assignments, followups, visits, roster] = await Promise.all([
-      pageAllParallel<ReportEvidence>((a,b) => db.from("call_reports").select("id,agent_id,lead_id,category,summary,note,duration_seconds,device_reported_duration_seconds")
-        .eq("status","submitted").gte("submitted_at",start).lte("submitted_at",end).order("id").range(a,b)),
+      pageAllParallel<ReportEvidence>((a,b) => db.from("call_reports").select("id,agent_id,lead_id,category,summary,note,duration_seconds,device_reported_duration_seconds,submitted_at")
+        .eq("status","submitted").gte("submitted_at",start).lt("submitted_at",endExclusive).order("id").range(a,b)),
       pageAllParallel<AssignmentEvidence>((a,b) => db.from("lead_daily_assignment_ledger").select("agent_id,lead_id,work_date")
         .gte("work_date",data.from).lte("work_date",data.to).order("work_date").order("agent_id").order("lead_id").range(a,b)),
       pageAllParallel<FollowEvidence>((a,b) => db.from("follow_up_events").select("id,agent_id,lead_id,status,scheduled_at,completed_at")
-        .gte("scheduled_at",start).lte("scheduled_at",end).order("id").range(a,b)),
+        .gte("scheduled_at",start).lt("scheduled_at",endExclusive).order("id").range(a,b)),
       pageAllParallel<VisitEvidence>((a,b) => db.from("site_visits").select("id,agent_id,lead_id,status")
-        .gte("visit_at",start).lte("visit_at",end).order("id").range(a,b)),
+        .gte("visit_at",start).lt("visit_at",endExclusive).order("id").range(a,b)),
       activeAgents(),
     ]);
     if (reports.error || assignments.error || followups.error || visits.error) throw new Error("Audit evidence unavailable. No partial totals displayed.");
