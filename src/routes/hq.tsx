@@ -67,6 +67,9 @@ const VipRecoveryQueue = lazy(() =>
 const DailyAgentAudit = lazy(() =>
   import("@/components/crm/hq/DailyAgentAudit").then((m) => ({ default: m.DailyAgentAudit })),
 );
+const SalesAuditWindow = lazy(() =>
+  import("@/components/crm/hq/SalesAuditWindow").then((m) => ({ default: m.SalesAuditWindow })),
+);
 const SiteVisitAlerts = lazy(() =>
   import("@/components/crm/hq/SiteVisitAlerts").then((m) => ({ default: m.SiteVisitAlerts })),
 );
@@ -412,7 +415,10 @@ function ControlBoard() {
             {tab === "lead360" && <Lead360Workspace />}
             {tab === "audit" && (
               <Suspense fallback={<SnapshotSkeleton />}>
-                <DailyAgentAudit />
+                <div className="space-y-4">
+                  <SalesAuditWindow />
+                  <DailyAgentAudit />
+                </div>
               </Suspense>
             )}
             {tab === "recovery" && (
