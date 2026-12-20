@@ -40,7 +40,11 @@ export function MyProgressCard() {
   });
 
   const p = useMemo(() => {
-    const me = work.data?.agentId ?? "";
+    // The desk-work read is the fast path, but the board's own snapshot already knows
+    // whose leads these are. Falling back to the account id keeps the pending count
+    // honest when that read is slow, refused or unavailable (as in the demo build),
+    // instead of turning a known number into "Not available".
+    const me = work.data?.agentId ?? account?.profile?.id ?? "";
     const today = dhakaDay(new Date());
     const rc = work.data ? deskReportCounts(work.data.reports, today) : null;
     const lc = me ? deskLeadCounts(leads, me, { from: today, to: today }) : null;

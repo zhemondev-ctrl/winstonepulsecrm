@@ -203,6 +203,46 @@ export function encodePng(rgba, size, height = size) {
   ]);
 }
 
+const hex = (rgb) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+/**
+ * The same mark as a vector, for places a bitmap cannot go: print, the PDF manual, a
+ * README, a partner's slide.
+ *
+ * It is generated from `shapes()` rather than drawn by hand, because the file it
+ * replaces was a hand-traced "W" that survived the rebrand and kept the old logo alive
+ * in `public/icons/winflux-mark.svg` — a stale asset nothing imported, so nothing
+ * complained. `tests/brand-mark.test.ts` now compares this output with the committed
+ * file, so the two cannot drift again.
+ *
+ * @param {object} [options]
+ * @param {"tile"|"tileLight"|"transparent"} [options.background]
+ * @param {number} [options.inset] same meaning as in `renderMark`
+ * @param {number} [options.size] the `width`/`height` attributes; the viewBox is 512
+ */
+export function markSvg({ background = "tile", inset = 1, size = 512 } = {}) {
+  const paint = (role) => (role === "bolt" ? BLUE : background === "tile" ? WHITE : NAVY);
+  const base = background === "tile" ? NAVY : background === "tileLight" ? WHITE : null;
+  const body = shapes()
+    .map((shape) => {
+      const points = shape.pts.map(([x, y]) => `${x},${y}`).join(" ");
+      const alpha = shape.alpha === 1 ? "" : ` fill-opacity="${shape.alpha}"`;
+      return `  <polygon points="${points}" fill="${hex(paint(shape.role))}"${alpha}/>`;
+    })
+    .join("\n");
+  const backdrop = base ? `  <rect width="512" height="512" fill="${hex(base)}"/>\n` : "";
+  // Inset is a scale about the centre, the same transform `renderMark` applies when it
+  // maps a pixel back into the 512 design space.
+  const transform =
+    inset === 1 ? "" : ` transform="translate(256 256) scale(${1 / inset}) translate(-256 -256)"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${size}" height="${size}" role="img" aria-label="WinFlux">
+${backdrop}  <g${transform}>
+${body}
+  </g>
+</svg>
+`;
+}
+
 let CRC_TABLE;
 function crc32(buf) {
   if (!CRC_TABLE) {
@@ -223,6 +263,11 @@ if (process.argv[1]?.endsWith("icon-mark.mjs")) {
   const size = Number(process.argv[3] ?? 512);
   const bg = process.argv[4] ?? "tile";
   const inset = Number(process.argv[5] ?? 1);
-  writeFileSync(out, encodePng(renderMark(size, bg, inset), size));
-  console.log(`wrote ${out} (${size}px, ${bg}, inset ${inset})`);
+  if (out.endsWith(".svg")) {
+    writeFileSync(out, markSvg({ background: bg, inset, size }));
+    console.log(`wrote ${out} (${size}px vector, ${bg}, inset ${inset})`);
+  } else {
+    writeFileSync(out, encodePng(renderMark(size, bg, inset), size));
+    console.log(`wrote ${out} (${size}px, ${bg}, inset ${inset})`);
+  }
 }

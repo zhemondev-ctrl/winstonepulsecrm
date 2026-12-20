@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand";
+import { markSvg } from "../scripts/brand/icon-mark.mjs";
 
 /**
  * The mark used to exist three times: a bitmap on the CDN, an SVG in public/icons, and a
@@ -52,6 +53,23 @@ describe("one mark, one geometry", () => {
     // The maskable and adaptive variants must inset the art, or a launcher crop eats it.
     expect(renderer).toMatch(/icon-maskable-512\.png", 512, "tile", 0\.7/);
     expect(renderer).toMatch(/ic_launcher_foreground\.png", \d+, "transparent", 0\.62/);
+  });
+
+  it("ships a vector that is generated, not hand-drawn", async () => {
+    // public/icons/winflux-mark.svg was a hand-traced "W" that outlived the rebrand:
+    // nothing imported it, so nothing broke. It is now written by the same source as
+    // the PNGs, and this compares the committed file with a fresh render — the only
+    // way the two can stay honest without a build step.
+    const committed = readFileSync("public/icons/winflux-mark.svg", "utf8");
+    expect(committed).toBe(markSvg());
+    // The bolt, in vector form, from the same coordinates.
+    expect(committed).toContain("355,40 223,250");
+    expect(committed).toContain(BRAND_COLORS.electricBlue);
+    // And the old two-stroke W is gone, not sitting beside it.
+    expect(committed).not.toContain("M 92 150");
+    expect(readFileSync("scripts/brand/render-icons.mjs", "utf8")).toContain(
+      "public/icons/winflux-mark.svg",
+    );
   });
 
   it("keeps the manifest and the browser chrome on the same navy", () => {
