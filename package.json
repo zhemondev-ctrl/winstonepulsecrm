@@ -21,6 +21,8 @@
     "scan:sensitive": "bun scripts/scan-sensitive-files.ts",
     "android:release": "bash scripts/build-signed-apk.sh",
     "build:node": "NITRO_PRESET=node-server vite build",
+    "build:demo": "VITE_WINFLUX_DEMO=1 NITRO_PRESET=node-server vite build",
+    "demo": "npm run build:demo && node .output/server/index.mjs",
     "build:cf": "vite build && node scripts/deploy/write-wrangler-config.mjs",
     "verify:live": "node scripts/verify-live.mjs"
   },
