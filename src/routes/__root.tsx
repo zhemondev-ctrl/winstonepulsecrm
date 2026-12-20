@@ -24,6 +24,8 @@ import { isModuleLoadError, MODULE_LOAD_ERROR_PATTERN } from "../lib/module-load
 import { describeFailure, isRetryable } from "../lib/network-error";
 import { buildDeployRecoveryScript } from "../lib/deploy-recovery-script";
 import { BRAND_COLORS, BRAND_NAME, BRAND_TITLE } from "@/lib/brand";
+import { DemoRibbon } from "@/components/crm/DemoRibbon";
+import { DEMO_MODE, installDemoGuards } from "@/lib/demo/demo-mode";
 
 const DEPLOY_RECOVERY_SCRIPT = buildDeployRecoveryScript({
   dev: import.meta.env.DEV,
@@ -264,6 +266,12 @@ function RootComponent() {
   });
   useMainContentAnchor();
 
+  // Demo builds refuse the server-function transport; without this, every panel in the
+  // demo would try to reach a database that the demo does not use.
+  useEffect(() => {
+    installDemoGuards();
+  }, []);
+
   // The app booted — clear the one-time deployment reload flag so the next
   // deployment can recover normally again.
   useEffect(() => {
@@ -329,12 +337,17 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* The floor notice must cover every signed-in route, including the home page. */}
-      {!sandboxOnly && <MustChangePasswordGate />}
-      {!sandboxOnly && <FloorLockGate />}
+      {/* These four gates are server answers about the real floor — a forced password
+          change, a floor lock, maintenance, an IT closure. A demo has no floor, so they
+          are not asked: they would either block the screen with a lock nobody can lift
+          or leave an error toast on every page. */}
+      {!sandboxOnly && !DEMO_MODE && <MustChangePasswordGate />}
+      {!sandboxOnly && !DEMO_MODE && <FloorLockGate />}
       {/* Monthly maintenance banner / lock screen — the server enforces the lock itself. */}
-      {!sandboxOnly && <MaintenanceGate />}
+      {!sandboxOnly && !DEMO_MODE && <MaintenanceGate />}
       {/* Temporary IT closure covers home, agent, coordinator, HQ and IT surfaces. */}
-      {!sandboxOnly && <TemporaryClosureNotice />}
+      {!sandboxOnly && !DEMO_MODE && <TemporaryClosureNotice />}
+      <DemoRibbon />
       <Toaster position="top-right" />
     </QueryClientProvider>
   );

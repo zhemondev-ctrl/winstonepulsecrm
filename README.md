@@ -7,6 +7,10 @@
 
 **Live app**: https://winflux.trendflux.space · **Health**: `/api/public/health`
 
+> ওই subdomain-এ আজও কোনো DNS রেকর্ড নেই (যাচাই করা)। চালু করার ধাপ:
+> [`deploy/hostinger/README.md`](./deploy/hostinger/README.md), তারপর
+> `npm run verify:live`।
+
 ## নথিপত্র / Documentation
 
 শুরু করুন [`docs/README.md`](./docs/README.md) থেকে:

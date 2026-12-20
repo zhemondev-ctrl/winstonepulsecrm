@@ -38,6 +38,8 @@ export function commandCenterFeedQuery(
 }
 import type { SafeProfile } from "@/lib/profile-columns";
 import { useMyAccount } from "@/lib/session";
+import { DEMO_SNAPSHOT } from "@/lib/demo/demo-data";
+import { DEMO_MODE } from "@/lib/demo/demo-mode";
 
 export type Profile = SafeProfile;
 export type Lead = Database["public"]["Tables"]["leads"]["Row"];
@@ -149,6 +151,8 @@ export function useSnapshot() {
   const query = useQuery({
     ...snapshotQueryFor({ token, view }),
     queryKey,
+    // Demo builds never touch the database; the fixtures are the answer to every scope.
+    enabled: !DEMO_MODE && !accountPending && scope !== "none",
     // Refreshes re-read only leads changed since the last load; the total
     // check falls back to a full reload whenever the merge can't be proven.
     queryFn: async () => {
@@ -162,12 +166,11 @@ export function useSnapshot() {
       }
       return getCrmSnapshot({ data: { token, view } });
     },
-    enabled: !accountPending && scope !== "none",
   });
-  useLiveCrmRefresh(shouldSubscribeToCrm(accountPending, scope));
+  useLiveCrmRefresh(!DEMO_MODE && shouldSubscribeToCrm(accountPending, scope));
   return {
-    ...(query.data ?? EMPTY_SNAPSHOT),
-    isPending: accountPending || (scope !== "none" && query.isPending),
+    ...(DEMO_MODE ? DEMO_SNAPSHOT : (query.data ?? EMPTY_SNAPSHOT)),
+    isPending: DEMO_MODE ? false : accountPending || (scope !== "none" && query.isPending),
     isError: query.isError && !query.data,
     readError: query.isError,
     snapshotTime: query.data && "serverTime" in query.data ? query.data.serverTime : undefined,

@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyAccount, registerMyAccount } from "@/lib/accounts.functions";
 import { useAdminToken } from "@/lib/local-session";
+import { DEMO_ACCOUNT } from "@/lib/demo/demo-data";
+import { DEMO_MODE } from "@/lib/demo/demo-mode";
 
 export const SIGNUP_DRAFT_KEY = "winstone.signup.draft";
 
@@ -59,6 +61,8 @@ export function useMyAccount() {
   const query = useQuery({
     queryKey: ["my-account", token ? "pin" : "session", view],
     queryFn: () => getMyAccount({ data: { adminToken: token, view } }),
+    // The demo build answers from a fixture: no session, no PIN, no request.
+    enabled: !DEMO_MODE,
     staleTime: 60_000,
     gcTime: 30 * 60_000,
     refetchInterval: 120_000,
@@ -66,6 +70,7 @@ export function useMyAccount() {
     retry: 1,
     retryDelay: 800,
   });
+  if (DEMO_MODE) return { account: DEMO_ACCOUNT, scope: DEMO_ACCOUNT.scope, isPending: false };
   return {
     account: query.data ?? null,
     scope: query.data?.scope ?? "none",

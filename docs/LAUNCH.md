@@ -71,7 +71,15 @@ npm ci && npm run build:node
 node --env-file=.env .output/server/index.mjs     # binds 0.0.0.0:4100
 ```
 
-Then put nginx in front and point `crm.winstonebd.com` at it. Note the current state:
+Then put nginx in front and point `crm.winstonebd.com` at it.
+
+> **The complete kit for this path now exists:** `deploy/hostinger/README.md` — DNS
+> record for `winflux.trendflux.space`, the systemd unit, an nginx block with TLS and the
+> upload size the app needs, one-command deploy and `--rollback`, and
+> `npm run verify:live` to prove all five pieces from any machine. It was exercised on a
+> local build here; nginx and certbot themselves can only be checked on the server.
+
+Note the current state:
 **`crm.winstonebd.com` does not resolve at all** (checked today — no A record answer), so
 DNS has to be fixed *before* the domain can work, whichever option you pick.
 
