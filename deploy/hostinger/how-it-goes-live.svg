@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-labelledby="t d">
+  <title id="t">How winflux.trendflux.space goes live</title>
+  <desc id="d">A request travels from the agent's browser, through a Hostinger DNS A record, to nginx on the VPS, to the WinFlux Node server on port 4100, and out to Supabase. Three of the five steps are the owner's; two are already built and tested.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#0063FE"/>
+    </marker>
+    <style>
+      .b { font: 600 15px "Inter", "Hind Siliguri", system-ui, sans-serif; fill: #002161; }
+      .s { font: 400 13px "Inter", "Hind Siliguri", system-ui, sans-serif; fill: #4A5A75; }
+      .m { font: 600 11px "Inter", "Hind Siliguri", system-ui, sans-serif; fill: #FFFFFF; letter-spacing: .08em; }
+      .n { font: 700 13px "Inter", system-ui, sans-serif; fill: #002161; }
+      .h { font: 700 26px "Inter", "Hind Siliguri", system-ui, sans-serif; fill: #002161; }
+      .k { font: 400 14px "Inter", "Hind Siliguri", system-ui, sans-serif; fill: #33415C; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="660" fill="#F7F9FC"/>
+  <text class="h" x="60" y="62">winflux.trendflux.space — কীভাবে লাইভ হয়</text>
+  <text class="k" x="60" y="92">পাঁচটি ধাপ, তিনটি আপনার, দুটি কোডে তৈরি ও যাচাই করা।</text>
+
+  <!-- 1 Browser -->
+  <rect x="60" y="130" width="200" height="96" rx="14" fill="#FFFFFF" stroke="#D6DFEC"/>
+  <text class="b" x="80" y="166">এজেন্টের ব্রাউজার</text>
+  <text class="s" x="80" y="190">https://winflux.trendflux.space</text>
+  <text class="s" x="80" y="210">অথবা অ্যান্ড্রয়েড অ্যাপ</text>
+
+  <!-- 2 DNS -->
+  <rect x="330" y="130" width="230" height="96" rx="14" fill="#FFFFFF" stroke="#D6DFEC"/>
+  <rect x="330" y="130" width="230" height="26" rx="14" fill="#0063FE"/>
+  <rect x="330" y="146" width="230" height="10" fill="#0063FE"/>
+  <text class="m" x="346" y="148">আপনি · ১</text>
+  <text class="b" x="346" y="180">Hostinger DNS</text>
+  <text class="s" x="346" y="202">A   winflux → VPS IPv4</text>
+  <text class="s" x="346" y="220">TTL 300 · ৫–৩০ মিনিট</text>
+
+  <!-- 3 nginx -->
+  <rect x="630" y="130" width="230" height="96" rx="14" fill="#FFFFFF" stroke="#D6DFEC"/>
+  <rect x="630" y="130" width="230" height="26" rx="14" fill="#0063FE"/>
+  <rect x="630" y="146" width="230" height="10" fill="#0063FE"/>
+  <text class="m" x="646" y="148">আপনি · ২ (একবার)</text>
+  <text class="b" x="646" y="180">nginx :443</text>
+  <text class="s" x="646" y="202">TLS — certbot --nginx</text>
+  <text class="s" x="646" y="220">64 MB আপলোড · proxy</text>
+
+  <!-- 4 node -->
+  <rect x="930" y="130" width="210" height="96" rx="14" fill="#002161"/>
+  <text class="b" x="950" y="172" fill="#FFFFFF">WinFlux (Node)</text>
+  <text class="s" x="950" y="194" fill="#BFD2F2">127.0.0.1:4100</text>
+  <text class="s" x="950" y="212" fill="#BFD2F2">systemd · রিস্টার্ট</text>
+
+  <!-- arrows row 1 -->
+  <line x1="262" y1="178" x2="326" y2="178" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="562" y1="178" x2="626" y2="178" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="862" y1="178" x2="926" y2="178" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 5 Supabase -->
+  <rect x="760" y="300" width="380" height="96" rx="14" fill="#FFFFFF" stroke="#D6DFEC"/>
+  <text class="b" x="782" y="338">Supabase (ডেটাবেস)</text>
+  <text class="s" x="782" y="360">rdqtnggktqtoulrgcmkp · ৩টি কী</text>
+  <text class="s" x="782" y="378">/etc/winflux.env · chmod 600</text>
+  <line x1="1035" y1="228" x2="1035" y2="296" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- verification -->
+  <rect x="60" y="300" width="380" height="96" rx="14" fill="#EAF2FF" stroke="#B9D2F7"/>
+  <text class="b" x="82" y="336">npm run verify:live</text>
+  <text class="s" x="82" y="358">DNS → সার্টিফিকেট → পেজ → health →</text>
+  <text class="s" x="82" y="376">ম্যানিফেস্ট ও আইকন — প্রতিটি ফেল-এ সমাধান</text>
+
+  <!-- build pipeline -->
+  <rect x="60" y="440" width="1080" height="86" rx="14" fill="#FFFFFF" stroke="#D6DFEC"/>
+  <text class="b" x="82" y="472">GitHub main</text>
+  <line x1="182" y1="466" x2="238" y2="466" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="b" x="248" y="472">deploy.sh</text>
+  <line x1="348" y1="466" x2="404" y2="466" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="b" x="414" y="472">npm ci</text>
+  <line x1="486" y1="466" x2="542" y2="466" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="b" x="552" y="472">build:node</text>
+  <line x1="662" y1="466" x2="718" y2="466" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="b" x="728" y="472">আগের বিল্ড রাখা</text>
+  <line x1="864" y1="466" x2="920" y2="466" stroke="#0063FE" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="b" x="930" y="472">restart + health</text>
+  <text class="s" x="82" y="504">সমস্যা হলে: deploy.sh --rollback — রিবিল্ড ছাড়াই আগের বিল্ডে ফেরা।</text>
+
+  <!-- legend -->
+  <circle cx="74" cy="576" r="6" fill="#0063FE"/>
+  <text class="s" x="90" y="581">আপনার হাতের কাজ (hPanel / সার্ভারে একবার)</text>
+  <circle cx="420" cy="576" r="6" fill="#002161"/>
+  <text class="s" x="436" y="581">কোডে তৈরি, এখানে বিল্ড ও রান করে যাচাই করা</text>
+  <text class="s" x="60" y="620">এখনো বাকি: DNS রেকর্ড (তাই হোস্টনেমটির কোনো ঠিকানা নেই), nginx -t, certbot — তিনটিই সার্ভারে চালাতে হয়।</text>
+</svg>

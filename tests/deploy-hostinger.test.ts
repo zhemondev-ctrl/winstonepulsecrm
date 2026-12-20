@@ -104,6 +104,18 @@ describe("hostinger deploy kit", () => {
     expect(readme).toContain("কোনো রেকর্ড নেই");
   });
 
+  it("carries a diagram the owner can read without the terminal", () => {
+    const svg = read("deploy/hostinger/how-it-goes-live.svg");
+    expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
+    // The picture is only useful if it names the real hostname and the real port.
+    expect(svg).toContain("winflux.trendflux.space");
+    expect(svg).toContain("127.0.0.1:4100");
+    expect(readme).toContain("how-it-goes-live.svg");
+    // And it must not promise the parts that were never exercised.
+    expect(svg).toMatch(/certbot/);
+    expect(svg).toContain("এখনো বাকি");
+  });
+
   it("warns that Hostinger shared hosting cannot run it", () => {
     expect(readme).toMatch(/শেয়ার্ড হোস্টিং/);
     expect(readme).toContain("VPS");
