@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { HandoutResults } from "@/components/crm/HandoutResults";
 import { HandoutHistory } from "@/components/crm/HandoutHistory";
 import { DryRunUsage } from "@/components/crm/DryRunUsage";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Database, FileUp, History, KeyRound, Send, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -25,6 +25,7 @@ import { LeadHubTokenScope, useLeadHubToken } from "@/lib/local-session";
 import { useMyAccount } from "@/lib/session";
 import { AdminPinDialog } from "@/components/crm/AdminPinDialog";
 import { useT } from "@/lib/i18n";
+import { DEMO_MODE } from "@/lib/demo/demo-mode";
 import { Bi } from "@/components/crm/Bi";
 import { InstructionCopilot } from "@/components/crm/InstructionCopilot";
 import { useCoordinatorAllocation } from "@/components/crm/deck/AssignLeadsWorkspace";
@@ -94,6 +95,7 @@ function LeadHubGate() {
   });
 
   if (isPending || (token && access.isPending)) return <SnapshotSkeleton />;
+  if (DEMO_MODE) return <LeadHubDemoNote />;
   if (access.data?.allowed)
     return (
       <LeadHubTokenScope token={token}>
@@ -254,5 +256,36 @@ function LeadHubWorkspace() {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The demo has no PIN and no database, so the real gate would show a form that can never
+ * unlock. Saying that plainly is better than a dead input: the visitor learns where the
+ * screen lives, and nothing pretends to check a credential it cannot check.
+ */
+function LeadHubDemoNote() {
+  const t = useT();
+  return (
+    <section className="card-elevated mx-auto max-w-md space-y-4 p-6 text-center">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary/15 text-primary">
+        <KeyRound className="size-6" aria-hidden />
+      </span>
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+          {t({ bn: "শুধু ডেমো", en: "Demo only" })}
+        </p>
+        <h1 className="text-xl font-bold">{t({ bn: "লিড হাব (সব লিড)", en: "LeadHub Nexus" })}</h1>
+      </div>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {t({
+          bn: "এই ওয়ার্কস্পেসের নিজস্ব PIN আছে এবং সেটি শুধু আসল সিস্টেমে কাজ করে। ডেমোতে কোনো ডেটাবেস নেই, তাই এখানে খোলা হয় না — বাকি সব স্ক্রিন দেখা যাচ্ছে।",
+          en: "This workspace has its own PIN, and it only works on the real system. The demo has no database, so it stays closed here — every other screen is open.",
+        })}
+      </p>
+      <Button asChild variant="outline" className="w-full">
+        <Link to="/desk">{t({ bn: "ডেস্কে ফিরে যান", en: "Back to the desk" })}</Link>
+      </Button>
+    </section>
   );
 }

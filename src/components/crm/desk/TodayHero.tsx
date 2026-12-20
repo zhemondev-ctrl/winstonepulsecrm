@@ -1,10 +1,12 @@
-import { Flame, Snowflake, Sun } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { BookOpen, CircleHelp, Flame, RefreshCw, Snowflake, Sun } from "lucide-react";
 import { useMemo } from "react";
 
 import { useLang, useT } from "@/lib/i18n";
 
 import { useSnapshot, type Lead } from "@/lib/crm-data";
 import { WebCallButton } from "@/components/crm/WebCallButton";
+import { Button } from "@/components/ui/button";
 
 const TEMP_RANK: Record<string, number> = { hot: 0, warm: 1, cold: 2 };
 
@@ -72,11 +74,102 @@ function mood(pct: number, lang: "bn" | "en") {
 const fmtNum = (n: number, lang: "bn" | "en") => (lang === "bn" ? n.toLocaleString("bn-BD") : String(n));
 
 /** Greeting + daily progress + the single most useful action: the next call. */
+/**
+ * The first morning: an agent with no leads at all.
+ *
+ * Before this, that state rendered a ring at 0% and the line "All of today's leads are
+ * done — great work!", which is the opposite of the truth — nothing had been assigned
+ * yet, nothing had been done, and a brand-new agent reads an empty screen as their own
+ * mistake. This says what is actually happening, what will happen next, and offers the
+ * one page written for that exact moment.
+ */
+function FirstDayHero({
+  name,
+  today,
+  onRefresh,
+}: {
+  name: string;
+  today: string;
+  onRefresh: () => void;
+}) {
+  const t = useT();
+  return (
+    <section
+      aria-label={t({ bn: "আজকের কাজ", en: "Today's work" })}
+      className="relative min-w-0 border-y border-border bg-background text-foreground"
+    >
+      <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
+            {t({ bn: "প্রথম দিন", en: "First day" })} · {today}
+          </p>
+          <h1 className="mt-1 break-words text-3xl font-semibold leading-tight sm:text-4xl">
+            {t({ bn: "স্বাগতম", en: "Welcome" })}
+            {name ? <span className="block text-foreground">{name}</span> : null}
+          </h1>
+          <p className="mt-2 text-sm font-medium text-muted-foreground">
+            {t({
+              bn: "আপনার ডেস্ক এখনো খালি — এটি স্বাভাবিক, কিছু নষ্ট হয়নি।",
+              en: "Your desk is empty for now — that is normal, nothing is broken.",
+            })}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t({
+              bn: "লিডহাব নেক্সাস থেকে লিড বরাদ্দ হলে সেগুলো নিজেই এখানে এসে পড়বে। আপনি কিছু করতে হবে না — শুধু অ্যাপটি খোলা রাখুন, নতুন লিড এলে নোটিফিকেশন আসবে।",
+              en: "When LeadHub Nexus assigns leads they appear here by themselves. You do not have to do anything — keep the app open and you will be notified when a lead arrives.",
+            })}
+          </p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg" className="h-auto w-full py-3 font-bold sm:w-auto sm:px-5">
+              <Link to="/first-day">
+                <BookOpen aria-hidden />
+                {t({ bn: "প্রথম এক ঘণ্টা দেখুন", en: "Read your first hour" })}
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="h-auto w-full py-3 sm:w-auto sm:px-5">
+              <Link to="/help">
+                <CircleHelp aria-hidden />
+                {t({ bn: "সহায্য নিন", en: "Get help" })}
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              size="lg"
+              className="h-auto w-full py-3 sm:w-auto sm:px-5"
+              onClick={onRefresh}
+            >
+              <RefreshCw aria-hidden />
+              {t({ bn: "আবার দেখুন", en: "Check again" })}
+            </Button>
+          </div>
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-border bg-card p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {t({ bn: "এর পরে কী হবে", en: "What happens next" })}
+          </p>
+          <ol className="mt-2 space-y-2 text-sm">
+            {[
+              t({ bn: "১. লিড বরাদ্দ হলে এখানেই দেখাবে", en: "1. Assigned leads appear right here" }),
+              t({ bn: "২. নিজের সিম দিয়ে কল করুন, রেকর্ডিং সাথে যাবে", en: "2. Call from your own SIM; the recording follows" }),
+              t({ bn: "৩. দিনশেষে কিছু লিখতে হয় না", en: "3. Nothing to file at the end of the day" }),
+            ].map((step) => (
+              <li key={step} className="rounded-lg border border-border bg-surface-2/50 px-3 py-2">
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function TodayHero({ name }: { name: string | null }) {
   const t = useT();
   const lang = useLang();
   const bn = (n: number) => fmtNum(n, lang);
-  const { leads, isPending } = useSnapshot();
+  const { leads, isPending, refetch } = useSnapshot();
   const next = useMemo(() => pickNextLead(leads), [leads]);
   const done = leads.filter((l) => l.work_state === "completed").length;
   const remaining = leads.length - done;
@@ -85,6 +178,11 @@ export function TodayHero({ name }: { name: string | null }) {
   const pct = leads.length ? Math.round((done / leads.length) * 100) : 0;
   const displayName = (name ?? "").trim();
   const today = new Date().toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long" });
+
+  // No leads at all is a different day from "all leads finished", and the old hero said
+  // "great work" to both. Rendered before the ring so the 0% never appears.
+  if (!isPending && leads.length === 0)
+    return <FirstDayHero name={displayName} today={today} onRefresh={refetch} />;
 
   return (
     <section aria-label={t({ bn: "আজকের কাজ", en: "Today's work" })} className="relative min-w-0 border-y border-border bg-background text-foreground">

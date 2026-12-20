@@ -9,7 +9,7 @@
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { renderMark, encodePng } from "./icon-mark.mjs";
+import { renderMark, encodePng, markSvg } from "./icon-mark.mjs";
 
 const targets = [
   // Web / PWA
@@ -40,4 +40,10 @@ for (const [path, size, bg, inset = 1] of targets) {
   writeFileSync(path, encodePng(renderMark(size, bg, inset), size));
   console.log(`  ${path} (${size}px, ${bg}, inset ${inset})`);
 }
-console.log(`\n${targets.length} icons written.`);
+// The vector twin of icon-512: same geometry, same colours, for print and docs. It is
+// regenerated here so the two can never disagree — the previous hand-drawn file kept
+// the old "W" logo alive for a whole rebrand because nothing imported it.
+writeFileSync("public/icons/winflux-mark.svg", markSvg());
+console.log(`  public/icons/winflux-mark.svg (vector)`);
+
+console.log(`\n${targets.length} icons + 1 vector written.`);
