@@ -1,0 +1,46 @@
+[Unit]
+Description=WinFlux CRM (nitro node-server)
+Documentation=https://github.com/zhemondev-ctrl/winstonepulsecrm/blob/main/deploy/hostinger/README.md
+After=network-online.target
+Wants=network-online.target
+# A crash loop must not hammer the CPU of a small VPS. Both settings live here, in the
+# unit section: systemd 230 and later ignore them anywhere else.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+# A dedicated, unprivileged user. Nothing here needs root: the server only reads
+# .output/ and talks out to Supabase.
+User=winflux
+Group=winflux
+WorkingDirectory=/opt/winflux/current
+
+# The three database values live in this file and nowhere else, mode 0600, owned by
+# root. It is the only file on the machine that holds the service_role key.
+EnvironmentFile=/etc/winflux.env
+Environment=NODE_ENV=production
+# Bound to loopback on purpose: nginx is the only thing that should reach the app, and
+# a port that is not open to the internet cannot be reached by a scanner or a bot.
+# If you ever remove nginx, change this to 0.0.0.0 together with the unit's firewall.
+Environment=NITRO_HOST=127.0.0.1
+Environment=NITRO_PORT=4100
+
+ExecStart=/usr/bin/node .output/server/index.mjs
+
+Restart=always
+RestartSec=3
+
+# The app writes nothing to disk except its own temp files.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/winflux/current/.output
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=winflux
+
+[Install]
+WantedBy=multi-user.target
